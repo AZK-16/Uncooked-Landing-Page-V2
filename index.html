@@ -433,9 +433,11 @@
   /* ---------- our difference (fanned, overlapping cards) ---------- */
 
   .diff {
-    --card-w: 345px;
+    --card-overlap: clamp(26px, 4.2vw, 52px);   /* how much each card tucks under the next */
+    /* four cards minus three overlaps always fit the row — capped at 345px */
+    --card-w: min(345px, calc((100% - 24px + 3 * var(--card-overlap)) / 4));
     --card-h: 560px;
-    --card-overlap: 52px;      /* how much each card tucks under the next */
+    --card-pad: clamp(18px, 2.4vw, 30px);
     position: relative;
     min-height: 100svh;
     padding: 210px 20px 0;
@@ -485,7 +487,8 @@
     flex-direction: column;
     width: var(--card-w);
     height: var(--card-h);
-    padding: 32px 30px;
+    /* right padding clears the next card's overlap so no copy hides under it */
+    padding: 32px var(--pad-r, var(--card-pad)) var(--pad-b, 32px) var(--card-pad);
     border-radius: 26px;
     background: #dcdcdc;
     box-shadow: 0 2px 6px rgba(0,0,0,.05), 0 22px 44px rgba(0,0,0,.10);
@@ -493,6 +496,9 @@
     will-change: transform;
   }
   .diff-card + .diff-card { margin-left: calc(var(--card-overlap) * -1); }
+  .diff-card:not(:last-child) {
+    --pad-r: max(var(--card-pad), calc(var(--card-overlap) + 18px));
+  }
 
   /* alternating greys + a slight fan, so the overlap reads as depth */
   .diff-card:nth-child(1) { background: #dedede; transform: rotate(-4.5deg) translateY(16px); }
@@ -509,7 +515,7 @@
   /* copy block — pinned top left of each card */
   .diff-card h3 {
     margin: 0;
-    font-size: 25px;
+    font-size: clamp(18px, 2.1vw, 25px);
     line-height: 1.2;
     letter-spacing: -.03em;
     font-weight: 700;
@@ -519,7 +525,7 @@
 
   .diff-card p {
     margin: 14px 0 0;
-    font-size: 16px;
+    font-size: clamp(13.5px, 1.35vw, 16px);
     line-height: 1.5;
     font-weight: 500;
     color: var(--ink-2);
@@ -554,6 +560,53 @@
 
   @media (prefers-reduced-motion: reduce) {
     .diff-card { transition: none; }
+  }
+
+  /* tablet — wide cards stacked vertically, text left / image right,
+     slightly tilted and tucked under each other at the edges */
+  @media (min-width: 721px) and (max-width: 1100px) {
+    .diff {
+      --card-pad: 32px;
+      --stack-overlap: 30px;   /* how far each card tucks over the one above */
+    }
+    .diff-cards {
+      flex-direction: column;
+      align-items: center;
+      max-width: 720px;
+      margin-top: 64px;
+    }
+    .diff-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 42%;
+      grid-template-rows: auto 1fr;
+      column-gap: 28px;
+      width: 100%;
+      height: auto;
+      min-height: 320px;
+      padding-top: 40px;
+      --pad-b: 40px;
+    }
+    .diff-card h3 { grid-column: 1; font-size: clamp(21px, 2.7vw, 25px); }
+    .diff-card p  { grid-column: 1; font-size: clamp(14.5px, 1.75vw, 16px); }
+    .diff-media {
+      grid-column: 2; grid-row: 1 / 3;
+      margin-top: 0;
+      min-height: 240px;
+    }
+    .diff-card + .diff-card {
+      margin-left: 0;
+      margin-top: calc(var(--stack-overlap) * -1);
+    }
+    /* bottom padding clears the next card (overlap + tilt), right padding goes back to normal */
+    .diff-card:not(:last-child) {
+      --pad-r: var(--card-pad);
+      --pad-b: calc(var(--stack-overlap) + 36px);
+    }
+    .diff-card:nth-child(1) { transform: rotate(-2deg)   translateX(-14px); }
+    .diff-card:nth-child(2) { transform: rotate(1.5deg)  translateX(14px);  }
+    .diff-card:nth-child(3) { transform: rotate(-1.5deg) translateX(-10px); }
+    .diff-card:nth-child(4) { transform: rotate(2deg)    translateX(10px);  }
+    .diff-card:hover { transform: translateY(-8px) rotate(0deg); }
   }
 
   /* ---------- passport (sticky left, stacked cards right) ---------- */
@@ -965,46 +1018,34 @@
     color: var(--ink-3);
   }
 
-  /* ---------- faqs (title left, divider rows right) ---------- */
+  /* ---------- faqs (centred title on top, divider rows underneath) ---------- */
 
   .faq {
     padding: 96px 0 104px;
   }
 
   .faq-inner {
-    max-width: 1320px;
+    max-width: 1240px;         /* title gets the testimonials' width; the list is narrower */
     margin: 0 auto;
     padding: 0 clamp(20px, 4vw, 48px);
-    display: grid;
-    grid-template-columns: minmax(0, .95fr) minmax(0, 1.2fr);
-    gap: clamp(40px, 6vw, 96px);   /* same measure as the belief section */
-    align-items: start;
   }
 
-  /* indents the title block toward the questions, questions stay put */
-  .faq-left { padding-left: clamp(0px, 10vw, 96px); }
-
   .faq-inner h2 {
-    margin: -10px 0 0;         /* optical: lifts the title off the first row */
+    margin: 0 0 clamp(36px, 5vw, 56px);
+    text-align: center;
+    text-wrap: balance;
     font-family: var(--sans);
-    font-size: clamp(38px, 6.6vw, 78px);
+    font-size: clamp(30px, 6.4vw, 78px);   /* matches "what our users are saying." */
     line-height: 1.02;
     letter-spacing: -.045em;
     font-weight: 700;
     color: var(--ink);
   }
 
-  /* square placeholder for the illustration that goes here later */
-  .faq-figure {
-    width: min(250px, 80%);
-    aspect-ratio: 1;
-    margin: 40px auto 0 0;
-    background: #dcdcdc;
-    border-radius: 14px;
-  }
-
   /* rows, not boxes — a hairline between each question keeps the set on one screen */
   .faq-list {
+    max-width: 880px;
+    margin: 0 auto;
     border-top: 1px solid var(--line-soft);
   }
 
@@ -1018,11 +1059,11 @@
     align-items: center;
     justify-content: space-between;
     gap: 24px;
-    padding: 19px 4px;
+    padding: 22px 4px;
     border: 0;
     background: transparent;
     font-family: inherit;
-    font-size: 17px;
+    font-size: 20px;
     font-weight: 500;
     letter-spacing: -.01em;
     color: var(--ink);
@@ -1075,26 +1116,26 @@
 
   .closer {
     /* 152 + the faq's 104 bottom = 256, the same gap as testimonials -> faqs */
-    padding: 152px 0 140px;
+    padding: 152px clamp(20px, 4vw, 48px) 140px;
   }
 
   .closer-card {
-    max-width: 1240px;
+    max-width: 1120px;
     margin: 0 auto;
-    padding: clamp(28px, 3.4vw, 52px);
+    padding: clamp(28px, 3.6vw, 56px);
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 26px;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: clamp(32px, 4vw, 64px);
+    gap: clamp(32px, 4.4vw, 64px);
     align-items: center;
   }
 
   .closer-copy h2 {
     margin: 0;
     font-family: var(--sans);
-    font-size: clamp(28px, 3.4vw, 50px);
+    font-size: clamp(30px, 4vw, 54px);
     line-height: 1.05;
     letter-spacing: -.045em;
     font-weight: 700;
@@ -1105,13 +1146,27 @@
   .closer-copy p {
     margin: 20px 0 0;
     max-width: 480px;
-    font-size: clamp(15px, 1.5vw, 18px);
+    font-size: clamp(16px, 1.6vw, 19px);
     line-height: 1.55;
     font-weight: 500;
     color: var(--ink-2);
   }
 
   .closer-actions { margin-top: 32px; }
+
+  /* tablet — stacked: copy on top (centred), image underneath */
+  @media (min-width: 721px) and (max-width: 1100px) {
+    .closer-card {
+      max-width: 760px;
+      grid-template-columns: 1fr;
+      gap: 36px;
+      padding: 44px;
+    }
+    .closer-copy { text-align: center; }
+    .closer-copy h2 { font-size: clamp(36px, 4.8vw, 46px); }
+    .closer-copy p { margin-left: auto; margin-right: auto; }
+    .closer-card .closer-media { aspect-ratio: 16 / 9; }
+  }
 
   .closer-link {
     display: inline-block;
@@ -1550,7 +1605,8 @@
 
   @media (max-width: 720px) {
     :root { --nav-top: 20px; --nav-h: 78px; }
-    .hero { padding: 28px 16px 56px; }
+    /* centre the copy in the space between the nav and the wheel cards */
+    .hero { justify-content: center; padding: 24px 20px 250px; }
     .wheel { --r: 680px; --card-w: 148px; --drop: 540px; }
     .btn { width: 100%; max-width: 320px; }
     .marquee { --card-w: 170px; --card-h: 90px; --card-gap: 20px; padding: 48px 0 64px; }
@@ -1583,25 +1639,36 @@
     .how-nav { bottom: 16px; }
     .how-nav button { padding: 9px 13px; font-size: 13px; }
     .diff {
-      --card-w: min(340px, 100%);
+      --card-w: min(420px, 100%);
       --card-h: auto;
-      padding: 120px 16px 0;
+      --card-overlap: 0px;
+      --card-pad: 28px;
+      --stack-overlap: 22px;   /* each card tucks over the bottom of the one above */
+      padding: 120px 12px 0;   /* narrow gutter so the cards run wider */
     }
     .diff-cards {
       flex-direction: column;
       align-items: center;
-      gap: 16px;
+      gap: 0;
       margin-top: 48px;
       padding-bottom: 72px;
     }
     .diff-card { height: auto; min-height: 220px; }
     .diff-media { min-height: 170px; margin-top: 20px; }
-    .diff-card + .diff-card { margin-left: 0; }
-    .diff-card:nth-child(1),
-    .diff-card:nth-child(2),
-    .diff-card:nth-child(3),
-    .diff-card:nth-child(4) { transform: none; }
-    .diff-card:hover { transform: translateY(-6px); }
+    .diff-card + .diff-card {
+      margin-left: 0;
+      margin-top: calc(var(--stack-overlap) * -1);
+    }
+    .diff-card:not(:last-child) {
+      --pad-r: var(--card-pad);
+      --pad-b: calc(var(--stack-overlap) + 30px);
+    }
+    /* alternating tilts, like the desktop fan */
+    .diff-card:nth-child(1) { transform: rotate(-2.5deg); }
+    .diff-card:nth-child(2) { transform: rotate(2deg);    }
+    .diff-card:nth-child(3) { transform: rotate(-2deg);   }
+    .diff-card:nth-child(4) { transform: rotate(2.5deg);  }
+    .diff-card:hover { transform: translateY(-6px) rotate(0deg); }
     .belief {
       --reveal-scroll: 150svh;
       --flip-scroll: 70svh;
@@ -1653,16 +1720,13 @@
     .tm-person { padding-top: 24px; }
     .faq { padding: 80px 0 96px; }
     .faq { padding: 72px 0 84px; }
-    .faq-inner { grid-template-columns: 1fr; gap: 28px; }
     .faq-inner h2 {
-      margin-top: 0;
-      font-size: clamp(26px, 7vw, 40px);
+      margin-bottom: 28px;
+      font-size: clamp(30px, 7.4vw, 42px);   /* matches the testimonials title */
       text-wrap: balance;               /* one line, two if it must */
     }
-    .faq-left { padding-left: 0; text-align: center; }
-    .faq-figure { display: none; }      /* square placeholder is desktop only */
     .faq-list { border-top-color: var(--line); }
-    .faq-q { padding: 18px 0; gap: 16px; font-size: 16.5px; }
+    .faq-q { padding: 20px 0; gap: 16px; font-size: 18px; }
     .faq-a p { padding: 0 28px 20px 0; }
     .closer { padding: 96px 16px 88px; }
     .closer-card { grid-template-columns: 1fr; gap: 28px; padding: 24px; border-radius: 20px; }
@@ -2169,7 +2233,6 @@
               <path d="M4.5 20.6a7.5 7.5 0 0 1 15 0z" />
             </svg>
           </span>
-          <span class="tm-tag">[track]</span>
         </header>
         <span class="tm-mark" aria-hidden="true">&ldquo;</span>
         <p class="tm-quote">knowing a human reads it changes what you bother to say. I stopped writing for a robot.</p>
@@ -2183,14 +2246,11 @@
     </div>
   </section>
 
-  <!-- ===== faqs — title left, accordion right ===== -->
+  <!-- ===== faqs — centred title, accordion underneath ===== -->
   <section class="faq" id="faqs" aria-label="frequently asked questions">
     <div class="faq-inner">
 
-      <div class="faq-left">
-        <h2>frequently <br class="br-wide" /> asked <br class="br-wide" /> questions</h2>
-        <div class="faq-figure" aria-hidden="true"></div>
-      </div>
+      <h2>frequently asked questions</h2>
 
       <div class="faq-list" id="faq-list">
         <div class="faq-item">
@@ -2429,10 +2489,31 @@ class UncookedNav extends HTMLElement {
     this.attachShadow({ mode: 'open' });
   }
 
-  connectedCallback() { this.render(); }
+  connectedCallback() {
+    this.render();
+    /* esc closes the menu; growing past phone width closes it too */
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && this.hasAttribute('open')) {
+        this.setOpen(false);
+        this.shadowRoot.querySelector('.menu-toggle')?.focus();
+      }
+    });
+    /* tapping anywhere outside the card closes it */
+    document.addEventListener('click', e => {
+      if (this.hasAttribute('open') && !e.composedPath().includes(this)) this.setOpen(false);
+    });
+    matchMedia('(min-width: 721px)').addEventListener('change', e => {
+      if (e.matches && this.hasAttribute('open')) this.setOpen(false);
+    });
+  }
 
   static get observedAttributes() { return ['active']; }
-  attributeChangedCallback() { if (this.shadowRoot.childElementCount) this.render(); }
+  attributeChangedCallback(_, __, active) {
+    this.shadowRoot.querySelectorAll('a.link').forEach(a =>
+      a.textContent.trim() === active
+        ? a.setAttribute('aria-current', 'page')
+        : a.removeAttribute('aria-current'));
+  }
 
   render() {
     const active = this.getAttribute('active') || 'jobs';
@@ -2518,7 +2599,7 @@ class UncookedNav extends HTMLElement {
         a.link:hover { color: var(--ink, #1a1a1a); background: var(--bg, #f4f4f4); }
         a.link[aria-current="page"] { color: var(--ink, #1a1a1a); font-weight: 700; }
 
-        button {
+        .cta {
           flex: none;
           display: inline-flex; align-items: center; gap: 7px;
           padding: 9px 16px;
@@ -2530,10 +2611,73 @@ class UncookedNav extends HTMLElement {
           white-space: nowrap; cursor: pointer;
           transition: transform .15s ease, opacity .15s ease;
         }
-        button:hover { opacity: .88; }
-        button:active { transform: translateY(1px); }
+        .cta:hover { opacity: .88; }
+        .cta:active { transform: translateY(1px); }
         .arrow { transition: transform .15s ease; }
-        button:hover .arrow { transform: translateX(3px); }
+        .cta:hover .arrow { transform: translateX(3px); }
+
+        /* ---------- hamburger + dropdown menu (phone only) ---------- */
+        /* the pill itself grows downward into a card holding the links */
+
+        .menu-toggle, .sheet { display: none; }
+
+        .menu-toggle {
+          width: 40px; height: 40px; flex: none;
+          place-items: center;
+          padding: 0;
+          border: 0; border-radius: 999px;
+          background: transparent;
+          color: var(--ink, #1a1a1a);
+          cursor: pointer;
+          transition: background .15s ease;
+        }
+        .menu-toggle:hover { background: var(--bg, #f4f4f4); }
+        .menu-toggle .icon-close { display: none; }
+        :host([open]) .menu-toggle .icon-open { display: none; }
+        :host([open]) .menu-toggle .icon-close { display: block; }
+
+        .sheet {
+          flex-basis: 100%;
+          grid-template-rows: 0fr;               /* collapsed */
+          transition: grid-template-rows .26s cubic-bezier(.3,0,.2,1);
+        }
+        :host([open]) .sheet { grid-template-rows: 1fr; }
+
+        .sheet-inner {
+          min-height: 0;
+          overflow: hidden;
+          margin: 0 -6px 0 -12px;                /* bleed to the card's edges */
+        }
+
+        .sheet-links {
+          display: flex; flex-direction: column; align-items: stretch; gap: 2px;
+          margin: 6px 0 0; padding: 8px 8px 4px;
+          border-top: 1px solid var(--line-soft, #e8e8e8);
+          list-style: none;
+          opacity: 0;
+          transition: opacity .2s ease;
+        }
+        :host([open]) .sheet-links { opacity: 1; }
+
+        .sheet-links a.link {
+          display: flex; align-items: center; gap: 8px;
+          padding: 14px 16px;
+          border-radius: 14px;
+          font-size: 17px; font-weight: 600; letter-spacing: -.01em;
+          color: var(--ink-3, #8a8a8a);
+          background: transparent;
+          text-decoration: none;
+          transition: color .15s ease, background .15s ease;
+        }
+        /* hover: a slightly darker off-white so you can see where you are */
+        .sheet-links a.link:hover {
+          color: var(--ink, #1a1a1a);
+          background: #efefef;
+        }
+        .sheet-links a.link[aria-current="page"] {
+          color: var(--ink, #1a1a1a); font-weight: 700;
+        }
+        .sheet-links svg { opacity: .7; }
 
         :focus-visible { outline: 2px solid var(--ink, #1a1a1a); outline-offset: 3px; }
 
@@ -2544,20 +2688,19 @@ class UncookedNav extends HTMLElement {
           ul { gap: 4px; }
         }
 
-        /* phone — logo and links both stay; only the badge gives up its room */
+        /* phone — pill collapses to logo + hamburger; links move to the sheet */
         @media (max-width: 720px) {
-          .nav { width: calc(100vw - 20px); padding: 6px 6px 6px 10px; gap: 8px; }
-          .badge { display: none; }
-          .divider { margin: 2px 0; }
-          /* links scroll sideways rather than bursting the pill */
-          ul {
-            gap: 2px; min-width: 0;
-            overflow-x: auto;
-            scrollbar-width: none; -ms-overflow-style: none;
+          .nav {
+            box-sizing: border-box; width: calc(100vw - 20px);
+            flex-wrap: wrap; row-gap: 0;          /* the link panel drops onto its own row */
+            padding: 6px 6px 6px 12px; column-gap: 8px;
+            border-radius: 27px;                  /* pill when closed, rounded card when open */
           }
-          ul::-webkit-scrollbar { display: none; }
-          a.link { font-size: 15px; padding: 5px 7px; }
-          button { padding: 8px 12px; font-size: 13px; gap: 5px; }
+          .divider, .nav > ul { display: none; }
+          .badge { align-self: flex-start; margin-top: 4px; }
+          .cta { margin-left: auto; padding: 0 16px; height: 40px; font-size: 14px; }
+          .menu-toggle { display: inline-grid; }
+          .sheet { display: grid; }
         }
       </style>
 
@@ -2570,9 +2713,39 @@ class UncookedNav extends HTMLElement {
             <li><a class="link" href="#${l}"${l === active ? ' aria-current="page"' : ''}>${l}</a></li>
           `).join('')}
         </ul>
-        <button type="button">for startups <span class="arrow">&rarr;</span></button>
+        <button class="cta" type="button">for startups <span class="arrow">&rarr;</span></button>
+        <button class="menu-toggle" type="button" aria-label="open menu"
+                aria-expanded="false" aria-controls="sheet">
+          <svg class="icon-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+          <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18"/>
+          </svg>
+        </button>
+        <div class="sheet" id="sheet">
+          <div class="sheet-inner">
+            <ul class="sheet-links">
+              ${UncookedNav.LINKS.map(l => `
+                <li><a class="link" href="#${l}"${l === active ? ' aria-current="page"' : ''}>${l}${l === 'labs' ? `
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                       stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>
+                  </svg>` : ''}</a></li>
+              `).join('')}
+            </ul>
+          </div>
+        </div>
       </nav>
     `;
+
+    const root = this.shadowRoot;
+    root.querySelector('.menu-toggle').addEventListener('click', () =>
+      this.setOpen(!this.hasAttribute('open')));
+    root.querySelectorAll('.sheet a').forEach(el =>
+      el.addEventListener('click', () => this.setOpen(false)));
 
     /* clicking a nav link moves the active state (prototype behaviour) */
     this.shadowRoot.querySelectorAll('a.link').forEach(a => {
@@ -2581,6 +2754,15 @@ class UncookedNav extends HTMLElement {
         this.setAttribute('active', a.textContent.trim());
       });
     });
+  }
+
+  setOpen(open) {
+    this.toggleAttribute('open', open);
+    const toggle = this.shadowRoot.querySelector('.menu-toggle');
+    if (toggle) {
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'close menu' : 'open menu');
+    }
   }
 }
 customElements.define('uncooked-nav', UncookedNav);
