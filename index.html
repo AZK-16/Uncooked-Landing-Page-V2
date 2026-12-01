@@ -55,22 +55,28 @@
 
   /* ---------- hero ---------- */
 
-  .hero {
+  /* copy left, big image placeholder right */
+  .hero-shell {
+    max-width: 1240px;
     min-height: calc(100svh - var(--nav-h));
+    margin: 0 auto;
+    padding: clamp(24px, 5vh, 56px) clamp(20px, 4vw, 48px) 72px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: clamp(32px, 5vw, 72px);
+    align-items: center;
+  }
+
+  .hero {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;   /* copy sits high, just under the navbar */
-    gap: 0;
-    max-width: 820px;
-    margin: 0 auto;
-    padding: 44px 20px 72px;
-    text-align: center;
+    align-items: flex-start;
+    text-align: left;
   }
 
   .hero h1 {
     margin: 0;
-    font-size: clamp(40px, 8vw, 80px);
+    font-size: clamp(40px, 6vw, 80px);
     line-height: 1.03;
     letter-spacing: -.045em;
     font-weight: 700;
@@ -87,20 +93,19 @@
   }
 
   .hero p {
-    margin: 26px auto 0;
-    max-width: 760px;          /* wide enough to hold two lines */
-    font-size: clamp(14px, 1.9vw, 17.5px);
+    margin: 24px 0 0;
+    max-width: 520px;
+    font-size: clamp(15px, 1.5vw, 18px);
     line-height: 1.55;
     font-weight: 500;
     color: var(--ink-2);
-    text-align: center;
-    text-wrap: balance;        /* keeps the centred lines evenly broken */
+    text-wrap: pretty;
   }
 
   .cta-row {
-    margin-top: 40px;
+    margin-top: 36px;
     display: flex;
-    justify-content: center;
+    justify-content: flex-start;
     flex-wrap: wrap;
     gap: 12px;
   }
@@ -132,79 +137,38 @@
 
   :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
-  /* ---------- hero card wheel ---------- */
-
-  .hero-shell {
-    position: relative;
-    overflow: hidden;          /* the hub of the wheel is below the fold */
+  /* big image placeholder — grey block with the usual crossed diagonals */
+  .hero-media {
+    width: 100%;
+    aspect-ratio: 1 / .9;
+    max-height: calc(100svh - var(--nav-h) - 96px);
+    border-radius: 28px;
+    background-color: #dcdcdc;
+    background-image:
+      linear-gradient(to top right,
+        transparent calc(50% - .5px), #c4c4c4 50%, transparent calc(50% + .5px)),
+      linear-gradient(to bottom right,
+        transparent calc(50% - .5px), #c4c4c4 50%, transparent calc(50% + .5px));
   }
 
-  .wheel {
-    --r: 1050px;               /* big radius = shallow arc, as in the ref */
-    --card-w: 235px;
-    --drop: 840px;             /* how far below the hero the hub sits */
-    position: absolute;
-    left: 50%;
-    bottom: calc((var(--r) + var(--drop)) * -1);
-    width: calc(var(--r) * 2);
-    height: calc(var(--r) * 2);
-    margin-left: calc(var(--r) * -1);
-    z-index: 0;
-    pointer-events: none;      /* only the cards themselves are hoverable */
-  }
-
-  .wheel-rotor {
-    position: absolute;
-    inset: 0;
-    animation: wheel-spin 140s linear infinite;   /* steady, not quick */
-  }
-  .wheel:hover .wheel-rotor,
-  .wheel.is-parked .wheel-rotor { animation-play-state: paused; }
-
-  @keyframes wheel-spin {
-    to { transform: rotate(360deg); }
-  }
-
-  .wheel-card {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: var(--card-w);
-    aspect-ratio: 4 / 5;
-    display: grid;
-    place-items: center;
-    background: #dcdcdc;
-    border: 1px solid var(--line);
-    border-radius: 24px;
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: -.01em;
-    color: var(--ink-3);
-    box-shadow: 0 2px 6px rgba(0,0,0,.05), 0 14px 32px rgba(0,0,0,.10);
-    pointer-events: auto;
-    /* sit on the rim, tilted with the wheel */
-    transform:
-      translate(-50%, -50%)
-      rotate(var(--a))
-      translateY(calc(var(--r) * -1));
-    transition: transform .3s cubic-bezier(.3,0,.2,1), box-shadow .3s ease;
-  }
-
-  /* hovering lifts that card clear of the others */
-  .wheel-card:hover {
-    z-index: 5;
-    transform:
-      translate(-50%, -50%)
-      rotate(var(--a))
-      translateY(calc(var(--r) * -1 - 22px))
-      scale(1.08);
-    box-shadow: 0 4px 10px rgba(0,0,0,.07), 0 26px 54px rgba(0,0,0,.18);
-  }
-
-  .hero { position: relative; z-index: 1; }
-
-  @media (prefers-reduced-motion: reduce) {
-    .wheel-rotor { animation: none; }
+  /* smaller screens — stacked: copy (centred) on top, image underneath */
+  @media (max-width: 1100px) {
+    .hero-shell {
+      grid-template-columns: 1fr;
+      min-height: 0;
+      gap: 40px;
+      padding-top: 40px;
+    }
+    .hero { align-items: center; text-align: center; }
+    .hero h1 { text-wrap: balance; }
+    .hero p { margin-left: auto; margin-right: auto; text-wrap: balance; }
+    .cta-row { justify-content: center; }
+    .hero-media {
+      max-width: 760px;
+      margin: 0 auto;
+      aspect-ratio: 16 / 10;
+      max-height: none;
+    }
   }
 
   /* ---------- marquee (below the fold) ---------- */
@@ -781,8 +745,8 @@
   }
   .pp-frame.is-on { opacity: 1; transform: none; }
 
-  /* phone-only bits: step count, arrows, inline preview, swipe hint */
-  .pp-shot, .pp-count, .pp-arrow, .pp-swipe { display: none; }
+  /* phone-only bits: arrows, inline preview, progress dots */
+  .pp-shot, .pp-arrow, .pp-dots { display: none; }
 
   @media (prefers-reduced-motion: reduce) {
     .pp-detail, .pp-frame, .pp-num, .pp-step h3 { transition: none; }
@@ -1644,9 +1608,8 @@
 
   @media (max-width: 720px) {
     :root { --nav-top: 20px; --nav-h: 78px; }
-    /* centre the copy in the space between the nav and the wheel cards */
-    .hero { justify-content: center; padding: 24px 20px 250px; }
-    .wheel { --r: 680px; --card-w: 148px; --drop: 540px; }
+    .hero-shell { padding: 28px 16px 48px; gap: 28px; }
+    .hero-media { aspect-ratio: 4 / 3; border-radius: 20px; }
     .btn { width: 100%; max-width: 320px; }
     .marquee { --card-w: 170px; --card-h: 90px; --card-gap: 20px; padding: 48px 0 64px; }
     .how { --mock-w: min(270px, 62vw); --step-scroll: 80svh; }
@@ -1727,11 +1690,19 @@
       font-size: clamp(26px, 6.6vw, 42px);
     }
     .br-wide { display: none; }  /* the dark title falls to two lines here */
-    .belief-right { max-width: 520px; }
+    .belief-right { max-width: 340px; margin: 0 auto; }   /* compact column, nicer justified lines */
+    /* dark phase: the column is exactly as wide as the title's first line,
+       and the copy fills it — so title and copy share the same edges */
+    .belief-phase.is-dark { grid-template-columns: minmax(0, max-content); justify-content: center; }
+    .belief-phase.is-dark .belief-right {
+      max-width: none;
+      width: 0; min-width: 100%;   /* copy takes the column's width but never sets it */
+      justify-self: stretch;
+    }
     .belief-right p {
       margin-bottom: 14px;
-      text-align: center;
-      text-align-last: center;
+      text-align: justify;      /* justified, except… */
+      text-align-last: center;  /* …the last line, which stays centred */
     }
     .belief-cta { text-align: center; margin-top: 24px; }
     .belief-cta .btn { width: auto; max-width: none; }
@@ -1817,30 +1788,28 @@
       text-align: center;
     }
     .pp-step::before, .pp-step::after, .pp-num { display: none; }
-    .pp-count {
-      display: inline-block;
-      padding: 5px 12px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      background: var(--surface);
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: .02em;
-      color: var(--ink-2);
+    /* grid per step: rectangle across the top, then arrows either side of
+       title + subtext, centred on that whole block */
+    .pp-step {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr) 34px;
+      column-gap: 12px;        /* small breathing room between arrows and text */
+      align-items: start;
     }
-    .pp-title-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-top: 14px;
-    }
+    .pp-title-row { display: contents; }
+    .pp-shot { grid-column: 1 / -1; grid-row: 1; }
+    .pp-step-btn { grid-column: 2; grid-row: 2; }
+    .pp-detail { grid-column: 2; grid-row: 3; }
+    .pp-arrow { grid-row: 2 / 4; align-self: center; }
+    .pp-arrow[data-dir="-1"] { grid-column: 1; }
+    .pp-arrow[data-dir="1"]  { grid-column: 3; }
     .pp-step-btn { flex: 1; min-width: 0; text-align: center; cursor: default; }
     .pp-step h3 { color: var(--ink); text-wrap: balance; }
     .pp-arrow {
       display: grid;
       place-items: center;
       flex: none;
-      width: 38px; height: 38px;
+      width: 34px; height: 34px;
       padding: 0;
       border: 1px solid var(--line);
       border-radius: 999px;
@@ -1850,12 +1819,17 @@
     }
     .pp-arrow:disabled { opacity: .3; cursor: default; }
     .pp-detail { grid-template-rows: 1fr; opacity: 1; }
-    .pp-detail p { margin: 12px auto 0; }
+    .pp-detail p {
+      max-width: none;         /* fills the space between the arrows */
+      margin: 12px auto 0;
+      text-align: justify;     /* justified, except… */
+      text-align-last: center; /* …the last line, which stays centred */
+    }
     /* preview first, so it sits in the same spot on every step */
     .pp-shot {
       display: grid;
       place-items: center;
-      margin: 0 0 18px;
+      margin: 0 0 40px;        /* room for the progress dots */
       aspect-ratio: 16 / 10;
       border-radius: 16px;
       background: #dcdcdc;
@@ -1863,20 +1837,28 @@
       font-weight: 600;
       color: var(--ink-3);
     }
-    .pp-swipe {
-      order: -1;               /* sits above the carousel, close to the content */
-      display: block;
-      margin: 0 0 14px;
-      text-align: center;
-      font-size: 12.5px;
-      font-weight: 500;
-      color: var(--ink-3);
+    /* progress dots — one fixed row under the rectangle; slides move beneath it */
+    .pp-stage .pp-wrap { position: relative; }
+    .pp-dots {
+      position: absolute;
+      left: 0; right: 0;
+      top: 0;                  /* set by script to just under the rectangle */
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      pointer-events: none;
     }
+    .pp-dots i {
+      width: 7px; height: 7px;
+      border-radius: 999px;
+      background: var(--line);
+      transition: background .25s ease;
+    }
+    .pp-dots i.is-on { background: var(--ink); }
     .signin-pill { display: none; }   /* no room beside the full-width nav */
-    .qr-card { right: 16px; bottom: 16px; gap: 12px; padding: 12px 14px; }
-    .qr-card-text { font-size: 14px; max-width: 100px; }
-    .qr-code { width: 60px; height: 60px; }
-    .qr-reopen { right: 16px; bottom: 16px; }
+    /* no qr card on phones — you're already on one. hides the card and its reopen icon */
+    .qr-card, .qr-card[hidden],
+    .qr-reopen, .qr-reopen[hidden] { display: none; }
   }
 </style>
 </head>
@@ -1903,32 +1885,8 @@
     </div>
   </main>
 
-    <!-- slowly turning wheel of overlapping cards -->
-    <div class="wheel" aria-hidden="true">
-      <div class="wheel-rotor" id="wheel-rotor">
-        <span class="wheel-card" style="--a: -180.0deg">event pic</span>
-        <span class="wheel-card" style="--a: -162.86deg">event pic</span>
-        <span class="wheel-card" style="--a: -145.71deg">event pic</span>
-        <span class="wheel-card" style="--a: -128.57deg">event pic</span>
-        <span class="wheel-card" style="--a: -111.43deg">event pic</span>
-        <span class="wheel-card" style="--a: -94.29deg">event pic</span>
-        <span class="wheel-card" style="--a: -77.14deg">event pic</span>
-        <span class="wheel-card" style="--a: -60.0deg">event pic</span>
-        <span class="wheel-card" style="--a: -42.86deg">event pic</span>
-        <span class="wheel-card" style="--a: -25.71deg">event pic</span>
-        <span class="wheel-card" style="--a: -8.57deg">event pic</span>
-        <span class="wheel-card" style="--a: 8.57deg">event pic</span>
-        <span class="wheel-card" style="--a: 25.71deg">event pic</span>
-        <span class="wheel-card" style="--a: 42.86deg">event pic</span>
-        <span class="wheel-card" style="--a: 60.0deg">event pic</span>
-        <span class="wheel-card" style="--a: 77.14deg">event pic</span>
-        <span class="wheel-card" style="--a: 94.29deg">event pic</span>
-        <span class="wheel-card" style="--a: 111.43deg">event pic</span>
-        <span class="wheel-card" style="--a: 128.57deg">event pic</span>
-        <span class="wheel-card" style="--a: 145.71deg">event pic</span>
-        <span class="wheel-card" style="--a: 162.86deg">event pic</span>
-      </div>
-    </div>
+    <!-- hero image placeholder -->
+    <div class="hero-media" aria-hidden="true"></div>
 
   </div>
 
@@ -2088,7 +2046,6 @@
       <ol class="pp-steps" aria-label="passport steps">
           <li class="pp-step is-on">
             <div class="pp-shot" aria-hidden="true">animation 1</div>
-            <span class="pp-count">step 1/5</span>
             <div class="pp-title-row">
               <button class="pp-arrow" type="button" data-dir="-1" aria-label="previous step" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
               <button class="pp-step-btn" type="button" data-step="0">
@@ -2103,7 +2060,6 @@
           </li>
           <li class="pp-step">
             <div class="pp-shot" aria-hidden="true">animation 2</div>
-            <span class="pp-count">step 2/5</span>
             <div class="pp-title-row">
               <button class="pp-arrow" type="button" data-dir="-1" aria-label="previous step"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
               <button class="pp-step-btn" type="button" data-step="1">
@@ -2118,7 +2074,6 @@
           </li>
           <li class="pp-step">
             <div class="pp-shot" aria-hidden="true">animation 3</div>
-            <span class="pp-count">step 3/5</span>
             <div class="pp-title-row">
               <button class="pp-arrow" type="button" data-dir="-1" aria-label="previous step"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
               <button class="pp-step-btn" type="button" data-step="2">
@@ -2133,7 +2088,6 @@
           </li>
           <li class="pp-step">
             <div class="pp-shot" aria-hidden="true">animation 4</div>
-            <span class="pp-count">step 4/5</span>
             <div class="pp-title-row">
               <button class="pp-arrow" type="button" data-dir="-1" aria-label="previous step"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
               <button class="pp-step-btn" type="button" data-step="3">
@@ -2148,7 +2102,6 @@
           </li>
           <li class="pp-step">
             <div class="pp-shot" aria-hidden="true">animation 5</div>
-            <span class="pp-count">step 5/5</span>
             <div class="pp-title-row">
               <button class="pp-arrow" type="button" data-dir="-1" aria-label="previous step"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
               <button class="pp-step-btn" type="button" data-step="4">
@@ -2162,7 +2115,7 @@
             </div></div>
           </li>
       </ol>
-      <p class="pp-swipe">swipe to look through &rarr;</p>
+      <div class="pp-dots" aria-hidden="true"><i class="is-on"></i><i></i><i></i><i></i><i></i></div>
 
       <div class="pp-preview" aria-hidden="true">
         <div class="pp-frame is-on">animation 1</div>
@@ -3358,6 +3311,24 @@ customElements.define('uncooked-nav', UncookedNav);
     list.scrollBy({ left: Number(a.dataset.dir) * list.clientWidth, behavior: reduce.matches ? 'auto' : 'smooth' });
   }));
 
+  /* phone: progress dots sit just under the rectangle and light up per step */
+  const dotsBar = track.querySelector('.pp-dots');
+  const dots = [...dotsBar.querySelectorAll('i')];
+  const firstShot = list.querySelector('.pp-shot');
+  function placeDots() {
+    if (!narrow.matches) return;
+    const base = dotsBar.offsetParent.getBoundingClientRect().top;
+    dotsBar.style.top = `${firstShot.getBoundingClientRect().bottom - base + 17}px`;
+  }
+  function lightDot() {
+    const i = Math.round(list.scrollLeft / list.clientWidth);
+    dots.forEach((d, k) => d.classList.toggle('is-on', k === i));
+  }
+  list.addEventListener('scroll', lightDot, { passive: true });
+  addEventListener('resize', () => { placeDots(); lightDot(); });
+  addEventListener('load', placeDots);
+  placeDots();
+
   /* clicking a step scrolls to just inside the start of its stretch */
   btns.forEach((b, k) => b.addEventListener('click', () => {
     if (narrow.matches) return;
@@ -3399,33 +3370,6 @@ customElements.define('uncooked-nav', UncookedNav);
 })();
 </script>
 
-<script>
-/* ---- hero wheel turns until the proof strip is on screen, then parks ---- */
-(() => {
-  const wheel = document.querySelector('.wheel');
-  const strip = document.querySelector('.marquee');
-  if (!wheel || !strip) return;
-
-  function update() {
-    const r = strip.getBoundingClientRect();
-    /* "on screen" = properly in view, not merely touching the bottom edge */
-    const showing = r.top < innerHeight * 0.85 && r.bottom > 0;
-    wheel.classList.toggle('is-parked', showing);
-  }
-
-  let ticking = false;
-  const onScroll = () => {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(() => { update(); ticking = false; });
-  };
-
-  addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', onScroll);
-  addEventListener('load', update);
-  update();
-})();
-</script>
 
 </body>
 </html>
