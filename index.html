@@ -745,8 +745,8 @@
   }
   .pp-frame.is-on { opacity: 1; transform: none; }
 
-  /* phone-only bits: arrows, inline preview, progress dots */
-  .pp-shot, .pp-arrow, .pp-dots { display: none; }
+  /* phone-only: each step's own preview card */
+  .pp-shot { display: none; }
 
   @media (prefers-reduced-motion: reduce) {
     .pp-detail, .pp-frame, .pp-num, .pp-step h3 { transition: none; }
@@ -1770,91 +1770,38 @@
     .pp-stage { position: static; height: auto; display: block; }
     .pp-stage .pp-wrap { grid-template-columns: 1fr; }
     .pp-preview { display: none; }
-    /* one step at a time — swipe sideways or tap the arrows */
-    .pp-steps {
-      flex-direction: row;
-      align-items: flex-start;
-      gap: 0;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      overscroll-behavior-x: contain;
-      scrollbar-width: none;
-    }
-    .pp-steps::-webkit-scrollbar { display: none; }
-    .pp-step {
-      flex: 0 0 100%;
-      scroll-snap-align: center;
-      padding: 0 2px;          /* overrides the desktop number/bar indent */
-      text-align: center;
-    }
-    .pp-step::before, .pp-step::after, .pp-num { display: none; }
-    /* grid per step: rectangle across the top, then arrows either side of
-       title + subtext, centred on that whole block */
-    .pp-step {
-      display: grid;
-      grid-template-columns: 34px minmax(0, 1fr) 34px;
-      column-gap: 12px;        /* small breathing room between arrows and text */
-      align-items: start;
-    }
-    .pp-title-row { display: contents; }
-    .pp-shot { grid-column: 1 / -1; grid-row: 1; }
-    .pp-step-btn { grid-column: 2; grid-row: 2; }
-    .pp-detail { grid-column: 2; grid-row: 3; }
-    .pp-arrow { grid-row: 2 / 4; align-self: center; }
-    .pp-arrow[data-dir="-1"] { grid-column: 1; }
-    .pp-arrow[data-dir="1"]  { grid-column: 3; }
-    .pp-step-btn { flex: 1; min-width: 0; text-align: center; cursor: default; }
-    .pp-step h3 { color: var(--ink); text-wrap: balance; }
-    .pp-arrow {
-      display: grid;
-      place-items: center;
-      flex: none;
-      width: 34px; height: 34px;
-      padding: 0;
+    /* a plain vertical list — you just scroll. each step: number, title, subtext, preview */
+    .pp-steps { gap: 44px; }
+    .pp-step { padding: 0; text-align: left; }
+    .pp-step::before, .pp-step::after { display: none; }
+    .pp-step-btn { cursor: default; }
+    .pp-num {
+      position: static;
+      display: inline-block;
+      width: auto;
+      padding: 4px 11px;
       border: 1px solid var(--line);
-      border-radius: 999px;
+      border-radius: 8px;
       background: var(--surface);
-      color: var(--ink);
-      cursor: pointer;
+      font-size: 13px;
+      line-height: 1.4;
+      font-weight: 600;
+      color: var(--ink-2);
     }
-    .pp-arrow:disabled { opacity: .3; cursor: default; }
+    .pp-step h3 { margin-top: 14px; color: var(--ink); }
     .pp-detail { grid-template-rows: 1fr; opacity: 1; }
-    .pp-detail p {
-      max-width: none;         /* fills the space between the arrows */
-      margin: 12px auto 0;
-      text-align: justify;     /* justified, except… */
-      text-align-last: center; /* …the last line, which stays centred */
-    }
-    /* preview first, so it sits in the same spot on every step */
+    .pp-detail p { margin: 10px 0 0; text-align: left; }
     .pp-shot {
       display: grid;
       place-items: center;
-      margin: 0 0 40px;        /* room for the progress dots */
-      aspect-ratio: 16 / 10;
-      border-radius: 16px;
+      margin-top: 20px;
+      aspect-ratio: 4 / 3;
+      border-radius: 18px;
       background: #dcdcdc;
       font-size: 14px;
       font-weight: 600;
       color: var(--ink-3);
     }
-    /* progress dots — one fixed row under the rectangle; slides move beneath it */
-    .pp-stage .pp-wrap { position: relative; }
-    .pp-dots {
-      position: absolute;
-      left: 0; right: 0;
-      top: 0;                  /* set by script to just under the rectangle */
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      pointer-events: none;
-    }
-    .pp-dots i {
-      width: 7px; height: 7px;
-      border-radius: 999px;
-      background: var(--line);
-      transition: background .25s ease;
-    }
-    .pp-dots i.is-on { background: var(--ink); }
     .signin-pill { display: none; }   /* no room beside the full-width nav */
     /* no qr card on phones — you're already on one. hides the card and its reopen icon */
     .qr-card, .qr-card[hidden],
@@ -2045,77 +1992,56 @@
 
       <ol class="pp-steps" aria-label="passport steps">
           <li class="pp-step is-on">
-            <div class="pp-shot" aria-hidden="true">animation 1</div>
-            <div class="pp-title-row">
-              <button class="pp-arrow" type="button" data-dir="-1" aria-label="previous step" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-              <button class="pp-step-btn" type="button" data-step="0">
-                <span class="pp-num">01</span>
-                <h3>pick your track</h3>
-              </button>
-              <button class="pp-arrow" type="button" data-dir="1" aria-label="next step"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-            </div>
+            <button class="pp-step-btn" type="button" data-step="0">
+              <span class="pp-num">01</span>
+              <h3>pick your track</h3>
+            </button>
             <div class="pp-detail"><div>
               <p>pick the track you want. software, marketing, design, hardware, ops. a 60 second video pitch, and a 3 minute walkthrough of the best thing you've made or done, with the real files behind it. a product you built, a campaign you ran, a process you fixed. 2 hours, once. that's it.</p>
             </div></div>
+            <div class="pp-shot" aria-hidden="true">animation 1</div>
           </li>
           <li class="pp-step">
-            <div class="pp-shot" aria-hidden="true">animation 2</div>
-            <div class="pp-title-row">
-              <button class="pp-arrow" type="button" data-dir="-1" aria-label="previous step"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-              <button class="pp-step-btn" type="button" data-step="1">
-                <span class="pp-num">02</span>
-                <h3>it gets checked, for real</h3>
-              </button>
-              <button class="pp-arrow" type="button" data-dir="1" aria-label="next step"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-            </div>
+            <button class="pp-step-btn" type="button" data-step="1">
+              <span class="pp-num">02</span>
+              <h3>it gets checked, for real</h3>
+            </button>
             <div class="pp-detail"><div>
               <p>we check your work against your claims, and a human reviews it. you're scored on 5 things a CV can't show: communication, initiative, problem solving, strategic thinking, persistence.</p>
             </div></div>
+            <div class="pp-shot" aria-hidden="true">animation 2</div>
           </li>
           <li class="pp-step">
-            <div class="pp-shot" aria-hidden="true">animation 3</div>
-            <div class="pp-title-row">
-              <button class="pp-arrow" type="button" data-dir="-1" aria-label="previous step"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-              <button class="pp-step-btn" type="button" data-step="2">
-                <span class="pp-num">03</span>
-                <h3>your skills get you in.</h3>
-              </button>
-              <button class="pp-arrow" type="button" data-dir="1" aria-label="next step"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-            </div>
+            <button class="pp-step-btn" type="button" data-step="2">
+              <span class="pp-num">03</span>
+              <h3>your skills get you in.</h3>
+            </button>
             <div class="pp-detail"><div>
               <p>then everyone takes the same short platform test, so you're judged on what you can do, not where you studied. meet the bar and you're in the pool founders hire from. nothing gets auto rejected by a bot. can't show your work publicly? redact it, or share it with access you control.</p>
             </div></div>
+            <div class="pp-shot" aria-hidden="true">animation 3</div>
           </li>
           <li class="pp-step">
-            <div class="pp-shot" aria-hidden="true">animation 4</div>
-            <div class="pp-title-row">
-              <button class="pp-arrow" type="button" data-dir="-1" aria-label="previous step"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-              <button class="pp-step-btn" type="button" data-step="3">
-                <span class="pp-num">04</span>
-                <h3>one stamp gets you into the pool.</h3>
-              </button>
-              <button class="pp-arrow" type="button" data-dir="1" aria-label="next step"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-            </div>
+            <button class="pp-step-btn" type="button" data-step="3">
+              <span class="pp-num">04</span>
+              <h3>one stamp gets you into the pool.</h3>
+            </button>
             <div class="pp-detail"><div>
               <p>want stronger matches on another track? earn its stamp. every extra stamp sharpens your matches.</p>
             </div></div>
+            <div class="pp-shot" aria-hidden="true">animation 4</div>
           </li>
           <li class="pp-step">
-            <div class="pp-shot" aria-hidden="true">animation 5</div>
-            <div class="pp-title-row">
-              <button class="pp-arrow" type="button" data-dir="-1" aria-label="previous step"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-              <button class="pp-step-btn" type="button" data-step="4">
-                <span class="pp-num">05</span>
-                <h3>the tracker is open to all</h3>
-              </button>
-              <button class="pp-arrow" type="button" data-dir="1" aria-label="next step" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-            </div>
+            <button class="pp-step-btn" type="button" data-step="4">
+              <span class="pp-num">05</span>
+              <h3>the tracker is open to all</h3>
+            </button>
             <div class="pp-detail"><div>
               <p>the tracker's 6,000+ external jobs are open to everyone, stamp or not, live today. you apply to those direct, so the 7 day answer covers every role through us.</p>
             </div></div>
+            <div class="pp-shot" aria-hidden="true">animation 5</div>
           </li>
       </ol>
-      <div class="pp-dots" aria-hidden="true"><i class="is-on"></i><i></i><i></i><i></i><i></i></div>
 
       <div class="pp-preview" aria-hidden="true">
         <div class="pp-frame is-on">animation 1</div>
@@ -3304,30 +3230,6 @@ customElements.define('uncooked-nav', UncookedNav);
       frames.forEach((f, k) => f.classList.toggle('is-on', k === i));
     }
   }
-
-  /* phone: arrows move the carousel one step */
-  const list = track.querySelector('.pp-steps');
-  track.querySelectorAll('.pp-arrow').forEach(a => a.addEventListener('click', () => {
-    list.scrollBy({ left: Number(a.dataset.dir) * list.clientWidth, behavior: reduce.matches ? 'auto' : 'smooth' });
-  }));
-
-  /* phone: progress dots sit just under the rectangle and light up per step */
-  const dotsBar = track.querySelector('.pp-dots');
-  const dots = [...dotsBar.querySelectorAll('i')];
-  const firstShot = list.querySelector('.pp-shot');
-  function placeDots() {
-    if (!narrow.matches) return;
-    const base = dotsBar.offsetParent.getBoundingClientRect().top;
-    dotsBar.style.top = `${firstShot.getBoundingClientRect().bottom - base + 17}px`;
-  }
-  function lightDot() {
-    const i = Math.round(list.scrollLeft / list.clientWidth);
-    dots.forEach((d, k) => d.classList.toggle('is-on', k === i));
-  }
-  list.addEventListener('scroll', lightDot, { passive: true });
-  addEventListener('resize', () => { placeDots(); lightDot(); });
-  addEventListener('load', placeDots);
-  placeDots();
 
   /* clicking a step scrolls to just inside the start of its stretch */
   btns.forEach((b, k) => b.addEventListener('click', () => {
