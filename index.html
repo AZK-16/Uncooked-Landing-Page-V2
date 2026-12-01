@@ -393,6 +393,7 @@
     color: var(--ink);
     font-weight: 700;
   }
+  .how-nav-icon { display: none; }   /* phone only */
 
   /* ---------- our difference (fanned, overlapping cards) ---------- */
 
@@ -1638,8 +1639,21 @@
       font-size: 20px;
     }
     .orbit { display: none; }
-    .how-nav { bottom: 16px; }
+    .how-nav { bottom: 16px; gap: 4px; align-items: center; }
     .how-nav button { padding: 9px 13px; font-size: 13px; }
+    /* only the current step shows its words; the rest become grey "icon" circles */
+    .how-nav button:not([aria-current="true"]) { padding: 0; }
+    .how-nav button:not([aria-current="true"]) .how-nav-label { display: none; }
+    .how-nav button:not([aria-current="true"]) .how-nav-icon {
+      display: grid;
+      place-items: center;
+      width: 34px; height: 34px;
+      border-radius: 999px;
+      background: #4a4a4a;
+      color: #d0d0d0;
+      font-size: 9.5px;
+      font-weight: 600;
+    }
     .diff {
       --card-w: min(420px, 100%);
       --card-h: auto;
@@ -1687,7 +1701,7 @@
     }
     .belief-left h2 {
       text-align: center;
-      font-size: clamp(26px, 6.6vw, 42px);
+      font-size: clamp(21px, 6.6vw, 42px);   /* keeps "the job market isn't broken." on one line down to 320px */
     }
     .br-wide { display: none; }  /* the dark title falls to two lines here */
     .belief-right { max-width: 340px; margin: 0 auto; }   /* compact column, nicer justified lines */
@@ -1919,7 +1933,9 @@
   const buttons = STEPS.map((s, i) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.textContent = s.label;
+    b.setAttribute('aria-label', s.label);
+    /* phones show inactive steps as an icon placeholder, the current one as text */
+    b.innerHTML = `<span class="how-nav-icon" aria-hidden="true">icon</span><span class="how-nav-label">${s.label}</span>`;
     b.addEventListener('click', () => scrollToStep(i));
     nav.appendChild(b);
     return b;
@@ -2734,6 +2750,19 @@ class UncookedNav extends HTMLElement {
           .cta { margin-left: auto; padding: 0 16px; height: 40px; font-size: 14px; }
           .menu-toggle { display: inline-grid; }
           .sheet { display: grid; }
+        }
+
+        /* small phones (down to 320px) — everything shrinks so the pill stays on one line */
+        @media (max-width: 400px) {
+          .nav { width: calc(100vw - 16px); padding: 5px 4px 5px 10px; column-gap: 4px; border-radius: 24px; }
+          .brand { gap: 6px; }
+          .brand-mark { width: 22px; height: 22px; border-radius: 6px; }
+          .brand-name { font-size: 14px; }
+          .badge { font-size: 7.5px; padding: 2px 5px; margin-top: 3px; }
+          .cta { padding: 0 10px; height: 34px; font-size: 12px; gap: 4px; }
+          .menu-toggle { width: 34px; height: 34px; }
+          .menu-toggle svg { width: 18px; height: 18px; }
+          .sheet-inner { margin: 0 -5px 0 -10px; }
         }
       </style>
 
