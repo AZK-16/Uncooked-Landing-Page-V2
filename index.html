@@ -2589,10 +2589,10 @@ class UncookedNav extends HTMLElement {
           display: flex;
           align-items: center;
           gap: 12px;
-          padding: 8px 8px 8px 16px;
+          padding: 11px 11px 11px 20px;
           background: var(--surface, #fff);
           border: 1px solid var(--line, #d8d8d8);
-          border-radius: var(--radius-pill, 999px);
+          border-radius: 18px;                    /* rounded rectangle, not a pill */
           box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.05);
         }
 
@@ -2656,7 +2656,7 @@ class UncookedNav extends HTMLElement {
           display: inline-flex; align-items: center; gap: 7px;
           padding: 9px 16px;
           border: 1px solid var(--ink, #1a1a1a);
-          border-radius: 999px;
+          border-radius: 10px;                    /* rounded rectangle, nests inside the nav's 18px corners */
           background: var(--ink, #1a1a1a);
           color: var(--surface, #fff);
           font-family: inherit; font-size: 14px; font-weight: 700;
@@ -2698,7 +2698,7 @@ class UncookedNav extends HTMLElement {
         .sheet-inner {
           min-height: 0;
           overflow: hidden;
-          margin: 0 -6px 0 -12px;                /* bleed to the card's edges */
+          margin: 0 -8px 0 -14px;                /* bleed to the card's edges (matches .nav padding) */
         }
 
         .sheet-links {
@@ -2745,8 +2745,8 @@ class UncookedNav extends HTMLElement {
           .nav {
             box-sizing: border-box; width: calc(100vw - 20px);
             flex-wrap: wrap; row-gap: 0;          /* the link panel drops onto its own row */
-            padding: 6px 6px 6px 12px; column-gap: 8px;
-            border-radius: 27px;                  /* pill when closed, rounded card when open */
+            padding: 8px 8px 8px 14px; column-gap: 8px;
+            border-radius: 16px;                  /* rounded rectangle, closed or open */
           }
           .divider, .nav > ul { display: none; }
           .badge { align-self: flex-start; margin-top: 4px; }
@@ -2757,7 +2757,7 @@ class UncookedNav extends HTMLElement {
 
         /* small phones (down to 320px) — everything shrinks so the pill stays on one line */
         @media (max-width: 400px) {
-          .nav { width: calc(100vw - 16px); padding: 5px 4px 5px 10px; column-gap: 4px; border-radius: 24px; }
+          .nav { width: calc(100vw - 16px); padding: 7px 6px 7px 11px; column-gap: 4px; border-radius: 14px; }
           .brand { gap: 6px; }
           .brand-mark { width: 22px; height: 22px; border-radius: 6px; }
           .brand-name { font-size: 14px; }
@@ -2765,7 +2765,7 @@ class UncookedNav extends HTMLElement {
           .cta { padding: 0 10px; height: 34px; font-size: 12px; gap: 4px; }
           .menu-toggle { width: 34px; height: 34px; }
           .menu-toggle svg { width: 18px; height: 18px; }
-          .sheet-inner { margin: 0 -5px 0 -10px; }
+          .sheet-inner { margin: 0 -6px 0 -11px; }
         }
       </style>
 
