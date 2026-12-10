@@ -401,7 +401,7 @@
   /* ---------- our difference (fanned, overlapping cards) ---------- */
 
   .diff {
-    --card-overlap: clamp(26px, 4.2vw, 52px);   /* how much each card tucks under the next */
+    --card-overlap: clamp(12px, 2.2vw, 28px);   /* how much each card tucks under the next */
     /* four cards minus three overlaps always fit the row — capped at 345px */
     --card-w: min(345px, calc((100% - 24px + 3 * var(--card-overlap)) / 4));
     --card-h: 560px;
@@ -465,7 +465,7 @@
   }
   .diff-card + .diff-card { margin-left: calc(var(--card-overlap) * -1); }
   .diff-card:not(:last-child) {
-    --pad-r: max(var(--card-pad), calc(var(--card-overlap) + 18px));
+    --pad-r: max(var(--card-pad), calc(var(--card-overlap) + 30px));
   }
 
   /* alternating greys + a slight fan, so the overlap reads as depth */
@@ -1623,12 +1623,14 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 24px;
-      padding: 8px 0 72px;
+      justify-content: safe center;   /* if it ever overflows, never clip the top */
+      gap: 32px;
+      padding: 16px 0 80px;            /* clears the step nav at the bottom */
     }
     .how-copy {
       position: static;
       order: 1;
+      flex-shrink: 0;            /* never squashed under the mockup */
       width: calc(100% - 32px);
       max-width: 420px;
       min-height: 0;
@@ -1638,12 +1640,16 @@
     .how-mock {
       position: static;
       order: 2;
+      flex-shrink: 0;
+      /* fits under the copy on short screens too */
+      width: min(var(--mock-w), calc((100svh - var(--nav-h) - 330px) * 10 / 15));
       transform: none;
       font-size: 20px;
     }
     .orbit { display: none; }
-    .how-nav { bottom: 16px; gap: 4px; align-items: center; }
-    .how-nav button { padding: 9px 13px; font-size: 13px; }
+    /* phone: the nav only shows where you are — scrolling moves the steps, taps do nothing */
+    .how-nav { bottom: 16px; gap: 4px; align-items: center; pointer-events: none; }
+    .how-nav button { padding: 9px 13px; font-size: 13px; cursor: default; }
     /* only the current step shows its words; the rest become grey "icon" circles */
     .how-nav button:not([aria-current="true"]) { padding: 0; }
     .how-nav button:not([aria-current="true"]) .how-nav-label { display: none; }
@@ -1693,7 +1699,8 @@
       --flip-scroll: 70svh;
     }
     /* stacked: the whole block sits in the middle of the screen, centred */
-    .belief-stage { align-items: center; padding: 0 0 3svh; }
+    .belief-stage { align-items: center; align-items: safe center; padding: 28px 0 3svh; }
+    .belief-trail { display: none; }   /* no logo circles on phones */
     .belief-inner {
       grid-template-columns: 1fr;
       justify-content: stretch;
@@ -1717,7 +1724,9 @@
       justify-self: stretch;
     }
     .belief-right p {
-      margin-bottom: 14px;
+      margin-bottom: 12px;
+      font-size: 15px;
+      line-height: 1.5;
       text-align: justify;      /* justified, except… */
       text-align-last: center;  /* …the last line, which stays centred */
     }
@@ -1930,6 +1939,7 @@
     dot.style.left = `calc(50% + ${(r * Math.cos(a)).toFixed(1)}px)`;
     dot.style.top  = `calc(50% + ${(r * Math.sin(a)).toFixed(1)}px)`;
   });
+  const phone = matchMedia('(max-width: 720px)');
   const SWEEP = 60;   /* degrees travelled over the whole section */
 
   /* build the bottom nav from the step list */
@@ -1939,7 +1949,8 @@
     b.setAttribute('aria-label', s.label);
     /* phones show inactive steps as an icon placeholder, the current one as text */
     b.innerHTML = `<span class="how-nav-icon" aria-hidden="true">icon</span><span class="how-nav-label">${s.label}</span>`;
-    b.addEventListener('click', () => scrollToStep(i));
+    /* on phones the nav is a progress indicator only — no jumping between steps */
+    b.addEventListener('click', () => { if (!phone.matches) scrollToStep(i); });
     nav.appendChild(b);
     return b;
   });
@@ -2920,7 +2931,6 @@ customElements.define('uncooked-nav', UncookedNav);
 
   const MIN_DIST = 76;          /* px of travel between dots */
   let lx = null, ly = null, next = 0;
-  let lastClient = null;        /* where the cursor is, flipped or not */
 
   function spawn(x, y) {
     const d = document.createElement('span');
@@ -2934,10 +2944,6 @@ customElements.define('uncooked-nav', UncookedNav);
     lx = x; ly = y;
   }
 
-  addEventListener('pointermove', e => {
-    if (e.pointerType === 'mouse') lastClient = { x: e.clientX, y: e.clientY };
-  }, { passive: true });
-
   section.addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse') return;
     if (!section.classList.contains('is-flipped')) { lx = ly = null; return; }
@@ -2950,21 +2956,9 @@ customElements.define('uncooked-nav', UncookedNav);
     spawn(x, y);
   }, { passive: true });
 
-  /* drop one circle the moment the section turns light, so the trail is hinted
-     at even if the cursor is sitting still */
-  let wasLight = section.classList.contains('is-flipped');
+  /* back to dark: the next light phase starts a fresh trail */
   new MutationObserver(() => {
-    const light = section.classList.contains('is-flipped');
-    if (light && !wasLight) {
-      const r = stage.getBoundingClientRect();
-      const inside = lastClient &&
-        lastClient.y > r.top && lastClient.y < r.bottom &&
-        lastClient.x > r.left && lastClient.x < r.right;
-      spawn(inside ? lastClient.x - r.left : r.width / 2,
-            inside ? lastClient.y - r.top  : r.height / 2);
-    }
-    if (!light) lx = ly = null;
-    wasLight = light;
+    if (!section.classList.contains('is-flipped')) lx = ly = null;
   }).observe(section, { attributes: true, attributeFilter: ['class'] });
 })();
 </script>
