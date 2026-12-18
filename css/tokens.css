@@ -1,0 +1,32 @@
+/* ============================================================
+   tokens — the design values. no styling rules live here.
+   change a value once → every file that uses it updates.
+   ============================================================ */
+
+:root {
+  /* colour */
+  --ink:        #1a1a1a;   /* headline / primary surfaces */
+  --ink-2:      #4a4a4a;   /* body copy */
+  --ink-3:      #8a8a8a;   /* muted */
+  --line:       #d8d8d8;   /* borders */
+  --line-soft:  #e8e8e8;
+  --surface:    #ffffff;
+  --bg:         #f4f4f4;
+
+  /* dark surfaces (footer) */
+  --dark-bg:    #040404;   /* matches assets/footer/footer-bg.webp */
+  --dark-text:  #f2f0ed;
+  --dark-mute:  #8a8a8a;
+  --dark-line:  rgba(255, 255, 255, .12);
+
+  /* shape */
+  --radius-pill: 999px;
+
+  /* type */
+  --sans:  "Satoshi", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --serif: "Times New Roman", Times, Georgia, serif;
+
+  /* layout */
+  --page-max: 1320px;
+  --gutter:   clamp(20px, 4vw, 48px);
+}

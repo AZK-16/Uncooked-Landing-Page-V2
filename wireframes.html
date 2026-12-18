@@ -1,0 +1,3303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>uncooked — hero wireframe</title>
+
+<!-- Satoshi (Fontshare) — needs an internet connection; falls back to system sans -->
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f%5B%5D=satoshi@400,500,700,900&display=swap" />
+
+<style>
+  /* ============================================================
+     uncooked — mid-fi hero wireframe
+     greyscale only. focus = structure + copy, not colour.
+     ============================================================ */
+
+  :root {
+    --ink:        #1a1a1a;   /* headline / primary surfaces */
+    --ink-2:      #4a4a4a;   /* body copy */
+    --ink-3:      #8a8a8a;   /* muted / inactive nav */
+    --line:       #d8d8d8;   /* borders */
+    --line-soft:  #e8e8e8;
+    --surface:    #ffffff;
+    --bg:         #f4f4f4;
+    --bg-grid:    #ebebeb;
+    --radius-pill: 999px;
+
+    /* navbar geometry — slightly tighter than a true 1 : 2 : 1 */
+    --nav-width: 46vw;
+    --nav-top: 38px;
+    --nav-h: 96px;           /* nav height + top offset, used to offset content */
+
+    --sans: "Satoshi", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --serif: "Times New Roman", Times, Georgia, serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    padding-top: var(--nav-h);
+    font-family: var(--sans);
+    color: var(--ink-2);
+    background-color: var(--bg);
+    /* faint wireframe grid so it reads as a mock, not a finished page */
+    background-image:
+      linear-gradient(var(--bg-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+    background-size: 48px 48px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- hero ---------- */
+
+  /* copy left, big image placeholder right */
+  .hero-shell {
+    max-width: 1240px;
+    min-height: calc(100svh - var(--nav-h));
+    margin: 0 auto;
+    padding: clamp(24px, 5vh, 56px) clamp(20px, 4vw, 48px) 72px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: clamp(32px, 5vw, 72px);
+    align-items: center;
+  }
+
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .hero h1 {
+    margin: 0;
+    font-size: clamp(40px, 6vw, 80px);
+    line-height: 1.03;
+    letter-spacing: -.045em;
+    font-weight: 700;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+
+  .hero h1 em {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 400;
+    color: var(--ink-3);
+    letter-spacing: -.02em;
+  }
+
+  .hero p {
+    margin: 24px 0 0;
+    max-width: 520px;
+    font-size: clamp(15px, 1.5vw, 18px);
+    line-height: 1.55;
+    font-weight: 500;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+
+  .cta-row {
+    margin-top: 36px;
+    display: flex;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .btn {
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    padding: 15px 30px;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition: transform .15s ease, opacity .15s ease, background .15s ease;
+  }
+  .btn:active { transform: translateY(1px); }
+
+  .btn-primary {
+    background: var(--ink);
+    color: var(--surface);
+    border: 1px solid var(--ink);
+  }
+  .btn-primary:hover { opacity: .88; }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--line);
+  }
+  .btn-secondary:hover { background: var(--surface); border-color: var(--ink-3); }
+
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+  /* big image placeholder — grey block with the usual crossed diagonals */
+  .hero-media {
+    width: 100%;
+    aspect-ratio: 1 / .9;
+    max-height: calc(100svh - var(--nav-h) - 96px);
+    border-radius: 28px;
+    background-color: #dcdcdc;
+    background-image:
+      linear-gradient(to top right,
+        transparent calc(50% - .5px), #c4c4c4 50%, transparent calc(50% + .5px)),
+      linear-gradient(to bottom right,
+        transparent calc(50% - .5px), #c4c4c4 50%, transparent calc(50% + .5px));
+  }
+
+  /* smaller screens — stacked: copy (centred) on top, image underneath */
+  @media (max-width: 1100px) {
+    .hero-shell {
+      grid-template-columns: 1fr;
+      min-height: 0;
+      gap: 40px;
+      padding-top: 40px;
+    }
+    .hero { align-items: center; text-align: center; }
+    .hero h1 { text-wrap: balance; }
+    .hero p { margin-left: auto; margin-right: auto; text-wrap: balance; }
+    .cta-row { justify-content: center; }
+    .hero-media {
+      max-width: 760px;
+      margin: 0 auto;
+      aspect-ratio: 16 / 10;
+      max-height: none;
+    }
+  }
+
+  /* ---------- marquee (below the fold) ---------- */
+
+  .marquee {
+    --card-w: 240px;
+    --card-h: 120px;
+    --card-gap: 32px;
+    --speed: 60s;              /* slow drift — raise to slow it further */
+
+    padding: 72px 0 96px;
+    overflow: hidden;
+  }
+
+  .marquee-label {
+    margin: 0 0 32px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-3);
+  }
+
+  /* viewport — fades the rectangles out at both edges */
+  .marquee-window {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  }
+
+  /* track holds two identical runs of cards, so -50% loops seamlessly */
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    gap: var(--card-gap);
+    animation: marquee-left var(--speed) linear infinite;
+  }
+  .marquee:hover .marquee-track { animation-play-state: paused; }
+
+  @keyframes marquee-left {
+    from { transform: translateX(0); }
+    to   { transform: translateX(calc(-50% - var(--card-gap) / 2)); }
+  }
+
+  .marquee-card {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--card-w);
+    height: var(--card-h);
+    border-radius: 12px;
+    background: #dcdcdc;
+    border: 1px solid var(--line);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+    color: var(--ink-3);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track { animation: none; }
+  }
+
+  /* ---------- how it works — sticky scroll stage ---------- */
+
+  .how {
+    --mock-w: 340px;              /* mockup width — stage is laid out around it */
+    --step-scroll: 90svh;         /* scroll distance per step */
+    position: relative;
+    height: calc((100svh - var(--nav-h)) + 4 * var(--step-scroll));
+  }
+
+  .how-stage {
+    position: sticky;
+    top: var(--nav-h);
+    height: calc(100svh - var(--nav-h));
+    overflow: hidden;
+  }
+
+  /* mockup — pinned to the horizontal centre of the page at every step */
+  .how-mock {
+    position: absolute;
+    left: 50%;
+    top: calc(50% - 30px);
+    transform: translate(-50%, -50%);
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: var(--mock-w);
+    aspect-ratio: 10 / 15;
+    background: #dcdcdc;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -.03em;
+    color: var(--ink-3);
+  }
+
+  /* copy — sits just right of the mockup, so the mockup never shifts */
+  .how-copy {
+    position: absolute;
+    left: calc(50% + var(--mock-w) / 2 + 48px);
+    top: calc(50% - 30px);   /* same centre line as .how-mock */
+    transform: translateY(-50%);
+    z-index: 2;
+    width: min(380px, 28vw);
+    /* fixed height: the block is centred, so a taller step must not shift the pill */
+    min-height: 250px;
+    text-align: left;
+  }
+
+  /* only this part swaps — the pill above it never moves or fades */
+  .how-copy-text {
+    margin-top: 16px;
+    transition: opacity .25s ease, transform .25s ease;
+  }
+  .how-copy-text.is-swapping { opacity: 0; transform: translateY(8px); }
+
+  .how-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .how-copy h2 {
+    margin: 0;
+    font-size: clamp(30px, 2.9vw, 42px);
+    line-height: 1.08;
+    letter-spacing: -.035em;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .how-copy p {
+    margin: 16px 0 0;
+    font-size: clamp(15px, 1.4vw, 19px);
+    line-height: 1.5;
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+
+  /* orbit — plain circles pinned to the rings; scroll turns the whole group,
+     the way the production page drives its orbit (rotation from scroll, not a timer) */
+  .orbit {
+    --orbit-d: 640px;
+    position: absolute;
+    left: calc(50% - var(--mock-w) / 2 - 40px);
+    top: calc(50% - 30px);
+    transform: translate(-50%, -50%);
+    z-index: 0;
+    width: var(--orbit-d);
+    height: var(--orbit-d);
+    pointer-events: none;
+  }
+
+  .orbit-rings,
+  .orbit-dots {
+    position: absolute;
+    inset: 0;
+    /* no animation: index.html's scroll handler sets the rotation */
+  }
+
+  .orbit-ring {
+    position: absolute;
+    inset: 0;
+    border: 1px dashed var(--line);
+    border-radius: 999px;
+  }
+  .orbit-ring.is-inner { inset: 12.5%; }   /* r 320 -> 240 */
+
+  /* white circles on the rings — hidden for now (rings stay) */
+  .orbit-dots { display: none; }
+
+  /* placed by script from data-r / data-a, then carried round by the rotation */
+  .orbit-dot {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: 0 2px 10px rgba(0,0,0,.05);
+    transform: translate(-50%, -50%);
+  }
+
+  /* bottom step nav */
+  .how-nav {
+    position: absolute;
+    left: 50%;
+    bottom: 26px;
+    transform: translateX(-50%);
+    z-index: 3;
+    display: flex;
+    gap: 2px;
+    max-width: calc(100% - 32px);
+    padding: 6px;
+    background: var(--ink);
+    border-radius: var(--radius-pill);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .how-nav::-webkit-scrollbar { display: none; }
+
+  .how-nav button {
+    padding: 10px 18px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: #bdbdbd;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease;
+  }
+  .how-nav button:hover { color: var(--surface); }
+  .how-nav button[aria-current="true"] {
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .how-nav-icon { display: none; }   /* phone only */
+
+  /* ---------- our difference (fanned, overlapping cards) ---------- */
+
+  .diff {
+    --card-overlap: clamp(12px, 2.2vw, 28px);   /* how much each card tucks under the next */
+    /* four cards minus three overlaps always fit the row — capped at 345px */
+    --card-w: min(345px, calc((100% - 24px + 3 * var(--card-overlap)) / 4));
+    --card-h: 560px;
+    --card-pad: clamp(18px, 2.4vw, 30px);
+    position: relative;
+    min-height: 100svh;
+    padding: 210px 20px 0;
+    overflow: hidden;          /* rotated cards must not widen the page */
+  }
+
+  .diff-head {
+    max-width: 760px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .diff-head h2 {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: clamp(38px, 6.6vw, 78px);
+    line-height: 1.02;
+    letter-spacing: -.045em;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .diff-head p {
+    margin: 18px auto 0;
+    max-width: 560px;
+    font-size: clamp(15px, 1.8vw, 18px);
+    line-height: 1.55;
+    font-weight: 500;
+    color: var(--ink-3);
+    text-wrap: balance;
+  }
+
+  /* the fan — cards sit shoulder to shoulder and peek up from the fold */
+  .diff-cards {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    margin: 86px auto 0;
+    padding-bottom: 120px;
+    width: 100%;
+    max-width: 1240px;
+  }
+
+  .diff-card {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    width: var(--card-w);
+    height: var(--card-h);
+    /* right padding clears the next card's overlap so no copy hides under it */
+    padding: 32px var(--pad-r, var(--card-pad)) var(--pad-b, 32px) var(--card-pad);
+    border-radius: 26px;
+    background: #dcdcdc;
+    box-shadow: 0 2px 6px rgba(0,0,0,.05), 0 22px 44px rgba(0,0,0,.10);
+    transition: transform .3s cubic-bezier(.4,0,.2,1), box-shadow .3s ease;
+    will-change: transform;
+  }
+  .diff-card + .diff-card { margin-left: calc(var(--card-overlap) * -1); }
+  .diff-card:not(:last-child) {
+    --pad-r: max(var(--card-pad), calc(var(--card-overlap) + 30px));
+  }
+
+  /* alternating greys + a slight fan, so the overlap reads as depth */
+  .diff-card:nth-child(1) { background: #dedede; transform: rotate(-4.5deg) translateY(16px); }
+  .diff-card:nth-child(2) { background: #2b2b2b; transform: rotate(1.5deg)  translateY(4px);  }
+  .diff-card:nth-child(3) { background: #d2d2d2; transform: rotate(-1.5deg) translateY(12px); }
+  .diff-card:nth-child(4) { background: #e4e4e4; transform: rotate(4deg)    translateY(0);    }
+
+  .diff-card:hover {
+    transform: translateY(-14px) rotate(0deg);
+    box-shadow: 0 4px 10px rgba(0,0,0,.06), 0 32px 60px rgba(0,0,0,.16);
+    z-index: 5;
+  }
+
+  /* copy block — pinned top left of each card */
+  .diff-card h3 {
+    margin: 0;
+    font-size: clamp(18px, 2.1vw, 25px);
+    line-height: 1.2;
+    letter-spacing: -.03em;
+    font-weight: 700;
+    color: var(--ink);
+    text-align: left;
+  }
+
+  .diff-card p {
+    margin: 14px 0 0;
+    font-size: clamp(13.5px, 1.35vw, 16px);
+    line-height: 1.5;
+    font-weight: 500;
+    color: var(--ink-2);
+    text-align: left;
+  }
+
+  /* image placeholder — fills the card under the copy */
+  .diff-media {
+    flex: 1 1 auto;
+    min-height: 150px;
+    margin-top: 26px;
+    border-radius: 12px;
+    background-color: #c9c9c9;
+    background-image:
+      linear-gradient(to top right,
+        transparent calc(50% - .5px), #b0b0b0 50%, transparent calc(50% + .5px)),
+      linear-gradient(to bottom right,
+        transparent calc(50% - .5px), #b0b0b0 50%, transparent calc(50% + .5px));
+  }
+
+  .diff-card.is-dark .diff-media {
+    background-color: rgba(255,255,255,.10);
+    background-image:
+      linear-gradient(to top right,
+        transparent calc(50% - .5px), rgba(255,255,255,.22) 50%, transparent calc(50% + .5px)),
+      linear-gradient(to bottom right,
+        transparent calc(50% - .5px), rgba(255,255,255,.22) 50%, transparent calc(50% + .5px));
+  }
+
+  .diff-card.is-dark h3 { color: #f4f4f4; }
+  .diff-card.is-dark p  { color: #b4b4b4; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .diff-card { transition: none; }
+  }
+
+  /* tablet — wide cards stacked vertically, text left / image right,
+     slightly tilted and tucked under each other at the edges */
+  @media (min-width: 721px) and (max-width: 1100px) {
+    .diff {
+      --card-pad: 32px;
+      --stack-overlap: 30px;   /* how far each card tucks over the one above */
+    }
+    .diff-cards {
+      flex-direction: column;
+      align-items: center;
+      max-width: 720px;
+      margin-top: 64px;
+    }
+    .diff-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 42%;
+      grid-template-rows: auto 1fr;
+      column-gap: 28px;
+      width: 100%;
+      height: auto;
+      min-height: 320px;
+      padding-top: 40px;
+      --pad-b: 40px;
+    }
+    .diff-card h3 { grid-column: 1; font-size: clamp(21px, 2.7vw, 25px); }
+    .diff-card p  { grid-column: 1; font-size: clamp(14.5px, 1.75vw, 16px); }
+    .diff-media {
+      grid-column: 2; grid-row: 1 / 3;
+      margin-top: 0;
+      min-height: 240px;
+    }
+    .diff-card + .diff-card {
+      margin-left: 0;
+      margin-top: calc(var(--stack-overlap) * -1);
+    }
+    /* bottom padding clears the next card (overlap + tilt), right padding goes back to normal */
+    .diff-card:not(:last-child) {
+      --pad-r: var(--card-pad);
+      --pad-b: calc(var(--stack-overlap) + 36px);
+    }
+    .diff-card:nth-child(1) { transform: rotate(-2deg)   translateX(-14px); }
+    .diff-card:nth-child(2) { transform: rotate(1.5deg)  translateX(14px);  }
+    .diff-card:nth-child(3) { transform: rotate(-1.5deg) translateX(-10px); }
+    .diff-card:nth-child(4) { transform: rotate(2deg)    translateX(10px);  }
+    .diff-card:hover { transform: translateY(-8px) rotate(0deg); }
+  }
+
+  /* ---------- passport (header, then pinned: expanding steps left, preview right) ---------- */
+
+  .pp {
+    --step-scroll: 80svh;      /* scroll distance per step */
+    /* 256 below how-it-works, and 46 + our difference's 210 = 256 above it */
+    padding: 256px 0 46px;
+  }
+
+  .pp-wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 clamp(20px, 4vw, 48px);
+  }
+
+  .pp-head h2 {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: clamp(38px, 6.6vw, 78px);   /* same as "our difference" */
+    line-height: 1.02;
+    letter-spacing: -.045em;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .pp-head { text-align: center; }
+
+  .pp-cta { margin-top: 28px; }
+
+  /* tall track; the stage pins inside it while the 5 steps play out */
+  .pp-track {
+    position: relative;
+    height: calc((100svh - var(--nav-h)) + 4 * var(--step-scroll));
+  }
+
+  .pp-stage {
+    position: sticky;
+    top: var(--nav-h);
+    height: calc(100svh - var(--nav-h));
+    display: flex;
+    align-items: center;            /* centred on screen while pinned */
+    pointer-events: none;           /* its empty top overlaps the cta — let clicks through */
+  }
+  .pp-stage .pp-wrap { pointer-events: auto; }
+
+  .pp-stage .pp-wrap {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: clamp(36px, 5vw, 72px);
+    align-items: center;
+  }
+
+  /* ---- steps ---- */
+  .pp-steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .pp-step {
+    --fill: 0;                 /* 0 → 1, set by script as you scroll through the step */
+    --title-size: clamp(22px, 2.3vw, 30px);
+    --num-w: 54px;             /* number column, left of the bar */
+    --bar-gap: 22px;           /* bar → title */
+    position: relative;
+    padding-left: calc(var(--num-w) + 2px + var(--bar-gap));
+  }
+
+  /* progress bar — grey track, dark fill */
+  .pp-step::before,
+  .pp-step::after {
+    content: "";
+    position: absolute;
+    left: var(--num-w); top: 0; bottom: 0;
+    width: 2px;
+    border-radius: 2px;
+  }
+  .pp-step::before { background: var(--line); }
+  .pp-step::after {
+    background: var(--ink);
+    transform-origin: 50% 0;
+    transform: scaleY(var(--fill));
+  }
+
+  .pp-step-btn {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  /* step number — pinned to the top of its step, beside the title's first line */
+  .pp-num {
+    position: absolute;
+    left: 0; top: 0;
+    width: var(--num-w);
+    font-size: var(--title-size);        /* same size as the step title */
+    line-height: calc(var(--title-size) * 1.25);
+    font-weight: 600;
+    letter-spacing: .02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-3);
+    transition: color .3s ease;
+  }
+
+  .pp-step h3 {
+    margin: 0;
+    font-size: var(--title-size);
+    line-height: 1.25;
+    letter-spacing: -.03em;
+    font-weight: 700;
+    color: var(--ink-3);
+    transition: color .3s ease;
+  }
+  .pp-step-btn:hover h3 { color: var(--ink-2); }
+
+  .pp-step.is-on .pp-num { color: var(--ink); }
+  .pp-step.is-on h3 { color: var(--ink); }
+
+  /* detail opens on the current step — 0fr → 1fr, no hard-coded height */
+  .pp-detail {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows .45s cubic-bezier(.3,.7,.2,1), opacity .35s ease;
+  }
+  .pp-step.is-on .pp-detail { grid-template-rows: 1fr; opacity: 1; }
+  .pp-detail > div { overflow: hidden; min-height: 0; }
+
+  .pp-detail p {
+    margin: 12px 0 0;
+    max-width: 520px;
+    font-size: clamp(16px, 1.4vw, 18px);
+    line-height: 1.55;
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+
+  /* ---- preview — grey rectangle, label swaps per step ---- */
+  .pp-preview {
+    position: relative;
+    width: 100%;
+    max-width: 540px;
+    max-height: calc(100svh - var(--nav-h) - 80px);
+    aspect-ratio: 1 / .95;
+    justify-self: end;
+    border-radius: 24px;
+    background: #dcdcdc;
+    overflow: hidden;
+  }
+  .pp-frame {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+    color: var(--ink-3);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity .4s ease, transform .4s ease;
+  }
+  .pp-frame.is-on { opacity: 1; transform: none; }
+
+  /* phone-only: each step's own preview card */
+  .pp-shot { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pp-detail, .pp-frame, .pp-num, .pp-step h3 { transition: none; }
+  }
+
+  /* ---------- our belief (sticky scroll, left-to-right text reveal) ---------- */
+
+  .belief {
+    --reveal-scroll: 200svh;   /* scroll spent darkening-in the copy */
+    --flip-scroll:    90svh;   /* scroll spent on the light-mode answer */
+    --belief-bg:   #1f1f1f;    /* dark, but short of stark black */
+    --belief-text: #f2f0ed;
+    --belief-mute: #9a9a9a;
+    position: relative;
+    height: calc((100svh - var(--nav-h)) + var(--reveal-scroll) + var(--flip-scroll));
+    background: var(--belief-bg);
+    transition: background-color .55s ease;
+  }
+
+  /* phase 2 — same section, flipped to light once the copy is fully revealed */
+  .belief.is-flipped { --belief-bg: var(--bg); }
+
+  .belief-stage {
+    position: sticky;
+    top: var(--nav-h);
+    height: calc(100svh - var(--nav-h));
+    display: flex;
+    align-items: center;
+    padding-bottom: 9svh;      /* nudges the centred copy up off the midline */
+    overflow: hidden;
+  }
+
+  /* the two phases stack in the same cell and cross-fade */
+  .belief-swap { display: grid; width: 100%; position: relative; z-index: 1; }
+
+  /* cursor trail — light phase only, sits behind the copy */
+  .belief-trail {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  /* each dot is a circular company logo with a white ring, like a profile chip */
+  .trail-dot {
+    position: absolute;
+    border-radius: 999px;
+    border: 4px solid var(--surface);
+    background: #cfcfcf center / cover no-repeat;
+    background-clip: padding-box;
+    box-shadow: 0 2px 10px rgba(0,0,0,.10);
+    transform: translate(-50%, -50%);
+    animation: trail-fade 1.05s cubic-bezier(.3,0,.3,1) forwards;
+  }
+
+  @keyframes trail-fade {
+    from { opacity: .95; transform: translate(-50%, -50%) scale(1); }
+    to   { opacity: 0;   transform: translate(-50%, -50%) scale(.55); }
+  }
+
+  .belief-phase {
+    grid-area: 1 / 1;
+    transition: opacity .5s ease;
+  }
+  /* each phase keeps its own ink, so the one fading out never changes colour */
+  .belief-phase.is-dark  { --belief-text: #f2f0ed;     --belief-mute: #9a9a9a; }
+  .belief-phase.is-light { --belief-text: var(--ink);  --belief-mute: var(--ink-3); }
+
+  .belief-phase.is-light { opacity: 0; pointer-events: none; }
+  .belief.is-flipped .belief-phase.is-dark  { opacity: 0; pointer-events: none; }
+  .belief.is-flipped .belief-phase.is-light { opacity: 1; pointer-events: auto; }
+
+  .belief-inner {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 clamp(20px, 4vw, 48px);
+    display: grid;
+    /* columns size to their content so the pair sits centred on the page */
+    grid-template-columns: max-content minmax(0, 500px);
+    justify-content: center;
+    gap: clamp(40px, 6vw, 96px);
+    align-items: center;       /* title sits on the page's horizontal midline */
+  }
+
+  /* left column — statement */
+  .belief-left h2 {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: clamp(36px, 4.6vw, 66px);
+    line-height: 1.04;
+    letter-spacing: -.04em;
+    font-weight: 700;
+    color: var(--belief-text);
+  }
+
+  .belief-left h2 em {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -.02em;
+    color: var(--belief-mute);
+  }
+
+  /* right column — body copy that lights up as it scrolls */
+  .belief-right {
+    max-width: 500px;          /* narrower measure = a taller column of text */
+  }
+
+  .belief-right p {
+    margin: 0 0 22px;
+    font-size: clamp(16px, 1.55vw, 21px);
+    line-height: 1.62;
+    font-weight: 500;
+    color: var(--belief-text);
+    text-align: justify;
+    text-align-last: left;     /* last line runs normal — no stretched gaps */
+    hyphens: none;
+  }
+  .belief-right p:last-child { margin-bottom: 0; }
+
+  .belief-cta { margin-top: 32px; }
+
+  .belief-right .w {
+    opacity: .18;              /* starting state: barely there */
+    will-change: opacity;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tm-track { animation: none; }
+    .belief-right .w { opacity: 1 !important; }
+    .belief, .belief-phase { transition: none; }
+  }
+
+  /* ---------- testimonials (horizontal carousel) ---------- */
+
+  .tm {
+    padding: 140px 0 160px;
+  }
+
+  .tm-head {
+    max-width: 1240px;
+    margin: 0 auto 64px;
+    padding: 0 clamp(20px, 4vw, 48px);
+    text-align: center;
+  }
+
+  .tm-head h2 {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: clamp(30px, 6.4vw, 78px);
+    line-height: 1.02;
+    letter-spacing: -.045em;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;       /* the title holds one line */
+  }
+
+  /* rail — cards drift left on their own, two identical runs for a seamless loop */
+  .tm-rail {
+    --tm-gap: 24px;
+    --tm-speed: 70s;
+    position: relative;
+    max-width: min(1180px, 86vw);   /* rail stops well short of the screen edges */
+    margin: 0 auto;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 1%, #000 99%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 1%, #000 99%, transparent);
+  }
+
+  .tm-track {
+    display: flex;
+    width: max-content;
+    gap: var(--tm-gap);
+    padding: 4px 0;
+    animation: tm-left var(--tm-speed) linear infinite;
+  }
+  .tm-rail:hover .tm-track { animation-play-state: paused; }
+
+  @keyframes tm-left {
+    to { transform: translateX(calc(-50% - var(--tm-gap) / 2)); }
+  }
+
+  @keyframes tm-down {
+    from { transform: translateY(calc(-50% - var(--tm-gap) / 2)); }
+    to   { transform: translateY(0); }
+  }
+
+  .tm-card {
+    flex: 0 0 clamp(280px, 31vw, 390px);
+    display: flex;
+    flex-direction: column;
+    min-height: 340px;
+    padding: 26px 28px 28px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+  }
+
+  /* top row — avatar placeholder left, track tag right */
+  .tm-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .tm-avatar {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    background: #ececec;
+    border: 1px solid var(--line-soft);
+    color: #b4b4b4;
+  }
+  .tm-avatar svg { width: 24px; height: 24px; display: block; }
+
+  .tm-tag {
+    flex: 0 0 auto;
+    padding: 9px 17px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .tm-mark {
+    display: block;
+    margin-top: 22px;
+    font-family: var(--serif);
+    font-size: 54px;
+    line-height: .5;
+    font-weight: 700;
+    color: var(--ink-3);
+  }
+
+  .tm-quote {
+    margin: 24px 0 0;
+    font-size: clamp(16px, 1.45vw, 20px);
+    line-height: 1.45;
+    letter-spacing: -.02em;
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+
+  /* person — name over the context line, no second avatar */
+  .tm-person {
+    margin-top: auto;
+    padding-top: 30px;
+  }
+
+  .tm-name {
+    display: block;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    color: var(--ink);
+  }
+
+  .tm-role {
+    display: block;
+    margin-top: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-3);
+  }
+
+  /* ---------- faqs (centred title on top, divider rows underneath) ---------- */
+
+  .faq {
+    padding: 96px 0 104px;
+  }
+
+  .faq-inner {
+    max-width: 1240px;         /* title gets the testimonials' width; the list is narrower */
+    margin: 0 auto;
+    padding: 0 clamp(20px, 4vw, 48px);
+  }
+
+  .faq-inner h2 {
+    margin: 0 0 clamp(36px, 5vw, 56px);
+    text-align: center;
+    text-wrap: balance;
+    font-family: var(--sans);
+    font-size: clamp(30px, 6.4vw, 78px);   /* matches "what our users are saying." */
+    line-height: 1.02;
+    letter-spacing: -.045em;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  /* rows, not boxes — a hairline between each question keeps the set on one screen */
+  .faq-list {
+    max-width: 880px;
+    margin: 0 auto;
+    border-top: 1px solid var(--line-soft);
+  }
+
+  .faq-item {
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .faq-q {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 22px 4px;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -.01em;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+    transition: opacity .2s ease;
+  }
+  .faq-q:hover { opacity: .62; }
+
+  /* chevron drawn from two borders — points down, flips up when open */
+  .faq-chev {
+    flex: 0 0 auto;
+    width: 10px;
+    height: 10px;
+    margin-top: -5px;
+    border-right: 1.5px solid var(--ink-3);
+    border-bottom: 1.5px solid var(--ink-3);
+    transform: rotate(45deg);
+    transition: transform .28s ease, margin .28s ease;
+  }
+  .faq-item.is-open .faq-chev {
+    margin-top: 4px;
+    transform: rotate(225deg);
+  }
+
+  /* 0fr -> 1fr animates the panel open without hard-coding a height */
+  .faq-a {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows .3s ease;
+  }
+  .faq-item.is-open .faq-a { grid-template-rows: 1fr; }
+  .faq-a > div { overflow: hidden; }
+
+  .faq-a p {
+    margin: 0;
+    padding: 2px 56px 24px 4px;
+    max-width: 760px;
+    font-size: 15.5px;
+    line-height: 1.6;
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .faq-a, .faq-chev { transition: none; }
+  }
+
+  /* ---------- closer (card: copy left, image right) ---------- */
+
+  .closer {
+    /* 152 + the faq's 104 bottom = 256, the same gap as testimonials -> faqs */
+    padding: 152px clamp(20px, 4vw, 48px) 140px;
+  }
+
+  .closer-card {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: clamp(28px, 3.6vw, 56px);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(32px, 4.4vw, 64px);
+    align-items: center;
+  }
+
+  .closer-copy h2 {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: clamp(30px, 4vw, 54px);
+    line-height: 1.05;
+    letter-spacing: -.045em;
+    font-weight: 700;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+
+  .closer-copy p {
+    margin: 20px 0 0;
+    max-width: 480px;
+    font-size: clamp(16px, 1.6vw, 19px);
+    line-height: 1.55;
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+
+  .closer-actions { margin-top: 32px; }
+
+  /* tablet — stacked: copy on top (centred), image underneath */
+  @media (min-width: 721px) and (max-width: 1100px) {
+    .closer-card {
+      max-width: 760px;
+      grid-template-columns: 1fr;
+      gap: 36px;
+      padding: 44px;
+    }
+    .closer-copy { text-align: center; }
+    .closer-copy h2 { font-size: clamp(36px, 4.8vw, 46px); }
+    .closer-copy p { margin-left: auto; margin-right: auto; }
+    .closer-card .closer-media { aspect-ratio: 16 / 9; }
+  }
+
+  .closer-link {
+    display: inline-block;
+    margin-top: 18px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink-2);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 2px;
+    transition: color .15s ease, border-color .15s ease;
+  }
+  .closer-link:hover { color: var(--ink); border-color: var(--ink); }
+
+  /* image placeholder — grey block with the usual crossed diagonals */
+  .closer-media {
+    aspect-ratio: 4 / 3;
+    border-radius: 16px;
+    background-color: #dcdcdc;
+    background-image:
+      linear-gradient(to top right,
+        transparent calc(50% - .5px), #c4c4c4 50%, transparent calc(50% + .5px)),
+      linear-gradient(to bottom right,
+        transparent calc(50% - .5px), #c4c4c4 50%, transparent calc(50% + .5px));
+  }
+
+  /* ---------- footer (dark) ---------- */
+
+  .foot {
+    --foot-bg:   #0f0f0f;
+    --foot-text: #f2f0ed;
+    --foot-mute: #8a8a8a;
+    --foot-line: rgba(255,255,255,.12);
+    position: relative;
+    background: var(--foot-bg);
+    overflow: hidden;
+  }
+
+  .foot-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 88px clamp(20px, 4vw, 48px) 72px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: start;
+    gap: 32px;
+  }
+
+  /* left — mark, wordmark, copyright */
+  .foot-brand { display: flex; flex-direction: column; gap: 14px; }
+
+  .foot-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    color: var(--foot-text);
+    text-decoration: none;
+  }
+
+  .foot-mark {
+    width: 24px;
+    height: 24px;
+    flex: none;
+    border-radius: 7px;
+    background: var(--foot-text);
+    display: grid;
+    place-items: center;
+  }
+  .foot-mark i {
+    width: 8px;
+    height: 8px;
+    display: block;
+    border: 2px solid var(--foot-bg);
+    border-radius: 3px 3px 3px 0;
+  }
+
+  .foot-copyright {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--foot-mute);
+  }
+
+  /* middle — links */
+  .foot-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px clamp(18px, 2.6vw, 38px);
+    padding-top: 3px;
+  }
+
+  .foot-nav a {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--foot-mute);
+    text-decoration: none;
+    transition: color .15s ease;
+  }
+  .foot-nav a:hover { color: var(--foot-text); }
+
+  /* right — follow us + social circles */
+  .foot-social {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 14px;
+  }
+
+  .foot-social-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--foot-mute);
+  }
+
+  .foot-icon {
+    width: 40px;
+    height: 40px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--foot-line);
+    border-radius: 999px;
+    color: var(--foot-text);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .foot-icon:hover { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.3); }
+  .foot-icon svg { width: 17px; height: 17px; display: block; }
+
+  /* oversized wordmark, cropped by the foot of the page */
+  .foot-word {
+    margin: 0 clamp(20px, 4vw, 48px);
+    font-size: clamp(90px, 19vw, 300px);
+    line-height: .82;
+    letter-spacing: -.045em;
+    font-weight: 700;
+    color: rgba(255,255,255,.055);
+    user-select: none;
+  }
+
+  /* ---------- mission (paragraphs threaded on a scroll-drawn wave) ---------- */
+
+  .mission {
+    padding: 130px 0 150px;
+  }
+
+  .mission-head {
+    max-width: 1240px;
+    margin: 0 auto 90px;
+    padding: 0 clamp(20px, 4vw, 48px);
+    text-align: center;
+  }
+
+  .mission-head h2 {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: clamp(38px, 6.6vw, 78px);
+    line-height: 1.02;
+    letter-spacing: -.045em;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  /* the flow holds the wave behind, the paragraphs in front */
+  .mission-flow {
+    position: relative;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 clamp(20px, 4vw, 48px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: clamp(48px, 10vw, 180px);
+    row-gap: clamp(64px, 9vw, 130px);
+  }
+
+  .mission-spine {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .spine-track { fill: none; stroke: var(--line); stroke-width: 1.5; }
+  .spine-fill  { fill: none; stroke: var(--ink);  stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* marker riding the wave, placed by script */
+  .mission-dot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    width: 11px;
+    height: 11px;
+    margin: -5.5px 0 0 -5.5px;
+    border-radius: 999px;
+    background: var(--ink);
+    box-shadow: 0 0 0 5px var(--bg);
+    pointer-events: none;
+  }
+
+  .mission-p {
+    position: relative;
+    z-index: 2;
+    margin: 0;
+    max-width: 430px;
+    font-size: clamp(16px, 1.75vw, 23px);
+    line-height: 1.5;
+    letter-spacing: -.02em;
+    font-weight: 500;
+    color: var(--ink);
+    opacity: .28;                /* script fades this in as the marker arrives */
+    text-align: justify;
+    text-align-last: left;
+    hyphens: none;
+  }
+
+  .mission-p.is-left  { grid-column: 1; }
+  .mission-p.is-right { grid-column: 2; justify-self: end; }
+
+  /* one paragraph per row, so each sits below the last on the opposite side */
+  .mission-p:nth-of-type(1) { grid-row: 1; }
+  .mission-p:nth-of-type(2) { grid-row: 2; }
+  .mission-p:nth-of-type(3) { grid-row: 3; }
+  .mission-p:nth-of-type(4) { grid-row: 4; }
+  .mission-p:nth-of-type(5) { grid-row: 5; }
+
+  .mission-p.is-centre {
+    grid-column: 1 / -1;
+    justify-self: center;
+    max-width: 620px;
+    text-align: center;
+    text-align-last: center;
+    font-size: clamp(18px, 2.1vw, 28px);
+    font-weight: 700;
+    letter-spacing: -.03em;
+  }
+
+  /* large placeholder block under the copy */
+  .mission-figure {
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+    color: var(--ink-3);
+    max-width: 760px;
+    margin: clamp(72px, 8vw, 110px) auto 0;
+    width: calc(100% - 2 * clamp(20px, 4vw, 48px));
+    aspect-ratio: 16 / 10;
+    border-radius: 20px;
+    background: #dcdcdc;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mission-p { opacity: 1; }
+  }
+
+  /* closing lines under the mission block */
+  .mission-outro {
+    max-width: 900px;
+    margin: clamp(48px, 5vw, 72px) auto 0;
+    padding: 0 clamp(20px, 4vw, 48px);
+    text-align: center;
+  }
+
+  .mission-outro p {
+    margin: 0;
+    font-size: clamp(16px, 1.75vw, 23px);
+    line-height: 1.5;
+    letter-spacing: -.02em;
+    font-weight: 500;
+    color: var(--ink-2);
+    text-wrap: balance;
+  }
+
+  .mission-founder {
+    display: inline-block;
+    margin-top: 34px;
+    font-size: clamp(15px, 1.5vw, 19px);
+    font-weight: 700;
+    letter-spacing: -.02em;
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color .15s ease;
+  }
+  .mission-founder:hover { border-color: var(--ink); }
+
+  .mission-outro .mission-sources {
+    margin: 30px 0 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    font-weight: 500;
+    color: #ababab;
+    text-wrap: balance;
+  }
+
+  /* ---------- sign in pill (fixed, top right) ---------- */
+
+  .signin-pill {
+    position: fixed;
+    top: var(--nav-top);
+    right: clamp(16px, 2.6vw, 40px);
+    z-index: 51;
+    height: var(--signin-h, 56px);   /* matched to the nav pill by script */
+    display: inline-flex;
+    align-items: center;
+    padding: 0 22px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.05);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    color: var(--ink);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .signin-pill:hover { background: var(--bg); border-color: var(--ink-3); }
+
+  /* ---------- sticky qr card (bottom right) ---------- */
+
+  .qr-card {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 18px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 2px 4px rgba(0,0,0,.04), 0 12px 32px rgba(0,0,0,.10);
+    transition: transform .28s cubic-bezier(.4,0,.2,1), opacity .2s ease;
+  }
+  /* dismissed — slides off the corner and stops catching clicks */
+  .qr-card[hidden] {
+    display: flex;
+    transform: translate(12px, 140%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .qr-card-text {
+    max-width: 120px;
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -.01em;
+    color: var(--ink);
+  }
+
+  /* fake qr — a grid of modules drawn by script, purely decorative */
+  .qr-code {
+    width: 76px;
+    height: 76px;
+    flex: none;
+    display: grid;
+    grid-template: repeat(21, 1fr) / repeat(21, 1fr);
+    padding: 4px;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: 6px;
+  }
+  .qr-code i { background: var(--ink); }
+
+  .qr-close {
+    position: absolute;
+    top: -9px;
+    right: -9px;
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+  }
+  .qr-close:hover { background: var(--ink); color: var(--surface); }
+
+  /* collapsed state — small launcher that brings the card back */
+  .qr-reopen {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 40;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    box-shadow: 0 2px 4px rgba(0,0,0,.04), 0 10px 24px rgba(0,0,0,.10);
+    cursor: pointer;
+    transition: transform .28s cubic-bezier(.4,0,.2,1), opacity .2s ease;
+  }
+  .qr-reopen[hidden] {
+    display: grid;
+    transform: scale(.6);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .qr-reopen:hover { transform: translateY(-2px); }
+  .qr-reopen .qr-code {
+    width: 24px; height: 24px;
+    padding: 0; border: 0; border-radius: 0;
+  }
+
+  /* ---------- mobile ---------- */
+
+  @media (max-width: 1100px) {
+    /* 1:2:1 is unusable below desktop — nav falls back to near-full width */
+    :root { --nav-width: calc(100% - 32px); }
+  }
+
+  @media (max-width: 720px) {
+    :root { --nav-top: 20px; --nav-h: 78px; }
+    .hero-shell { padding: 28px 16px 48px; gap: 28px; }
+    .hero-media { aspect-ratio: 4 / 3; border-radius: 20px; }
+    .btn { width: 100%; max-width: 320px; }
+    .marquee { --card-w: 170px; --card-h: 90px; --card-gap: 20px; padding: 48px 0 64px; }
+    .how { --mock-w: min(270px, 62vw); --step-scroll: 80svh; }
+    /* stacked flow instead of absolute placement: copy, then the rectangle */
+    .how-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      justify-content: safe center;   /* if it ever overflows, never clip the top */
+      gap: 32px;
+      padding: 16px 0 80px;            /* clears the step nav at the bottom */
+    }
+    .how-copy {
+      position: static;
+      order: 1;
+      flex-shrink: 0;            /* never squashed under the mockup */
+      width: calc(100% - 32px);
+      max-width: 420px;
+      min-height: 0;
+      transform: none;
+      text-align: center;
+    }
+    .how-mock {
+      position: static;
+      order: 2;
+      flex-shrink: 0;
+      /* fits under the copy on short screens too */
+      width: min(var(--mock-w), calc((100svh - var(--nav-h) - 330px) * 10 / 15));
+      transform: none;
+      font-size: 20px;
+    }
+    .orbit { display: none; }
+    /* phone: the nav only shows where you are — scrolling moves the steps, taps do nothing */
+    .how-nav { bottom: 16px; gap: 4px; align-items: center; pointer-events: none; }
+    .how-nav button { padding: 9px 13px; font-size: 13px; cursor: default; }
+    /* only the current step shows its words; the rest become grey "icon" circles */
+    .how-nav button:not([aria-current="true"]) { padding: 0; }
+    .how-nav button:not([aria-current="true"]) .how-nav-label { display: none; }
+    .how-nav button:not([aria-current="true"]) .how-nav-icon {
+      display: grid;
+      place-items: center;
+      width: 34px; height: 34px;
+      border-radius: 999px;
+      background: #4a4a4a;
+      color: #d0d0d0;
+      font-size: 9.5px;
+      font-weight: 600;
+    }
+    .diff {
+      --card-w: min(420px, 100%);
+      --card-h: auto;
+      --card-overlap: 0px;
+      --card-pad: 28px;
+      --stack-overlap: 22px;   /* each card tucks over the bottom of the one above */
+      padding: 120px 12px 0;   /* narrow gutter so the cards run wider */
+    }
+    .diff-cards {
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      margin-top: 48px;
+      padding-bottom: 72px;
+    }
+    .diff-card { height: auto; min-height: 220px; }
+    .diff-media { min-height: 170px; margin-top: 20px; }
+    .diff-card + .diff-card {
+      margin-left: 0;
+      margin-top: calc(var(--stack-overlap) * -1);
+    }
+    .diff-card:not(:last-child) {
+      --pad-r: var(--card-pad);
+      --pad-b: calc(var(--stack-overlap) + 30px);
+    }
+    /* alternating tilts, like the desktop fan */
+    .diff-card:nth-child(1) { transform: rotate(-2.5deg); }
+    .diff-card:nth-child(2) { transform: rotate(2deg);    }
+    .diff-card:nth-child(3) { transform: rotate(-2deg);   }
+    .diff-card:nth-child(4) { transform: rotate(2.5deg);  }
+    .diff-card:hover { transform: translateY(-6px) rotate(0deg); }
+    .belief {
+      --reveal-scroll: 150svh;
+      --flip-scroll: 70svh;
+    }
+    /* stacked: the whole block sits in the middle of the screen, centred */
+    .belief-stage { align-items: center; align-items: safe center; padding: 28px 0 3svh; }
+    .belief-trail { display: none; }   /* no logo circles on phones */
+    .belief-inner {
+      grid-template-columns: 1fr;
+      justify-content: stretch;
+      justify-items: center;
+      align-content: center;     /* rows hug their copy instead of stretching */
+      gap: 18px;
+      text-align: center;
+    }
+    .belief-left h2 {
+      text-align: center;
+      font-size: clamp(21px, 6.6vw, 42px);   /* keeps "the job market isn't broken." on one line down to 320px */
+    }
+    .br-wide { display: none; }  /* the dark title falls to two lines here */
+    .belief-right { max-width: 340px; margin: 0 auto; }   /* compact column, nicer justified lines */
+    /* dark phase: the column is exactly as wide as the title's first line,
+       and the copy fills it — so title and copy share the same edges */
+    .belief-phase.is-dark { grid-template-columns: minmax(0, max-content); justify-content: center; }
+    .belief-phase.is-dark .belief-right {
+      max-width: none;
+      width: 0; min-width: 100%;   /* copy takes the column's width but never sets it */
+      justify-self: stretch;
+    }
+    .belief-right p {
+      margin-bottom: 12px;
+      font-size: 15px;
+      line-height: 1.5;
+      text-align: justify;      /* justified, except… */
+      text-align-last: center;  /* …the last line, which stays centred */
+    }
+    .belief-cta { text-align: center; margin-top: 24px; }
+    .belief-cta .btn { width: auto; max-width: none; }
+    .tm { padding: 88px 0 104px; }
+    .tm-head { margin-bottom: 40px; }
+    .tm-head h2 { white-space: normal; font-size: clamp(30px, 7.4vw, 42px); }
+    /* stacked: the rail flows downward instead of sideways */
+    .tm-rail {
+      --tm-gap: 16px;
+      --tm-speed: 48s;
+      max-width: 92vw;
+      height: 78svh;
+      -webkit-mask-image: linear-gradient(180deg, transparent, #000 9%, #000 91%, transparent);
+              mask-image: linear-gradient(180deg, transparent, #000 9%, #000 91%, transparent);
+    }
+    .tm-track {
+      flex-direction: column;
+      width: 100%;
+      padding: 0;
+      animation-name: tm-down;
+    }
+    .tm-card { flex: 0 0 auto; width: 100%; min-height: 0; padding: 22px; }
+    .tm-mark { margin-top: 18px; font-size: 46px; }
+    .tm-quote { margin-top: 20px; }
+    .tm-person { padding-top: 24px; }
+    .faq { padding: 80px 0 96px; }
+    .faq { padding: 72px 0 84px; }
+    .faq-inner h2 {
+      margin-bottom: 28px;
+      font-size: clamp(30px, 7.4vw, 42px);   /* matches the testimonials title */
+      text-wrap: balance;               /* one line, two if it must */
+    }
+    .faq-list { border-top-color: var(--line); }
+    .faq-q { padding: 20px 0; gap: 16px; font-size: 18px; }
+    .faq-a p { padding: 0 28px 20px 0; }
+    .closer { padding: 96px 16px 88px; }
+    .closer-card { grid-template-columns: 1fr; gap: 28px; padding: 24px; border-radius: 20px; }
+    .closer-copy { text-align: center; }
+    .closer-copy p { margin-left: auto; margin-right: auto; }
+    .closer-actions { margin-top: 24px; }
+    .foot-inner { grid-template-columns: 1fr; gap: 26px; padding: 56px 16px 44px; }
+    .foot-nav { justify-content: flex-start; }
+    .foot-social { justify-content: flex-start; }
+    .foot-word { font-size: 21vw; }
+    .mission { padding: 80px 0 96px; }
+    .mission-head { margin-bottom: 48px; }
+    .mission-head h2 { font-size: clamp(30px, 7.4vw, 42px); }
+    .mission-flow { grid-template-columns: 1fr; row-gap: 40px; }
+    .mission-p {
+      max-width: none;
+      opacity: 1;
+      text-align: center;
+      text-align-last: center;
+    }
+    .mission-p.is-right { grid-column: 1; justify-self: start; }
+    .mission-spine, .mission-dot { display: none; }
+    .mission-figure { margin-top: 56px; border-radius: 14px; }
+    .mission-outro { margin-top: 40px; }
+    .mission-outro .mission-sources { font-size: 11.5px; }
+    /* phone: no pinning — header, then every step open with its own preview */
+    .pp { padding: 176px 0 56px; }
+    .pp-head { text-align: center; }
+    .pp-cta .btn { width: auto; max-width: none; }
+    .pp-track { height: auto; margin-top: 44px; }
+    .pp-stage { position: static; height: auto; display: block; }
+    .pp-stage .pp-wrap { grid-template-columns: 1fr; }
+    .pp-preview { display: none; }
+    /* a plain vertical list — you just scroll. each step: number, title, subtext, preview */
+    .pp-steps { gap: 44px; }
+    .pp-step { padding: 0; text-align: left; }
+    .pp-step::before, .pp-step::after { display: none; }
+    .pp-step-btn { cursor: default; }
+    .pp-num {
+      position: static;
+      display: inline-block;
+      width: auto;
+      padding: 4px 11px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      font-size: 13px;
+      line-height: 1.4;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+    .pp-step h3 { margin-top: 14px; color: var(--ink); }
+    .pp-detail { grid-template-rows: 1fr; opacity: 1; }
+    .pp-detail p { margin: 10px 0 0; text-align: left; }
+    .pp-shot {
+      display: grid;
+      place-items: center;
+      margin-top: 20px;
+      aspect-ratio: 4 / 3;
+      border-radius: 18px;
+      background: #dcdcdc;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-3);
+    }
+    .signin-pill { display: none; }   /* no room beside the full-width nav */
+    /* no qr card on phones — you're already on one. hides the card and its reopen icon */
+    .qr-card, .qr-card[hidden],
+    .qr-reopen, .qr-reopen[hidden] { display: none; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- navbar component — see <uncooked-nav> definition at the foot of this file -->
+  <uncooked-nav active="jobs"></uncooked-nav>
+
+  <!-- sign in — its own pill, top right of the viewport -->
+  <!-- <a class="signin-pill" href="#sign-in">sign in</a> -->
+
+  <!-- ===== hero ===== -->
+  <div class="hero-shell">
+
+  <main class="hero">
+    <!-- <h1>from skills to startups</h1> -->
+    <h1>never get ghosted</h1>
+    <p>
+      no CVs. no cover letters. no repeating yourself 140 times.
+      apply from your phone. a guaranteed answer in 7 days on every partner role through us.
+    </p>
+    <div class="cta-row">
+      <button class="btn btn-primary" type="button">get seen</button>
+    </div>
+  </main>
+
+    <!-- hero image placeholder -->
+    <div class="hero-media" aria-hidden="true"></div>
+
+  </div>
+
+  <!-- ===== logo marquee — placeholder blocks, drifting left ===== -->
+  <section class="marquee" aria-label="students and grads from">
+    <p class="marquee-label">students and grads from</p>
+    <div class="marquee-window">
+      <div class="marquee-track" id="marquee-track" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- ===== how it works — sticky scroll, 4 steps ===== -->
+  <section class="how" id="how-it-works" aria-label="how it works">
+    <div class="how-stage">
+
+      <!-- orbiting placeholder circles — scroll carries them up along the rings -->
+      <div class="orbit" aria-hidden="true">
+        <div class="orbit-rings" id="orbit-rings">
+          <div class="orbit-ring"></div>
+          <div class="orbit-ring is-inner"></div>
+        </div>
+        <div class="orbit-dots" id="orbit-dots">
+          <span class="orbit-dot" data-r="320" data-a="140"></span>
+          <span class="orbit-dot" data-r="320" data-a="170"></span>
+          <span class="orbit-dot" data-r="320" data-a="200"></span>
+          <span class="orbit-dot" data-r="240" data-a="155"></span>
+          <span class="orbit-dot" data-r="240" data-a="188"></span>
+        </div>
+      </div>
+
+      <!-- mockup placeholder — number swaps as you scroll -->
+      <div class="how-mock" id="how-mock" aria-hidden="true">mockup 1</div>
+
+      <!-- copy — swaps as you scroll -->
+      <div class="how-copy" id="how-copy">
+        <span class="how-pill">app releasing soon</span>
+        <div class="how-copy-text" id="how-copy-text">
+          <h2>build your passport</h2>
+          <p>a video pitch and the best thing you've made or done. once, on the platform.</p>
+        </div>
+      </div>
+
+      <!-- step nav — highlight travels right as you scroll -->
+      <nav class="how-nav" id="how-nav" aria-label="how it works steps"></nav>
+
+    </div>
+  </section>
+
+<script>
+/* ============================================================
+   how it works — scroll position drives the active step
+   ============================================================ */
+(() => {
+  const STEPS = [
+    { n: '01', mock: 'mockup 1', label: 'build passport', title: 'build your passport',
+      body: "a video pitch and the best thing you've made or done. once, on the platform." },
+    { n: '02', mock: 'mockup 2', label: 'get matched', title: 'get matched',
+      body: 'meet the bar and roles come to you. we ping your phone when one fits.' },
+    { n: '03', mock: 'mockup 3', label: 'apply', title: 'apply in minutes',
+      body: '3 voice notes from your phone, or record on the platform. under 5 minutes. from the bus if you want.' },
+    { n: '04', mock: 'mockup 4', label: 'hear back', title: 'hear back. always.',
+      body: "from an actual human at the startup. not a bot. not an AI recruiter. it's the rule." }
+  ];
+
+  const section = document.getElementById('how-it-works');
+  const stage   = section.querySelector('.how-stage');
+  const mock    = document.getElementById('how-mock');
+  const copy    = document.getElementById('how-copy-text');
+  const nav     = document.getElementById('how-nav');
+  const rings   = document.getElementById('orbit-rings');
+  const dots    = document.getElementById('orbit-dots');
+
+  /* each circle sits at a fixed radius/angle on its ring; the group rotates */
+  dots.querySelectorAll('.orbit-dot').forEach(dot => {
+    const r = parseFloat(dot.dataset.r);
+    const a = parseFloat(dot.dataset.a) * Math.PI / 180;
+    dot.style.left = `calc(50% + ${(r * Math.cos(a)).toFixed(1)}px)`;
+    dot.style.top  = `calc(50% + ${(r * Math.sin(a)).toFixed(1)}px)`;
+  });
+  const phone = matchMedia('(max-width: 720px)');
+  const SWEEP = 60;   /* degrees travelled over the whole section */
+
+  /* build the bottom nav from the step list */
+  const buttons = STEPS.map((s, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', s.label);
+    /* phones show inactive steps as an icon placeholder, the current one as text */
+    b.innerHTML = `<span class="how-nav-icon" aria-hidden="true">icon</span><span class="how-nav-label">${s.label}</span>`;
+    /* on phones the nav is a progress indicator only — no jumping between steps */
+    b.addEventListener('click', () => { if (!phone.matches) scrollToStep(i); });
+    nav.appendChild(b);
+    return b;
+  });
+
+  const travel = () => section.offsetHeight - stage.offsetHeight;   // scrollable distance
+  const stuckTop = () => parseFloat(getComputedStyle(stage).top) || 0;
+
+  function scrollToStep(i) {
+    const start = section.getBoundingClientRect().top + window.scrollY - stuckTop();
+    window.scrollTo({ top: start + travel() * ((i + 0.5) / STEPS.length), behavior: 'smooth' });
+  }
+
+  let current = -1;
+  function render(i) {
+    if (i === current) return;
+    const first = current === -1;
+    current = i;
+    const s = STEPS[i];
+
+    buttons.forEach((b, j) => b.setAttribute('aria-current', String(j === i)));
+
+    const paint = () => {
+      mock.textContent = s.mock;
+      copy.innerHTML = `<h2>${s.title}</h2><p>${s.body}</p>`;
+      copy.classList.remove('is-swapping');
+    };
+
+    if (first) return paint();
+    copy.classList.add('is-swapping');          /* fade out, swap, fade back in */
+    setTimeout(paint, 180);
+  }
+
+  function update() {
+    const top = section.getBoundingClientRect().top - stuckTop();
+    const p = Math.min(Math.max(-top / travel(), 0), 0.9999);
+
+    /* scroll angle: circles climb the ring instead of drifting on a timer */
+    dots.style.transform = `rotate(${(p * SWEEP).toFixed(2)}deg)`;
+    rings.style.transform = `rotate(${(p * SWEEP * 0.4).toFixed(2)}deg)`;
+
+    render(Math.floor(p * STEPS.length));
+  }
+
+  let ticking = false;
+  const onScroll = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => { update(); ticking = false; });
+  };
+
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+  update();
+})();
+</script>
+
+  <!-- ===== passport — header, then pinned: expanding steps left, preview right ===== -->
+  <section class="pp" id="passport" aria-label="passport">
+    <header class="pp-head pp-wrap">
+      <h2>verify once.<br /> apply anywhere.</h2>
+      <div class="pp-cta">
+        <button class="btn btn-primary" type="button">get seen</button>
+      </div>
+    </header>
+
+    <div class="pp-track">
+    <div class="pp-stage">
+    <div class="pp-wrap">
+
+      <ol class="pp-steps" aria-label="passport steps">
+          <li class="pp-step is-on">
+            <button class="pp-step-btn" type="button" data-step="0">
+              <span class="pp-num">01</span>
+              <h3>pick your track</h3>
+            </button>
+            <div class="pp-detail"><div>
+              <p>pick the track you want. software, marketing, design, hardware, ops. a 60 second video pitch, and a 3 minute walkthrough of the best thing you've made or done, with the real files behind it. a product you built, a campaign you ran, a process you fixed. 2 hours, once. that's it.</p>
+            </div></div>
+            <div class="pp-shot" aria-hidden="true">animation 1</div>
+          </li>
+          <li class="pp-step">
+            <button class="pp-step-btn" type="button" data-step="1">
+              <span class="pp-num">02</span>
+              <h3>it gets checked, for real</h3>
+            </button>
+            <div class="pp-detail"><div>
+              <p>we check your work against your claims, and a human reviews it. you're scored on 5 things a CV can't show: communication, initiative, problem solving, strategic thinking, persistence.</p>
+            </div></div>
+            <div class="pp-shot" aria-hidden="true">animation 2</div>
+          </li>
+          <li class="pp-step">
+            <button class="pp-step-btn" type="button" data-step="2">
+              <span class="pp-num">03</span>
+              <h3>your skills get you in.</h3>
+            </button>
+            <div class="pp-detail"><div>
+              <p>then everyone takes the same short platform test, so you're judged on what you can do, not where you studied. meet the bar and you're in the pool founders hire from. nothing gets auto rejected by a bot. can't show your work publicly? redact it, or share it with access you control.</p>
+            </div></div>
+            <div class="pp-shot" aria-hidden="true">animation 3</div>
+          </li>
+          <li class="pp-step">
+            <button class="pp-step-btn" type="button" data-step="3">
+              <span class="pp-num">04</span>
+              <h3>one stamp gets you into the pool.</h3>
+            </button>
+            <div class="pp-detail"><div>
+              <p>want stronger matches on another track? earn its stamp. every extra stamp sharpens your matches.</p>
+            </div></div>
+            <div class="pp-shot" aria-hidden="true">animation 4</div>
+          </li>
+          <li class="pp-step">
+            <button class="pp-step-btn" type="button" data-step="4">
+              <span class="pp-num">05</span>
+              <h3>the tracker is open to all</h3>
+            </button>
+            <div class="pp-detail"><div>
+              <p>the tracker's 6,000+ external jobs are open to everyone, stamp or not, live today. you apply to those direct, so the 7 day answer covers every role through us.</p>
+            </div></div>
+            <div class="pp-shot" aria-hidden="true">animation 5</div>
+          </li>
+      </ol>
+
+      <div class="pp-preview" aria-hidden="true">
+        <div class="pp-frame is-on">animation 1</div>
+        <div class="pp-frame">animation 2</div>
+        <div class="pp-frame">animation 3</div>
+        <div class="pp-frame">animation 4</div>
+        <div class="pp-frame">animation 5</div>
+      </div>
+
+    </div>
+    </div>
+    </div>
+  </section>
+
+  <!-- ===== our difference — fanned, overlapping cards ===== -->
+  <section class="diff" id="our-difference" aria-label="our difference">
+    <header class="diff-head">
+      <h2>our difference</h2>
+    </header>
+
+    <div class="diff-cards">
+      <article class="diff-card">
+        <h3>startup roles come to you.</h3>
+        <p>no more hours lost searching across job boards, group chats, and socials. discover startup opportunities in one place. less searching, more applying.</p>
+        <div class="diff-media" aria-hidden="true"></div>
+      </article>
+      <article class="diff-card is-dark">
+        <h3>you never repeat the work.</h3>
+        <p>two honest hours, once. your proof travels with every application after that. no fresh brief for every company. no rewriting your story 140 times.</p>
+        <div class="diff-media" aria-hidden="true"></div>
+      </article>
+      <article class="diff-card">
+        <h3>a human always reviews you.</h3>
+        <p>nothing here is auto rejected by a bot. real review, and a real person makes the call.</p>
+        <div class="diff-media" aria-hidden="true"></div>
+      </article>
+      <article class="diff-card">
+        <h3>a response is the rule.</h3>
+        <p>every application through us gets an answer within 7 days. from an actual human at the startup. not a bot. not an AI recruiter.</p>
+        <div class="diff-media" aria-hidden="true"></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== our belief — sticky scroll, left-to-right text reveal ===== -->
+  <section class="belief" id="our-belief" aria-label="our belief">
+    <div class="belief-stage">
+      <div class="belief-swap">
+
+      <!-- phase 1 — dark; the copy lights up left to right as you scroll -->
+      <div class="belief-inner belief-phase is-dark">
+
+        <div class="belief-left">
+          <h2>the job market <br class="br-wide" /> isn't broken. <br /> it's cooked.</h2>
+        </div>
+
+        <div class="belief-right" id="belief-copy">
+        <p>software ranks you by keywords before any person looks. a recruiter gets about 7 seconds with your CV, if they see it at all. qualified people get filtered out for not matching the wording exactly. most ghosting happens right after you hit submit.</p>
+        <p>rejection emails go out at 1:30 in the morning. nobody was awake. nobody read it.</p>
+        <p>nobody is judging what you can do. a machine is skimming what you wrote about it.</p>
+        <p>we've mentored over 100 people into roles. we've watched strong people send 200 applications into silence.</p>
+        </div>
+
+      </div>
+
+      <!-- phase 2 — light; the answer -->
+      <div class="belief-inner belief-phase is-light">
+
+        <div class="belief-left">
+          <h2>so we built <br /> the opposite.</h2>
+        </div>
+
+        <div class="belief-right">
+          <p>startups see your actual work, verified, before the first call. a human reviews every application. and every single one gets an answer.</p>
+          <div class="belief-cta">
+            <button class="btn btn-primary" type="button">get seen</button>
+          </div>
+        </div>
+
+      </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== mission — copy threaded on a scroll-drawn wave ===== -->
+  <section class="mission" id="mission" aria-label="why we're doing this">
+    <header class="mission-head">
+      <h2>why we're doing this.</h2>
+    </header>
+
+    <div class="mission-flow" id="mission-flow">
+      <svg class="mission-spine" id="mission-spine" aria-hidden="true">
+        <path class="spine-track" id="spine-track"></path>
+        <path class="spine-fill" id="spine-fill"></path>
+      </svg>
+      <span class="mission-dot" id="mission-dot" aria-hidden="true"></span>
+
+      <p class="mission-p is-left">
+        it's never been harder to be young and looking for work in the UK.
+        over 1 million young people are out of work or education.
+      </p>
+
+      <p class="mission-p is-right">
+        entry level roles have dropped by nearly a third since ChatGPT launched.
+        70 people now fight for every graduate job. and more than half of
+        candidates get ghosted.
+      </p>
+
+      <p class="mission-p is-left">
+        but while the old path narrows, a new one is growing. the UK is starting
+        record numbers of startups, and that's where the roles are being created.
+        real responsibility early, real skills, real rooms.
+      </p>
+
+      <p class="mission-p is-right">
+        we think what you can do should matter more than where you went or who you know.
+      </p>
+
+      <p class="mission-p is-centre">
+        that's why we're here: to help 1 million young people into meaningful
+        opportunities by 2030.
+      </p>
+    </div>
+
+    <div class="mission-figure" aria-hidden="true">team pic</div>
+
+    <div class="mission-outro">
+      <p>
+        every offer made through the platform works towards that goal.
+        so does every room uncooked labs opens.
+      </p>
+      <a class="mission-founder" href="#">the full story, from our founder &nbsp;&rarr;</a>
+      <p class="mission-sources">
+        sources: ONS &middot; Adzuna via The Guardian &middot; ISE via Fortune
+        &middot; iHire via Fortune &middot; NatWest &amp; Beauhurst.
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== testimonials — horizontal card rail ===== -->
+  <section class="tm" id="testimonials" aria-label="what our users are saying">
+    <header class="tm-head">
+      <h2>what our users are saying.</h2>
+    </header>
+
+    <div class="tm-rail">
+      <div class="tm-track" id="tm-track">
+      <article class="tm-card">
+        <header class="tm-card-top">
+          <span class="tm-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="12" cy="8.6" r="3.9" />
+              <path d="M4.5 20.6a7.5 7.5 0 0 1 15 0z" />
+            </svg>
+          </span>
+        </header>
+        <span class="tm-mark" aria-hidden="true">&ldquo;</span>
+        <p class="tm-quote">didn't get the role. but I heard back in 5 days with an actual reason. first time that's ever happened. I'll be using it again.</p>
+        <footer class="tm-person">
+          <span class="tm-name">[first name]</span>
+          <span class="tm-role">applied for a [role type], [month]</span>
+        </footer>
+      </article>
+
+      <article class="tm-card">
+        <header class="tm-card-top">
+          <span class="tm-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="12" cy="8.6" r="3.9" />
+              <path d="M4.5 20.6a7.5 7.5 0 0 1 15 0z" />
+            </svg>
+          </span>
+        </header>
+        <span class="tm-mark" aria-hidden="true">&ldquo;</span>
+        <p class="tm-quote">got the role. verified once, applied from my phone, had a call booked within the week.</p>
+        <footer class="tm-person">
+          <span class="tm-name">[first name]</span>
+          <span class="tm-role">now at [startup]</span>
+        </footer>
+      </article>
+
+      <article class="tm-card">
+        <header class="tm-card-top">
+          <span class="tm-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="12" cy="8.6" r="3.9" />
+              <path d="M4.5 20.6a7.5 7.5 0 0 1 15 0z" />
+            </svg>
+          </span>
+        </header>
+        <span class="tm-mark" aria-hidden="true">&ldquo;</span>
+        <p class="tm-quote">recorded three voice notes on the bus home. that was the whole application.</p>
+        <footer class="tm-person">
+          <span class="tm-name">[first name]</span>
+          <span class="tm-role">applied for a [role type], [month]</span>
+        </footer>
+      </article>
+
+      <article class="tm-card">
+        <header class="tm-card-top">
+          <span class="tm-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="12" cy="8.6" r="3.9" />
+              <path d="M4.5 20.6a7.5 7.5 0 0 1 15 0z" />
+            </svg>
+          </span>
+        </header>
+        <span class="tm-mark" aria-hidden="true">&ldquo;</span>
+        <p class="tm-quote">built the passport once. every role after that took minutes instead of an evening.</p>
+        <footer class="tm-person">
+          <span class="tm-name">[first name]</span>
+          <span class="tm-role">now at [startup]</span>
+        </footer>
+      </article>
+
+      <article class="tm-card">
+        <header class="tm-card-top">
+          <span class="tm-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="12" cy="8.6" r="3.9" />
+              <path d="M4.5 20.6a7.5 7.5 0 0 1 15 0z" />
+            </svg>
+          </span>
+        </header>
+        <span class="tm-mark" aria-hidden="true">&ldquo;</span>
+        <p class="tm-quote">knowing a human reads it changes what you bother to say. I stopped writing for a robot.</p>
+        <footer class="tm-person">
+          <span class="tm-name">[first name]</span>
+          <span class="tm-role">applied for a [role type], [month]</span>
+        </footer>
+      </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== faqs — centred title, accordion underneath ===== -->
+  <section class="faq" id="faqs" aria-label="frequently asked questions">
+    <div class="faq-inner">
+
+      <h2>frequently asked questions</h2>
+
+      <div class="faq-list" id="faq-list">
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-1">
+            <span>what does the 7 day answer actually mean?</span>
+            <span class="faq-chev" aria-hidden="true"></span>
+          </button>
+          <div class="faq-a" id="faq-a-1" role="region">
+            <div><p>apply to any role through us and the startup replies within 7 days. a real human, a real decision, and a reason if it's a no. that's the rule every startup signs up to. the tracker's 6,000+ external jobs work differently: you apply to those direct on the company's own site, so the 7 days doesn't cover them.</p></div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-2">
+            <span>what happens after I apply?</span>
+            <span class="faq-chev" aria-hidden="true"></span>
+          </button>
+          <div class="faq-a" id="faq-a-2" role="region">
+            <div><p>you'll see your application is under review. founders see everyone who applies, and we shortlist the strongest fits for them. shortlisted or not, you'll hear back within 7 days from an actual human at the startup. and once you're in the pool, you don't always have to apply: if you're a strong fit for a role, we'll flag you to the founder anyway.</p></div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-3">
+            <span>who else is using it?</span>
+            <span class="faq-chev" aria-hidden="true"></span>
+          </button>
+          <div class="faq-a" id="faq-a-3" role="region">
+            <div><p>students and grads from across the UK, Europe and North America, from 55+ universities. some from Oxford and Imperial, plenty from everywhere else. we don't filter by university. if you can show what you can do, you're in.</p></div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-4">
+            <span>is it free?</span>
+            <span class="faq-chev" aria-hidden="true"></span>
+          </button>
+          <div class="faq-a" id="faq-a-4" role="region">
+            <div><p>yes. free for candidates, always. startups pay to hire. you never pay to apply.</p></div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-5">
+            <span>do I need a CV or experience?</span>
+            <span class="faq-chev" aria-hidden="true"></span>
+          </button>
+          <div class="faq-a" id="faq-a-5" role="region">
+            <div><p>no CV. your passport replaces it: a 60 second video pitch and a walkthrough of the best thing you've made or done. a uni project, a side project, a hackathon build, a campaign you ran, a society you grew. if you did it and can explain it, it counts. it takes 2 hours, once, and you can redo it whenever you want to improve.</p></div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-6">
+            <span>what if I don't meet the bar yet?</span>
+            <span class="faq-chev" aria-hidden="true"></span>
+          </button>
+          <div class="faq-a" id="faq-a-6" role="region">
+            <div><p>you'll see exactly where to improve. redo it whenever you're ready. in the meantime, the tracker's 6,000+ roles stay open to you, and we'll point you to smaller startups and student startups where you can build more proof. platform roles open up once you meet the bar.</p></div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-7">
+            <span>what kind of roles and startups?</span>
+            <span class="faq-chev" aria-hidden="true"></span>
+          </button>
+          <div class="faq-a" id="faq-a-7" role="region">
+            <div><p>early stage, VC backed startups, mostly on project based roles across software, marketing, design, hardware and ops. early career to mid career, including experienced startup operators. year five responsibility in year one.</p></div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-8">
+            <span>what if I don't get matched straight away?</span>
+            <span class="faq-chev" aria-hidden="true"></span>
+          </button>
+          <div class="faq-a" id="faq-a-8" role="region">
+            <div><p>roles come to you as they open, and we ping your phone when one fits. in the meantime the tracker is live with 6,000+ roles you can apply to today.</p></div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-9">
+            <span>what happens to my video and my work?</span>
+            <span class="faq-chev" aria-hidden="true"></span>
+          </button>
+          <div class="faq-a" id="faq-a-9" role="region">
+            <div><p>founders see it when you apply to their role. nobody else. we never sell it, share it, or train anything on it. private work can be redacted, or shared with access you control. delete it whenever you want.</p></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== closer — copy left, image right ===== -->
+  <section class="closer" aria-label="get seen">
+    <div class="closer-card">
+
+      <div class="closer-copy">
+        <h2>tired of the cooked job market?</h2>
+        <p>
+          get seen. early members get matched first. the tracker's live today.
+          save roles now, and get matched as new ones open.
+        </p>
+        <div class="closer-actions">
+          <button class="btn btn-primary" type="button">get seen</button>
+        </div>
+        <a class="closer-link" href="#for-startups">looking to hire instead? we got you &rarr;</a>
+      </div>
+
+      <div class="closer-media" aria-hidden="true"></div>
+
+    </div>
+  </section>
+
+  <!-- ===== footer ===== -->
+  <footer class="foot">
+    <div class="foot-inner">
+
+      <div class="foot-brand">
+        <a class="foot-logo" href="#"><span class="foot-mark" aria-hidden="true"><i></i></span>uncooked</a>
+        <p class="foot-copyright">&copy; 2026 uncooked</p>
+      </div>
+
+      <nav class="foot-nav" aria-label="footer">
+        <a href="#">jobs</a>
+        <a href="#">tracker</a>
+        <a href="#">events</a>
+        <a href="#">for startups</a>
+        <a href="#">privacy</a>
+      </nav>
+
+      <div class="foot-social">
+        <span class="foot-social-label">follow us on</span>
+        <a class="foot-icon" href="#" aria-label="uncooked on linkedin">in</a>
+        <a class="foot-icon" href="#" aria-label="uncooked on instagram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
+            <circle cx="12" cy="12" r="4.5" />
+            <circle cx="17.6" cy="6.4" r="1.1" fill="currentColor" stroke="none" />
+          </svg>
+        </a>
+      </div>
+
+    </div>
+
+    <div class="foot-word" aria-hidden="true">uncooked</div>
+  </footer>
+
+  <!-- ===== sticky qr card ===== -->
+  <aside class="qr-card" id="qr-card">
+    <p class="qr-card-text">see what's cooking</p>
+    <div class="qr-code" data-qr aria-hidden="true"></div>
+    <button class="qr-close" id="qr-close" type="button" aria-label="hide card">&times;</button>
+  </aside>
+
+  <button class="qr-reopen" id="qr-reopen" type="button" aria-label="show the qr card" hidden>
+    <span class="qr-code" data-qr aria-hidden="true"></span>
+  </button>
+
+<script>
+/* ---- fake qr: deterministic module grid + three finder squares ---- */
+(() => {
+  const N = 21;
+  let seed = 20261122;
+  const rand = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+
+  /* finder squares: 7x7 ring with a 3x3 core, in three corners */
+  const inFinder = (r, c) => [[0,0],[0,N-7],[N-7,0]].some(([fr, fc]) => {
+    const y = r - fr, x = c - fc;
+    if (y < 0 || x < 0 || y > 6 || x > 6) return false;
+    const ring = y === 0 || y === 6 || x === 0 || x === 6;
+    const core = y >= 2 && y <= 4 && x >= 2 && x <= 4;
+    return ring || core;
+  });
+  const nearFinder = (r, c) => [[0,0],[0,N-7],[N-7,0]]
+    .some(([fr, fc]) => r >= fr - 1 && r <= fr + 7 && c >= fc - 1 && c <= fc + 7);
+
+  const cells = [];
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      cells.push(inFinder(r, c) || (!nearFinder(r, c) && rand() > .5));
+    }
+  }
+
+  document.querySelectorAll('[data-qr]').forEach(host => {
+    const frag = document.createDocumentFragment();
+    cells.forEach(on => {
+      const i = document.createElement('i');
+      if (!on) i.style.background = 'transparent';
+      frag.appendChild(i);
+    });
+    host.appendChild(frag);
+  });
+})();
+
+/* ---- show / hide the card ---- */
+(() => {
+  const card = document.getElementById('qr-card');
+  const reopen = document.getElementById('qr-reopen');
+  const toggle = open => { card.hidden = !open; reopen.hidden = open; };
+  document.getElementById('qr-close').addEventListener('click', () => toggle(false));
+  reopen.addEventListener('click', () => toggle(true));
+})();
+
+/* marquee: build one run of cards, then clone it so the -50% loop is seamless */
+(() => {
+  const CARDS = 6;
+  const track = document.getElementById('marquee-track');
+  const run = document.createDocumentFragment();
+  for (let i = 0; i < CARDS; i++) {
+    const card = document.createElement('div');
+    card.className = 'marquee-card';
+    card.textContent = 'uni logo';
+    run.appendChild(card);
+  }
+  track.appendChild(run);
+  track.append(...[...track.children].map(c => c.cloneNode(true)));
+})();
+</script>
+
+<script>
+/* ============================================================
+   <uncooked-nav>  — self-contained, fixed-position navbar
+   attributes:  active="jobs|tracker|events|labs"
+   styles are scoped in shadow DOM; it reads --nav-width, --nav-top,
+   --ink, --line etc. from :root so the wireframe tokens still apply.
+   ============================================================ */
+class UncookedNav extends HTMLElement {
+  static LINKS = ['jobs', 'tracker', 'events', 'labs'];
+
+  constructor() {
+    super();
+    this.attachShadow({ mode: 'open' });
+  }
+
+  connectedCallback() {
+    this.render();
+    /* esc closes the menu; growing past phone width closes it too */
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && this.hasAttribute('open')) {
+        this.setOpen(false);
+        this.shadowRoot.querySelector('.menu-toggle')?.focus();
+      }
+    });
+    /* tapping anywhere outside the card closes it */
+    document.addEventListener('click', e => {
+      if (this.hasAttribute('open') && !e.composedPath().includes(this)) this.setOpen(false);
+    });
+    matchMedia('(min-width: 721px)').addEventListener('change', e => {
+      if (e.matches && this.hasAttribute('open')) this.setOpen(false);
+    });
+  }
+
+  static get observedAttributes() { return ['active']; }
+  attributeChangedCallback(_, __, active) {
+    this.shadowRoot.querySelectorAll('a.link').forEach(a =>
+      a.textContent.trim() === active
+        ? a.setAttribute('aria-current', 'page')
+        : a.removeAttribute('aria-current'));
+  }
+
+  render() {
+    const active = this.getAttribute('active') || 'jobs';
+
+    this.shadowRoot.innerHTML = `
+      <style>
+        :host {
+          position: fixed;
+          top: 0; left: 0; right: 0;
+          z-index: 50;
+          display: block;
+          padding: var(--nav-top, 18px) 0 0;
+          font-family: inherit;
+          pointer-events: none;          /* only the pill itself is clickable */
+        }
+
+        .nav {
+          pointer-events: auto;
+          width: var(--nav-width, 46vw);
+          margin: 0 auto;
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          padding: 11px 11px 11px 20px;
+          background: var(--surface, #fff);
+          border: 1px solid var(--line, #d8d8d8);
+          border-radius: 18px;                    /* rounded rectangle, not a pill */
+          box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.05);
+        }
+
+        .brand {
+          display: flex; align-items: center; gap: 8px;
+          text-decoration: none; color: var(--ink, #1a1a1a);
+          flex: none;
+        }
+        .brand-mark {
+          width: 24px; height: 24px; flex: none;
+          border-radius: 7px;
+          background: var(--ink, #1a1a1a);
+          display: grid; place-items: center;
+        }
+        .brand-mark i {
+          width: 8px; height: 8px; display: block;
+          border: 2px solid var(--surface, #fff);
+          border-radius: 3px 3px 3px 0;
+        }
+        .brand-name {
+          font-size: 16px; font-weight: 700; letter-spacing: -.02em;
+        }
+
+        .badge {
+          flex: none;
+          font-size: 9px; font-weight: 700;
+          letter-spacing: .08em; text-transform: uppercase;
+          color: var(--ink, #1a1a1a);
+          border: 1px solid var(--line, #d8d8d8);
+          border-radius: 999px;
+          padding: 3px 6px;
+        }
+
+        .divider {
+          width: 1px; align-self: stretch; flex: none;
+          margin: 2px 2px;
+          background: var(--line-soft, #e8e8e8);
+        }
+
+        ul {
+          display: flex; align-items: center; gap: 10px;
+          margin: 0 auto; padding: 0; list-style: none;
+        }
+
+        a.link {
+          display: inline-block;
+          padding: 6px 10px;
+          border-radius: 999px;
+          font-size: 18px;
+          font-weight: 500;
+          color: var(--ink-3, #8a8a8a);
+          text-decoration: none;
+          white-space: nowrap;
+          transition: color .15s ease, background .15s ease;
+        }
+        a.link:hover { color: var(--ink, #1a1a1a); background: var(--bg, #f4f4f4); }
+        a.link[aria-current="page"] { color: var(--ink, #1a1a1a); font-weight: 700; }
+
+        .cta {
+          flex: none;
+          display: inline-flex; align-items: center; gap: 7px;
+          padding: 9px 16px;
+          border: 1px solid var(--ink, #1a1a1a);
+          border-radius: 10px;                    /* rounded rectangle, nests inside the nav's 18px corners */
+          background: var(--ink, #1a1a1a);
+          color: var(--surface, #fff);
+          font-family: inherit; font-size: 14px; font-weight: 700;
+          white-space: nowrap; cursor: pointer;
+          transition: transform .15s ease, opacity .15s ease;
+        }
+        .cta:hover { opacity: .88; }
+        .cta:active { transform: translateY(1px); }
+        .arrow { transition: transform .15s ease; }
+        .cta:hover .arrow { transform: translateX(3px); }
+
+        /* ---------- hamburger + dropdown menu (phone only) ---------- */
+        /* the pill itself grows downward into a card holding the links */
+
+        .menu-toggle, .sheet { display: none; }
+
+        .menu-toggle {
+          width: 40px; height: 40px; flex: none;
+          place-items: center;
+          padding: 0;
+          border: 0; border-radius: 999px;
+          background: transparent;
+          color: var(--ink, #1a1a1a);
+          cursor: pointer;
+          transition: background .15s ease;
+        }
+        .menu-toggle:hover { background: var(--bg, #f4f4f4); }
+        .menu-toggle .icon-close { display: none; }
+        :host([open]) .menu-toggle .icon-open { display: none; }
+        :host([open]) .menu-toggle .icon-close { display: block; }
+
+        .sheet {
+          flex-basis: 100%;
+          grid-template-rows: 0fr;               /* collapsed */
+          transition: grid-template-rows .26s cubic-bezier(.3,0,.2,1);
+        }
+        :host([open]) .sheet { grid-template-rows: 1fr; }
+
+        .sheet-inner {
+          min-height: 0;
+          overflow: hidden;
+          margin: 0 -8px 0 -14px;                /* bleed to the card's edges (matches .nav padding) */
+        }
+
+        .sheet-links {
+          display: flex; flex-direction: column; align-items: stretch; gap: 2px;
+          margin: 6px 0 0; padding: 8px 8px 4px;
+          border-top: 1px solid var(--line-soft, #e8e8e8);
+          list-style: none;
+          opacity: 0;
+          transition: opacity .2s ease;
+        }
+        :host([open]) .sheet-links { opacity: 1; }
+
+        .sheet-links a.link {
+          display: flex; align-items: center; gap: 8px;
+          padding: 14px 16px;
+          border-radius: 14px;
+          font-size: 17px; font-weight: 600; letter-spacing: -.01em;
+          color: var(--ink-3, #8a8a8a);
+          background: transparent;
+          text-decoration: none;
+          transition: color .15s ease, background .15s ease;
+        }
+        /* hover: a slightly darker off-white so you can see where you are */
+        .sheet-links a.link:hover {
+          color: var(--ink, #1a1a1a);
+          background: #efefef;
+        }
+        .sheet-links a.link[aria-current="page"] {
+          color: var(--ink, #1a1a1a); font-weight: 700;
+        }
+        .sheet-links svg { opacity: .7; }
+
+        :focus-visible { outline: 2px solid var(--ink, #1a1a1a); outline-offset: 3px; }
+
+        /* tablet — widen the pill so the links keep their place */
+        @media (max-width: 1100px) {
+          .nav { width: min(94vw, 900px); gap: 10px; }
+          a.link { font-size: 16px; padding: 6px 8px; }
+          ul { gap: 4px; }
+        }
+
+        /* phone — pill collapses to logo + hamburger; links move to the sheet */
+        @media (max-width: 720px) {
+          .nav {
+            box-sizing: border-box; width: calc(100vw - 20px);
+            flex-wrap: wrap; row-gap: 0;          /* the link panel drops onto its own row */
+            padding: 8px 8px 8px 14px; column-gap: 8px;
+            border-radius: 16px;                  /* rounded rectangle, closed or open */
+          }
+          .divider, .nav > ul { display: none; }
+          .badge { align-self: flex-start; margin-top: 4px; }
+          .cta { margin-left: auto; padding: 0 16px; height: 40px; font-size: 14px; }
+          .menu-toggle { display: inline-grid; }
+          .sheet { display: grid; }
+        }
+
+        /* small phones (down to 320px) — everything shrinks so the pill stays on one line */
+        @media (max-width: 400px) {
+          .nav { width: calc(100vw - 16px); padding: 7px 6px 7px 11px; column-gap: 4px; border-radius: 14px; }
+          .brand { gap: 6px; }
+          .brand-mark { width: 22px; height: 22px; border-radius: 6px; }
+          .brand-name { font-size: 14px; }
+          .badge { font-size: 7.5px; padding: 2px 5px; margin-top: 3px; }
+          .cta { padding: 0 10px; height: 34px; font-size: 12px; gap: 4px; }
+          .menu-toggle { width: 34px; height: 34px; }
+          .menu-toggle svg { width: 18px; height: 18px; }
+          .sheet-inner { margin: 0 -6px 0 -11px; }
+        }
+      </style>
+
+      <nav class="nav" aria-label="main">
+        <a class="brand" href="#"><span class="brand-mark"><i></i></span><span class="brand-name">uncooked</span></a>
+        <span class="badge">beta</span>
+        <span class="divider"></span>
+        <ul>
+          ${UncookedNav.LINKS.map(l => `
+            <li><a class="link" href="#${l}"${l === active ? ' aria-current="page"' : ''}>${l}</a></li>
+          `).join('')}
+        </ul>
+        <button class="cta" type="button">for startups <span class="arrow">&rarr;</span></button>
+        <button class="menu-toggle" type="button" aria-label="open menu"
+                aria-expanded="false" aria-controls="sheet">
+          <svg class="icon-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+          <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18"/>
+          </svg>
+        </button>
+        <div class="sheet" id="sheet">
+          <div class="sheet-inner">
+            <ul class="sheet-links">
+              ${UncookedNav.LINKS.map(l => `
+                <li><a class="link" href="#${l}"${l === active ? ' aria-current="page"' : ''}>${l}${l === 'labs' ? `
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                       stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>
+                  </svg>` : ''}</a></li>
+              `).join('')}
+            </ul>
+          </div>
+        </div>
+      </nav>
+    `;
+
+    const root = this.shadowRoot;
+    root.querySelector('.menu-toggle').addEventListener('click', () =>
+      this.setOpen(!this.hasAttribute('open')));
+    root.querySelectorAll('.sheet a').forEach(el =>
+      el.addEventListener('click', () => this.setOpen(false)));
+
+    /* clicking a nav link moves the active state (prototype behaviour) */
+    this.shadowRoot.querySelectorAll('a.link').forEach(a => {
+      a.addEventListener('click', e => {
+        e.preventDefault();
+        this.setAttribute('active', a.textContent.trim());
+      });
+    });
+  }
+
+  setOpen(open) {
+    this.toggleAttribute('open', open);
+    const toggle = this.shadowRoot.querySelector('.menu-toggle');
+    if (toggle) {
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'close menu' : 'open menu');
+    }
+  }
+}
+customElements.define('uncooked-nav', UncookedNav);
+</script>
+
+<script>
+/* ---- our belief: scroll drives a left-to-right darkening of the copy ---- */
+(() => {
+  const section = document.getElementById('our-belief');
+  const copy    = document.getElementById('belief-copy');
+  if (!section || !copy) return;
+  const stage = section.querySelector('.belief-stage');
+
+  /* split every paragraph into word spans so each can be lit individually */
+  const words = [];
+  copy.querySelectorAll('p').forEach(p => {
+    const frag = document.createDocumentFragment();
+    p.textContent.trim().split(/\s+/).forEach(w => {
+      const el = document.createElement('span');
+      el.className = 'w';
+      el.textContent = w;
+      frag.append(el, document.createTextNode(' '));
+      words.push(el);
+    });
+    p.textContent = '';
+    p.appendChild(frag);
+  });
+
+  const DIM     = 0.18;   /* starting opacity */
+  const FEATHER = 12;     /* words in the soft edge of the wipe */
+
+  const stuckTop = () => parseFloat(getComputedStyle(stage).top) || 0;
+  const travel   = () => Math.max(section.offsetHeight - stage.offsetHeight, 1);
+
+  /* the reveal finishes part-way down the section; the rest is the flip */
+  const REVEAL_END = 0.70;
+  const FLIP_AT    = 0.76;
+  const FLIP_BACK  = 0.72;   /* hysteresis, so the cross-fade can't flicker */
+  let flipped = false;
+
+  function update() {
+    const top = section.getBoundingClientRect().top - stuckTop();
+    const p   = Math.min(Math.max(-top / travel(), 0), 1);
+
+    const rp   = Math.min(p / REVEAL_END, 1);
+    const head = rp * (words.length + FEATHER);  /* leading edge of the wipe */
+    for (let i = 0; i < words.length; i++) {
+      const t = Math.min(Math.max((head - i) / FEATHER, 0), 1);
+      words[i].style.opacity = (DIM + (1 - DIM) * t).toFixed(3);
+    }
+
+    if (!flipped && p >= FLIP_AT)      { flipped = true;  section.classList.add('is-flipped'); }
+    else if (flipped && p < FLIP_BACK) { flipped = false; section.classList.remove('is-flipped'); }
+  }
+
+  let ticking = false;
+  const onScroll = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => { update(); ticking = false; });
+  };
+
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+  update();
+})();
+</script>
+
+<script>
+/* ---- our belief: grey logo circles trail the cursor in the light phase ---- */
+(() => {
+  const section = document.getElementById('our-belief');
+  if (!section) return;
+  const stage = section.querySelector('.belief-stage');
+  if (!stage) return;
+
+  const layer = document.createElement('div');
+  layer.className = 'belief-trail';
+  layer.setAttribute('aria-hidden', 'true');
+  stage.prepend(layer);
+
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const LOGOS = [
+    'assets/logos/logo-01.png', 'assets/logos/logo-02.png', 'assets/logos/logo-03.png',
+    'assets/logos/logo-04.png', 'assets/logos/logo-05.png', 'assets/logos/logo-06.png',
+    'assets/logos/logo-07.png'
+  ];
+  LOGOS.forEach(src => { const i = new Image(); i.src = src; });   /* warm the cache */
+
+  const MIN_DIST = 76;          /* px of travel between dots */
+  let lx = null, ly = null, next = 0;
+
+  function spawn(x, y) {
+    const d = document.createElement('span');
+    const size = 62 + Math.random() * 30;
+    const src  = LOGOS[next++ % LOGOS.length];
+    d.className = 'trail-dot';
+    d.style.cssText =
+      `left:${x}px; top:${y}px; width:${size}px; height:${size}px; background-image:url("${src}")`;
+    d.addEventListener('animationend', () => d.remove());
+    layer.appendChild(d);
+    lx = x; ly = y;
+  }
+
+  section.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    if (!section.classList.contains('is-flipped')) { lx = ly = null; return; }
+
+    const r = stage.getBoundingClientRect();
+    const x = e.clientX - r.left;
+    const y = e.clientY - r.top;
+    if (y < 0 || y > r.height) return;              /* outside the pinned stage */
+    if (lx !== null && Math.hypot(x - lx, y - ly) < MIN_DIST) return;
+    spawn(x, y);
+  }, { passive: true });
+
+  /* back to dark: the next light phase starts a fresh trail */
+  new MutationObserver(() => {
+    if (!section.classList.contains('is-flipped')) lx = ly = null;
+  }).observe(section, { attributes: true, attributeFilter: ['class'] });
+})();
+</script>
+
+<script>
+/* ---- testimonials: duplicate the run so the drift loops seamlessly ---- */
+(() => {
+  const track = document.getElementById('tm-track');
+  if (!track) return;
+  const run = [...track.children];
+  run.forEach(card => {
+    const copy = card.cloneNode(true);
+    copy.setAttribute('aria-hidden', 'true');
+    track.appendChild(copy);
+  });
+})();
+</script>
+
+<script>
+/* ---- faqs: one panel open at a time ---- */
+(() => {
+  const list = document.getElementById('faq-list');
+  if (!list) return;
+
+  list.addEventListener('click', e => {
+    const btn = e.target.closest('.faq-q');
+    if (!btn) return;
+    const item = btn.parentElement;
+    const open = item.classList.contains('is-open');
+
+    list.querySelectorAll('.faq-item.is-open').forEach(el => {
+      el.classList.remove('is-open');
+      el.querySelector('.faq-q').setAttribute('aria-expanded', 'false');
+    });
+
+    if (!open) {
+      item.classList.add('is-open');
+      btn.setAttribute('aria-expanded', 'true');
+    }
+  });
+})();
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "what does the 7 day answer actually mean?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "apply to any role through us and the startup replies within 7 days. a real human, a real decision, and a reason if it's a no. that's the rule every startup signs up to. the tracker's 6,000+ external jobs work differently: you apply to those direct on the company's own site, so the 7 days doesn't cover them."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "what happens after I apply?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "you'll see your application is under review. founders see everyone who applies, and we shortlist the strongest fits for them. shortlisted or not, you'll hear back within 7 days from an actual human at the startup. and once you're in the pool, you don't always have to apply: if you're a strong fit for a role, we'll flag you to the founder anyway."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "who else is using it?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "students and grads from across the UK, Europe and North America, from 55+ universities. some from Oxford and Imperial, plenty from everywhere else. we don't filter by university. if you can show what you can do, you're in."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "is it free?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "yes. free for candidates, always. startups pay to hire. you never pay to apply."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "do I need a CV or experience?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "no CV. your passport replaces it: a 60 second video pitch and a walkthrough of the best thing you've made or done. a uni project, a side project, a hackathon build, a campaign you ran, a society you grew. if you did it and can explain it, it counts. it takes 2 hours, once, and you can redo it whenever you want to improve."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "what if I don't meet the bar yet?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "you'll see exactly where to improve. redo it whenever you're ready. in the meantime, the tracker's 6,000+ roles stay open to you, and we'll point you to smaller startups and student startups where you can build more proof. platform roles open up once you meet the bar."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "what kind of roles and startups?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "early stage, VC backed startups, mostly on project based roles across software, marketing, design, hardware and ops. early career to mid career, including experienced startup operators. year five responsibility in year one."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "what if I don't get matched straight away?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "roles come to you as they open, and we ping your phone when one fits. in the meantime the tracker is live with 6,000+ roles you can apply to today."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "what happens to my video and my work?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "founders see it when you apply to their role. nobody else. we never sell it, share it, or train anything on it. private work can be redacted, or shared with access you control. delete it whenever you want."
+      }
+    }
+  ]
+}
+</script>
+
+<script>
+/* ---- mission: scroll draws the wave and carries the marker down it ---- */
+(() => {
+  const flow  = document.getElementById('mission-flow');
+  const svg   = document.getElementById('mission-spine');
+  const track = document.getElementById('spine-track');
+  const fill  = document.getElementById('spine-fill');
+  const dot   = document.getElementById('mission-dot');
+  if (!flow || !svg || !track || !fill || !dot) return;
+
+  const paras = [...flow.querySelectorAll('.mission-p')];
+  const last  = paras[paras.length - 1];
+  let len = 0, stops = [];
+
+  /* walk the path for the length that sits at a given y (the curve only descends) */
+  function lengthAtY(y) {
+    let lo = 0, hi = len;
+    for (let i = 0; i < 24; i++) {
+      const mid = (lo + hi) / 2;
+      if (track.getPointAtLength(mid).y < y) lo = mid; else hi = mid;
+    }
+    return (lo + hi) / 2;
+  }
+
+  /* the path is rebuilt in pixel space, so nothing is distorted by scaling */
+  function build() {
+    const w = flow.clientWidth;
+    const h = flow.clientHeight;
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+    const cx   = w / 2;
+    const stay = paras.slice(0, -1);
+
+    /* keep every vertical run inside the gutter, clear of the measured text */
+    const PAD = 26;
+    let amp = Math.min(120, w * 0.13);
+    stay.forEach(el => {
+      const right = el.classList.contains('is-right');
+      amp = Math.min(amp, right
+        ? el.offsetLeft - PAD - cx                       /* line stays left of it */
+        : cx - (el.offsetLeft + el.offsetWidth + PAD));  /* line stays right of it */
+    });
+    amp = Math.max(22, amp);
+
+    /* one vertical run per paragraph, joined by squared-off jogs */
+    const endY = last.offsetTop - 38;
+    const xs    = stay.map(el => cx + (el.classList.contains('is-right') ? 1 : -1) * amp);
+    const nodes = [[xs[0], 0]];
+    stay.forEach((el, i) => nodes.push([xs[i], el.offsetTop + el.offsetHeight / 2]));
+    nodes.push([cx, endY]);
+
+    const f = n => n.toFixed(1);
+    let d = `M ${f(nodes[0][0])} ${f(nodes[0][1])}`;
+    for (let i = 1; i < nodes.length; i++) {
+      const [x0, y0] = nodes[i - 1];
+      const [x1, y1] = nodes[i];
+      if (Math.abs(x1 - x0) < 1) { d += ` V ${f(y1)}`; continue; }
+
+      const dir  = x1 > x0 ? 1 : -1;
+      const ymid = (y0 + y1) / 2;
+      const r    = Math.max(2, Math.min(34, Math.abs(x1 - x0) / 2, (y1 - y0) / 2));
+
+      d += ` V ${f(ymid - r)}` +                                   /* straight down */
+           ` Q ${f(x0)} ${f(ymid)} ${f(x0 + dir * r)} ${f(ymid)}` + /* rounded corner */
+           ` H ${f(x1 - dir * r)}` +                               /* across */
+           ` Q ${f(x1)} ${f(ymid)} ${f(x1)} ${f(ymid + r)}` +      /* rounded corner */
+           ` V ${f(y1)}`;                                          /* straight down */
+    }
+
+    track.setAttribute('d', d);
+    fill.setAttribute('d', d);
+    len = track.getTotalLength();
+    fill.style.strokeDasharray = len;
+
+    /* where the marker rests: the start, each paragraph's middle, then the end */
+    stops = [0, ...stay.map(el => lengthAtY(el.offsetTop + el.offsetHeight / 2)), len];
+    update();
+  }
+
+  const TRAVEL = 0.82;                            /* of each leg spent moving... */
+  const smooth = t => t * t * (3 - 2 * t);        /* ...the rest is a pause */
+  const narrow = matchMedia('(max-width: 720px)');
+
+  function update() {
+    if (!len) return;
+    const r     = flow.getBoundingClientRect();
+    const enter = innerHeight * 0.88;             /* wave starts drawing here */
+    const exit  = innerHeight * 0.16;             /* and is finished here */
+    const span  = r.height + (enter - exit);
+    const p     = Math.min(Math.max((enter - r.top) / span, 0), 1);
+
+    /* step the marker from stop to stop: move, hold, move, hold */
+    const legs  = stops.length - 1;
+    const leg   = Math.min(Math.floor(p * legs), legs - 1);
+    const local = Math.min((p * legs - leg) / TRAVEL, 1);
+    const at    = stops[leg] + (stops[leg + 1] - stops[leg]) * smooth(local);
+
+    fill.style.strokeDashoffset = len - at;
+
+    const pt = track.getPointAtLength(at);
+    dot.style.transform = `translate(${pt.x.toFixed(1)}px, ${pt.y.toFixed(1)}px)`;
+    dot.style.opacity = '1';
+
+    /* each paragraph finishes fading exactly as the marker lands on it */
+    paras.forEach((el, i) => {
+      if (narrow.matches) { el.style.opacity = ''; return; }
+      const t = i < leg ? 1 : i > leg ? 0 : smooth(local);
+      el.style.opacity = (0.28 + 0.72 * t).toFixed(3);
+    });
+  }
+
+  let ticking = false;
+  const onScroll = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => { update(); ticking = false; });
+  };
+
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', build);
+  addEventListener('load', build);
+  build();
+})();
+</script>
+
+<script>
+/* ---- passport: scroll (or click a step) to open each step in turn ---- */
+(() => {
+  const track = document.querySelector('.pp-track');
+  if (!track) return;
+  const stage  = track.querySelector('.pp-stage');
+  const steps  = [...track.querySelectorAll('.pp-step')];
+  const btns   = [...track.querySelectorAll('.pp-step-btn')];
+  const frames = [...track.querySelectorAll('.pp-frame')];
+  const N = steps.length;
+
+  const narrow = matchMedia('(max-width: 720px)');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const navH = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 0;
+  const span = () => track.offsetHeight - stage.offsetHeight;
+
+  let active = -1;
+  const wrap = stage.querySelector('.pp-wrap');
+
+  /* the stage centres its content, which leaves empty space above it.
+     pull the track up by that much (minus the gap we want under the cta),
+     so the steps start close to the cta but are centred once pinned */
+  function fitGap() {
+    if (narrow.matches) { track.style.marginTop = ''; return; }
+    const empty = (stage.clientHeight - wrap.offsetHeight) / 2;
+    const gap = Math.min(Math.max(innerHeight * .11, 64), 112);
+    track.style.marginTop = `${Math.round(gap - Math.max(empty, 0))}px`;
+  }
+
+  function update() {
+    if (narrow.matches) return;          /* phone: everything is open, nothing pinned */
+    const t = Math.min(Math.max((navH() - track.getBoundingClientRect().top) / span(), 0), 1);
+    const pos = t * N;
+    const i = Math.min(N - 1, Math.floor(pos));
+
+    /* progress bars: done = full, current = how far through it, next = empty */
+    steps.forEach((s, k) => {
+      const fill = k < i ? 1 : k > i ? 0 : Math.min(pos - i, 1);
+      s.style.setProperty('--fill', fill.toFixed(3));
+    });
+
+    if (i !== active) {
+      active = i;
+      steps.forEach((s, k) => s.classList.toggle('is-on', k === i));
+      btns.forEach((b, k) => b.setAttribute('aria-expanded', String(k === i)));
+      frames.forEach((f, k) => f.classList.toggle('is-on', k === i));
+    }
+  }
+
+  /* clicking a step scrolls to just inside the start of its stretch */
+  btns.forEach((b, k) => b.addEventListener('click', () => {
+    if (narrow.matches) return;
+    const top = scrollY + track.getBoundingClientRect().top - navH() + ((k + .04) / N) * span();
+    scrollTo({ top, behavior: reduce.matches ? 'auto' : 'smooth' });
+  }));
+
+  let ticking = false;
+  const onScroll = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => { update(); ticking = false; });
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', () => { fitGap(); onScroll(); });
+  addEventListener('load', () => { fitGap(); update(); });
+  fitGap();
+  update();
+})();
+</script>
+
+<script>
+/* ---- keep the sign in pill exactly as tall as the nav pill ---- */
+(() => {
+  const host = document.querySelector('uncooked-nav');
+  if (!host) return;
+
+  function sync() {
+    const pill = host.shadowRoot && host.shadowRoot.querySelector('.nav');
+    if (!pill) return;
+    const h = pill.getBoundingClientRect().height;
+    if (h) document.documentElement.style.setProperty('--signin-h', `${h}px`);
+  }
+
+  addEventListener('resize', sync);
+  addEventListener('load', sync);
+  customElements.whenDefined('uncooked-nav').then(sync);
+  sync();
+})();
+</script>
+
+
+</body>
+</html>

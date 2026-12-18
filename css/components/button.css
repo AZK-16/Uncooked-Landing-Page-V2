@@ -1,0 +1,51 @@
+/* ============================================================
+   button — one parent, small variants.
+
+   usage:   <a class="btn btn--primary" href="#">get started</a>
+            <button class="btn btn--secondary" type="button">…</button>
+
+   .btn            parent: everything every button shares. edit here → all buttons change.
+   .btn--primary   variant: colours only
+   .btn--secondary variant: colours only
+   .btn--full      modifier: one-off tweak, add alongside a variant
+   ============================================================ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 15px 30px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .15s ease, opacity .15s ease, background .15s ease, border-color .15s ease;
+}
+.btn:active { transform: translateY(1px); }
+
+/* variants */
+.btn--primary {
+  background: var(--ink);
+  color: var(--surface);
+  border-color: var(--ink);
+}
+.btn--primary:hover { opacity: .88; }
+
+.btn--secondary {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line);
+}
+.btn--secondary:hover { background: var(--surface); border-color: var(--ink-3); }
+
+/* modifiers */
+.btn--full { width: 100%; }
+
+@media (max-width: 720px) {
+  .btn { width: 100%; max-width: 320px; }
+}

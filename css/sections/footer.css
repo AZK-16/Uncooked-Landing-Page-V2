@@ -1,0 +1,109 @@
+/* ============================================================
+   footer — dark. brand left, links centre, social right,
+   cropped "Uncooked" wordmark image across the bottom.
+   ============================================================ */
+
+.foot {
+  background: var(--dark-bg);
+  color: var(--dark-text);
+  overflow: hidden;
+}
+
+.foot-inner {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 88px var(--gutter) 64px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  gap: 32px;
+}
+
+/* left — logo + copyright */
+.foot-brand { display: flex; flex-direction: column; gap: 14px; }
+
+.foot-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  color: var(--dark-text);
+  text-decoration: none;
+}
+
+.foot-mark {
+  height: 28px;
+  width: auto;
+  flex: none;
+}
+
+.foot-copyright {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--dark-mute);
+}
+
+/* centre — links */
+.foot-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px clamp(18px, 2.6vw, 38px);
+  padding-top: 3px;
+}
+
+.foot-nav a {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--dark-mute);
+  text-decoration: none;
+  transition: color .15s ease;
+}
+.foot-nav a:hover { color: var(--dark-text); }
+
+/* right — follow us + social circles */
+.foot-social {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+}
+
+.foot-social-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--dark-mute);
+}
+
+.foot-icon {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--dark-line);
+  border-radius: var(--radius-pill);
+  color: var(--dark-text);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+  transition: background .15s ease, border-color .15s ease;
+}
+.foot-icon:hover { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .3); }
+.foot-icon svg { width: 17px; height: 17px; display: block; }
+
+/* bottom — wordmark image, full width, keeps its 2400×457 shape */
+.foot-word {
+  width: 100%;
+  aspect-ratio: 2400 / 457;
+  background: url("../../assets/footer/footer-bg.webp") center bottom / 100% auto no-repeat;
+}
+
+@media (max-width: 720px) {
+  .foot-inner { grid-template-columns: 1fr; gap: 26px; padding: 56px 16px 40px; }
+  .foot-nav,
+  .foot-social { justify-content: flex-start; }
+}
