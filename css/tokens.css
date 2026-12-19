@@ -12,7 +12,13 @@
   --line-soft:  #e8e8e8;
   --surface:    #ffffff;
   --bg:         #f4f4f4;
-  --accent:     #E62B15;   /* uncooked red — .btn--accent ("get seen") */
+  --accent:        #E62B15;                 /* uncooked red — .btn--accent ("get seen") */
+  --accent-light:  #f4432c;                 /* top of the red gradients (fill + circle) */
+  --accent-shadow: rgba(230, 43, 21, .5);   /* red glow under the button on hover */
+
+  /* dark pill behind the "get seen" button at rest */
+  --cta-dark-top:    #1d1e1d;
+  --cta-dark-bottom: #0b0e0d;
 
   /* dark surfaces (footer) */
   --dark-bg:    #040404;   /* matches assets/footer/footer-bg.webp */
