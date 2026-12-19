@@ -1,0 +1,25 @@
+{
+  "name": "uncooked-landing-page-v2",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "vendor:rough-notation": "node -e \"const fs=require('fs');fs.copyFileSync('node_modules/rough-notation/lib/rough-notation.iife.js','assets/vendor/rough-notation.iife.js');fs.copyFileSync('node_modules/rough-notation/LICENSE','assets/vendor/rough-notation.LICENSE.txt');console.log('copied rough-notation '+require('./node_modules/rough-notation/package.json').version+' into assets/vendor/')\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AZK-16/Uncooked-Landing-Page-V2.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "bugs": {
+    "url": "https://github.com/AZK-16/Uncooked-Landing-Page-V2/issues"
+  },
+  "homepage": "https://github.com/AZK-16/Uncooked-Landing-Page-V2#readme",
+  "description": "",
+  "dependencies": {
+    "rough-notation": "^0.5.1"
+  }
+}

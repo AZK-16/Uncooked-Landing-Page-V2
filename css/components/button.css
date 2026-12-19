@@ -7,7 +7,8 @@
    .btn            parent: everything every button shares. edit here → all buttons change.
    .btn--primary   variant: colours only
    .btn--secondary variant: colours only
-   .btn--full      modifier: one-off tweak, add alongside a variant
+   .btn--accent    variant: red "get seen" call to action (colour = --accent in tokens.css)
+   .btn--full     modifier: one-off tweak, add alongside a variant
    ============================================================ */
 
 .btn {
@@ -42,6 +43,15 @@
   border-color: var(--line);
 }
 .btn--secondary:hover { background: var(--surface); border-color: var(--ink-3); }
+
+/* accent — the red "get seen" call to action, reused across the page.
+   <button class="btn btn--accent" type="button">get seen</button> */
+.btn--accent {
+  background: var(--accent);
+  color: var(--surface);
+  border-color: var(--accent);
+}
+.btn--accent:hover { opacity: .88; }
 
 /* modifiers */
 .btn--full { width: 100%; }

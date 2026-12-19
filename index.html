@@ -13,6 +13,8 @@
 <link rel="stylesheet" href="css/base.css" />
 <link rel="stylesheet" href="css/components/button.css" />
 <link rel="stylesheet" href="css/sections/stubs.css" />
+<link rel="stylesheet" href="css/sections/belief.css" />
+<link rel="stylesheet" href="css/sections/closer.css" />
 <link rel="stylesheet" href="css/sections/footer.css" />
 </head>
 <body>
@@ -20,14 +22,74 @@
   <main>
     <section class="stub" id="hero" aria-label="hero"><span>hero</span></section>
     <section class="stub" id="proof-strip" aria-label="proof strip"><span>proof strip</span></section>
+
+    <!-- ===== our belief — sticky scroll, left-to-right text reveal ===== -->
+    <section class="belief" id="our-belief" aria-label="our belief">
+      <div class="belief-stage">
+        <div class="belief-swap">
+
+        <!-- phase 1 — dark; the copy lights up left to right as you scroll -->
+        <div class="belief-inner belief-phase is-dark">
+
+          <div class="belief-left">
+            <h2>the job market <br class="br-wide" /> isn't broken. <br /> it's <span class="belief-cooked" id="belief-cooked">cooked</span>.</h2>
+          </div>
+
+          <div class="belief-right" id="belief-copy">
+          <p>software ranks you by keywords before any person looks. a recruiter gets about 7 seconds with your CV, if they see it at all. qualified people get filtered out for not matching the wording exactly. most ghosting happens right after you hit submit.</p>
+          <p>rejection emails go out at 1:30 in the morning. nobody was awake. nobody read it.</p>
+          <p>nobody is judging what you can do. a machine is skimming what you wrote about it.</p>
+          <p>we've mentored over 100 people into roles. we've watched strong people send 200 applications into silence.</p>
+          </div>
+
+        </div>
+
+        <!-- phase 2 — light; the answer -->
+        <div class="belief-inner belief-phase is-light">
+
+          <div class="belief-left">
+            <h2>so we built <br /> the opposite.</h2>
+          </div>
+
+          <div class="belief-right">
+            <p>startups see your actual work, verified, before the first call. a human reviews every application. and every single one gets an answer.</p>
+            <div class="belief-cta">
+              <button class="btn btn--accent" type="button">get seen</button>
+            </div>
+          </div>
+
+        </div>
+
+        </div>
+      </div>
+    </section>
+
     <section class="stub" id="how-it-works" aria-label="how it works"><span>how it works</span></section>
     <section class="stub" id="passport" aria-label="passport"><span>passport</span></section>
     <section class="stub" id="our-difference" aria-label="our difference"><span>our difference</span></section>
-    <section class="stub" id="our-belief" aria-label="belief"><span>belief</span></section>
     <section class="stub" id="mission" aria-label="mission"><span>mission</span></section>
     <section class="stub" id="testimonials" aria-label="testimonials"><span>testimonials</span></section>
     <section class="stub" id="faqs" aria-label="faqs"><span>faqs</span></section>
-    <section class="stub" id="closer" aria-label="closer"><span>closer</span></section>
+    <!-- ===== closer — copy left, image right ===== -->
+    <section class="closer" id="closer" aria-label="get seen">
+      <div class="closer-card">
+
+        <div class="closer-copy">
+          <h2>tired of the cooked job market?</h2>
+          <p>
+            get seen. early members get matched first. the tracker's live today.
+            save roles now, and get matched as new ones open.
+          </p>
+          <div class="closer-actions">
+            <button class="btn btn--accent" type="button">get seen</button>
+          </div>
+          <a class="closer-link" href="#for-startups">looking to hire instead? we got you &rarr;</a>
+        </div>
+
+        <div class="closer-media" aria-hidden="true"></div>
+
+      </div>
+    </section>
   </main>
 
   <!-- ===== footer ===== -->
@@ -63,6 +125,10 @@
 
     <div class="foot-word" aria-hidden="true"></div>
   </footer>
+
+  <!-- rough-notation 0.5.1 (MIT), vendored — see assets/vendor/README.md -->
+  <script src="assets/vendor/rough-notation.iife.js"></script>
+  <script src="js/sections/belief.js"></script>
 
 </body>
 </html>

@@ -12,6 +12,7 @@
   --line-soft:  #e8e8e8;
   --surface:    #ffffff;
   --bg:         #f4f4f4;
+  --accent:     #E62B15;   /* uncooked red — .btn--accent ("get seen") */
 
   /* dark surfaces (footer) */
   --dark-bg:    #040404;   /* matches assets/footer/footer-bg.webp */
@@ -29,4 +30,11 @@
   /* layout */
   --page-max: 1320px;
   --gutter:   clamp(20px, 4vw, 48px);
+
+  /* navbar height + top offset — sticky sections pin below this */
+  --nav-h: 96px;
+}
+
+@media (max-width: 720px) {
+  :root { --nav-h: 78px; }
 }

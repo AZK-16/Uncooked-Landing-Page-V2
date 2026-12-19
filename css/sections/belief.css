@@ -1,0 +1,173 @@
+/* ============================================================
+   our belief — sticky scroll, left-to-right text reveal,
+   then flips to light with a logo cursor trail.
+   copied from wireframes.html. behaviour lives in js/sections/belief.js
+   ============================================================ */
+
+.belief {
+  --reveal-scroll: 200svh;   /* scroll spent darkening-in the copy */
+  --flip-scroll:    90svh;   /* scroll spent on the light-mode answer */
+  --belief-bg:   #1f1f1f;    /* dark, but short of stark black */
+  --belief-text: #f2f0ed;
+  --belief-mute: #9a9a9a;
+  position: relative;
+  height: calc((100svh - var(--nav-h)) + var(--reveal-scroll) + var(--flip-scroll));
+  background: var(--belief-bg);
+  transition: background-color .55s ease;
+}
+
+/* phase 2 — same section, flipped to light once the copy is fully revealed */
+.belief.is-flipped { --belief-bg: var(--bg); }
+
+.belief-stage {
+  position: sticky;
+  top: var(--nav-h);
+  height: calc(100svh - var(--nav-h));
+  display: flex;
+  align-items: center;
+  padding-bottom: 9svh;      /* nudges the centred copy up off the midline */
+  overflow: hidden;
+}
+
+/* the two phases stack in the same cell and cross-fade */
+.belief-swap { display: grid; width: 100%; position: relative; z-index: 1; }
+
+/* cursor trail — light phase only, sits behind the copy */
+.belief-trail {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* each dot is a circular company logo with a white ring, like a profile chip */
+.trail-dot {
+  position: absolute;
+  border-radius: 999px;
+  border: 4px solid var(--surface);
+  background: #cfcfcf center / cover no-repeat;
+  background-clip: padding-box;
+  box-shadow: 0 2px 10px rgba(0,0,0,.10);
+  transform: translate(-50%, -50%);
+  animation: trail-fade 1.05s cubic-bezier(.3,0,.3,1) forwards;
+}
+
+@keyframes trail-fade {
+  from { opacity: .95; transform: translate(-50%, -50%) scale(1); }
+  to   { opacity: 0;   transform: translate(-50%, -50%) scale(.55); }
+}
+
+.belief-phase {
+  grid-area: 1 / 1;
+  transition: opacity .5s ease;
+}
+/* each phase keeps its own ink, so the one fading out never changes colour */
+.belief-phase.is-dark  { --belief-text: #f2f0ed;     --belief-mute: #9a9a9a; }
+.belief-phase.is-light { --belief-text: var(--ink);  --belief-mute: var(--ink-3); }
+
+.belief-phase.is-light { opacity: 0; pointer-events: none; }
+.belief.is-flipped .belief-phase.is-dark  { opacity: 0; pointer-events: none; }
+.belief.is-flipped .belief-phase.is-light { opacity: 1; pointer-events: auto; }
+
+.belief-inner {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 clamp(20px, 4vw, 48px);
+  display: grid;
+  /* columns size to their content so the pair sits centred on the page */
+  grid-template-columns: max-content minmax(0, 500px);
+  justify-content: center;
+  gap: clamp(40px, 6vw, 96px);
+  align-items: center;       /* title sits on the page's horizontal midline */
+}
+
+/* left column — statement */
+.belief-left h2 {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: clamp(36px, 4.6vw, 66px);
+  line-height: 1.04;
+  letter-spacing: -.04em;
+  font-weight: 700;
+  color: var(--belief-text);
+}
+
+.belief-left h2 em {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -.02em;
+  color: var(--belief-mute);
+}
+
+/* right column — body copy that lights up as it scrolls */
+.belief-right {
+  max-width: 500px;          /* narrower measure = a taller column of text */
+}
+
+.belief-right p {
+  margin: 0 0 22px;
+  font-size: clamp(16px, 1.55vw, 21px);
+  line-height: 1.62;
+  font-weight: 500;
+  color: var(--belief-text);
+  text-align: justify;
+  text-align-last: left;     /* last line runs normal — no stretched gaps */
+  hyphens: none;
+}
+.belief-right p:last-child { margin-bottom: 0; }
+
+.belief-cta { margin-top: 32px; }
+
+.belief-right .w {
+  opacity: .18;              /* starting state: barely there */
+  will-change: opacity;
+}
+@media (prefers-reduced-motion: reduce) {
+  .belief-right .w { opacity: 1 !important; }
+  .belief, .belief-phase { transition: none; }
+}
+
+/* mobile */
+@media (max-width: 720px) {
+  .belief {
+    --reveal-scroll: 150svh;
+    --flip-scroll: 70svh;
+  }
+  /* stacked: the whole block sits in the middle of the screen, centred */
+  .belief-stage { align-items: center; align-items: safe center; padding: 28px 0 3svh; }
+  .belief-trail { display: none; }   /* no logo circles on phones */
+  .belief-inner {
+    grid-template-columns: 1fr;
+    justify-content: stretch;
+    justify-items: center;
+    align-content: center;     /* rows hug their copy instead of stretching */
+    gap: 18px;
+    text-align: center;
+  }
+  .belief-left h2 {
+    text-align: center;
+    font-size: clamp(21px, 6.6vw, 42px);   /* keeps "the job market isn't broken." on one line down to 320px */
+  }
+  .br-wide { display: none; }  /* the dark title falls to two lines here */
+  .belief-right { max-width: 340px; margin: 0 auto; }   /* compact column, nicer justified lines */
+  /* dark phase: the column is exactly as wide as the title's first line,
+     and the copy fills it — so title and copy share the same edges */
+  .belief-phase.is-dark { grid-template-columns: minmax(0, max-content); justify-content: center; }
+  .belief-phase.is-dark .belief-right {
+    max-width: none;
+    width: 0; min-width: 100%;   /* copy takes the column's width but never sets it */
+    justify-self: stretch;
+  }
+  .belief-right p {
+    margin-bottom: 12px;
+    font-size: 15px;
+    line-height: 1.5;
+    text-align: justify;      /* justified, except… */
+    text-align-last: center;  /* …the last line, which stays centred */
+  }
+  .belief-cta { text-align: center; margin-top: 24px; }
+  .belief-cta .btn { width: auto; max-width: none; }
+}

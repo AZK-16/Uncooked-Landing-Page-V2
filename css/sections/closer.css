@@ -1,0 +1,92 @@
+/* ============================================================
+   closer — card: copy left, image right.
+   copied from wireframes.html.
+   ============================================================ */
+
+.closer {
+  /* 152 + the faq's 104 bottom = 256, the same gap as testimonials -> faqs */
+  padding: 152px var(--gutter) 140px;
+}
+
+.closer-card {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(28px, 3.6vw, 56px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(32px, 4.4vw, 64px);
+  align-items: center;
+}
+
+.closer-copy h2 {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: clamp(30px, 4vw, 54px);
+  line-height: 1.05;
+  letter-spacing: -.045em;
+  font-weight: 700;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.closer-copy p {
+  margin: 20px 0 0;
+  max-width: 480px;
+  font-size: clamp(16px, 1.6vw, 19px);
+  line-height: 1.55;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.closer-actions { margin-top: 32px; }
+
+.closer-link {
+  display: inline-block;
+  margin-top: 18px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-2);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 2px;
+  transition: color .15s ease, border-color .15s ease;
+}
+.closer-link:hover { color: var(--ink); border-color: var(--ink); }
+
+/* image placeholder — grey block with the usual crossed diagonals */
+.closer-media {
+  aspect-ratio: 4 / 3;
+  border-radius: 16px;
+  background-color: #dcdcdc;
+  background-image:
+    linear-gradient(to top right,
+      transparent calc(50% - .5px), #c4c4c4 50%, transparent calc(50% + .5px)),
+    linear-gradient(to bottom right,
+      transparent calc(50% - .5px), #c4c4c4 50%, transparent calc(50% + .5px));
+}
+
+/* tablet — stacked: copy on top (centred), image underneath */
+@media (min-width: 721px) and (max-width: 1100px) {
+  .closer-card {
+    max-width: 760px;
+    grid-template-columns: 1fr;
+    gap: 36px;
+    padding: 44px;
+  }
+  .closer-copy { text-align: center; }
+  .closer-copy h2 { font-size: clamp(36px, 4.8vw, 46px); }
+  .closer-copy p { margin-left: auto; margin-right: auto; }
+  .closer-card .closer-media { aspect-ratio: 16 / 9; }
+}
+
+/* mobile */
+@media (max-width: 720px) {
+  .closer { padding: 96px 16px 88px; }
+  .closer-card { grid-template-columns: 1fr; gap: 28px; padding: 24px; border-radius: 20px; }
+  .closer-copy { text-align: center; }
+  .closer-copy p { margin-left: auto; margin-right: auto; }
+  .closer-actions { margin-top: 24px; }
+}
