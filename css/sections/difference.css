@@ -1,0 +1,168 @@
+/* =========================================================================
+   our difference — four cards, straight and side by side
+   (from wireframes.html, minus the tilt and overlap)
+   ========================================================================= */
+
+.diff {
+  --card-gap: clamp(14px, 1.6vw, 20px);
+  /* four cards and three gaps always fit the row — capped at 345px */
+  --card-w: min(345px, calc((100% - 3 * var(--card-gap)) / 4));
+  --card-h: 560px;
+  --card-pad: clamp(18px, 2.4vw, 30px);
+  position: relative;
+  min-height: 100svh;
+  padding: 210px 20px 0;
+}
+
+.diff-head {
+  max-width: 760px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.diff-head h2 {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: clamp(38px, 6.6vw, 78px);
+  line-height: 1.02;
+  letter-spacing: -.045em;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* the row */
+.diff-cards {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--card-gap);
+  margin: 86px auto 0;
+  padding-bottom: 120px;
+  width: 100%;
+  max-width: 1240px;      /* same footprint as the wireframe's fan */
+}
+
+.diff-card {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  width: var(--card-w);
+  height: var(--card-h);
+  padding: 32px var(--card-pad);
+  border-radius: 26px;
+  background: #dcdcdc;
+  box-shadow: 0 2px 6px rgba(0,0,0,.05), 0 22px 44px rgba(0,0,0,.10);
+  transition: transform .3s cubic-bezier(.4,0,.2,1), box-shadow .3s ease;
+}
+
+/* alternating greys, as in the wireframe */
+.diff-card:nth-child(1) { background: #dedede; }
+.diff-card:nth-child(2) { background: #2b2b2b; }
+.diff-card:nth-child(3) { background: #d2d2d2; }
+.diff-card:nth-child(4) { background: #e4e4e4; }
+
+.diff-card:hover {
+  transform: translateY(-14px);
+  box-shadow: 0 4px 10px rgba(0,0,0,.06), 0 32px 60px rgba(0,0,0,.16);
+}
+
+/* copy block — pinned top left of each card */
+.diff-card h3 {
+  margin: 0;
+  font-size: clamp(18px, 2.1vw, 25px);
+  line-height: 1.2;
+  letter-spacing: -.03em;
+  font-weight: 700;
+  color: var(--ink);
+  text-align: left;
+}
+
+.diff-card p {
+  margin: 14px 0 0;
+  font-size: clamp(13.5px, 1.35vw, 16px);
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--ink-2);
+  text-align: left;
+}
+
+/* image placeholder — fills the card under the copy */
+.diff-media {
+  flex: 1 1 auto;
+  min-height: 150px;
+  margin-top: 26px;
+  border-radius: 12px;
+  background-color: #c9c9c9;
+  background-image:
+    linear-gradient(to top right,
+      transparent calc(50% - .5px), #b0b0b0 50%, transparent calc(50% + .5px)),
+    linear-gradient(to bottom right,
+      transparent calc(50% - .5px), #b0b0b0 50%, transparent calc(50% + .5px));
+}
+
+.diff-card.is-dark .diff-media {
+  background-color: rgba(255,255,255,.10);
+  background-image:
+    linear-gradient(to top right,
+      transparent calc(50% - .5px), rgba(255,255,255,.22) 50%, transparent calc(50% + .5px)),
+    linear-gradient(to bottom right,
+      transparent calc(50% - .5px), rgba(255,255,255,.22) 50%, transparent calc(50% + .5px));
+}
+
+.diff-card.is-dark h3 { color: #f4f4f4; }
+.diff-card.is-dark p  { color: #b4b4b4; }
+
+@media (prefers-reduced-motion: reduce) {
+  .diff-card { transition: none; }
+  .diff-card:hover { transform: none; }
+}
+
+/* tablet — four in a row no longer fit, so the cards stack:
+   wide cards, text left / image right, straight with a gap between */
+@media (min-width: 721px) and (max-width: 1100px) {
+  .diff { --card-pad: 32px; }
+  .diff-cards {
+    flex-direction: column;
+    align-items: center;
+    max-width: 720px;
+    margin-top: 64px;
+  }
+  .diff-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 42%;
+    grid-template-rows: auto 1fr;
+    column-gap: 28px;
+    width: 100%;
+    height: auto;
+    min-height: 320px;
+    padding: 40px var(--card-pad);
+  }
+  .diff-card h3 { grid-column: 1; font-size: clamp(21px, 2.7vw, 25px); }
+  .diff-card p  { grid-column: 1; font-size: clamp(14.5px, 1.75vw, 16px); }
+  .diff-media {
+    grid-column: 2; grid-row: 1 / 3;
+    margin-top: 0;
+    min-height: 240px;
+  }
+  .diff-card:hover { transform: translateY(-8px); }
+}
+
+/* phone — single column */
+@media (max-width: 720px) {
+  .diff {
+    --card-w: min(420px, 100%);
+    --card-h: auto;
+    --card-pad: 28px;
+    padding: 120px 12px 0;   /* narrow gutter so the cards run wider */
+  }
+  .diff-cards {
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    margin-top: 48px;
+    padding-bottom: 72px;
+  }
+  .diff-card { height: auto; min-height: 220px; padding: 32px var(--card-pad); }
+  .diff-media { min-height: 170px; margin-top: 20px; }
+  .diff-card:hover { transform: translateY(-6px); }
+}
