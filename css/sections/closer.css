@@ -6,9 +6,15 @@
 .closer {
   /* 152 + the faq's 104 bottom = 256, the same gap as testimonials -> faqs */
   padding: 152px var(--gutter) 140px;
+  /* at least one full screen tall; the card sits in the middle of any extra space */
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .closer-card {
+  width: 100%;               /* fill the column up to max-width (flex would shrink it) */
   max-width: 1120px;
   margin: 0 auto;
   padding: clamp(28px, 3.6vw, 56px);

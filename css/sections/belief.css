@@ -11,7 +11,7 @@
   --belief-text: #f2f0ed;
   --belief-mute: #9a9a9a;
   position: relative;
-  height: calc((100svh - var(--nav-h)) + var(--reveal-scroll) + var(--flip-scroll));
+  height: calc(100svh + var(--reveal-scroll) + var(--flip-scroll));
   background: var(--belief-bg);
   transition: background-color .55s ease;
 }
@@ -19,12 +19,17 @@
 /* phase 2 — same section, flipped to light once the copy is fully revealed */
 .belief.is-flipped { --belief-bg: var(--bg); }
 
+/* pins the full viewport, so the background and cursor trail run edge to edge
+   (the navbar will float over the top). padding-top keeps the copy clear of
+   that navbar — the content sits exactly where it did when the stage started
+   below the nav. */
 .belief-stage {
   position: sticky;
-  top: var(--nav-h);
-  height: calc(100svh - var(--nav-h));
+  top: 0;
+  height: 100svh;
   display: flex;
   align-items: center;
+  padding-top: var(--nav-h);
   padding-bottom: 9svh;      /* nudges the centred copy up off the midline */
   overflow: hidden;
 }
@@ -56,6 +61,33 @@
 @keyframes trail-fade {
   from { opacity: .95; transform: translate(-50%, -50%) scale(1); }
   to   { opacity: 0;   transform: translate(-50%, -50%) scale(.55); }
+}
+
+/* "move your cursor for a surprise :)" — muted hint pinned near the bottom of
+   the screen, fades in with the light phase. only where the trail can run:
+   desktop widths with a real mouse, and not with reduced motion. */
+.belief-hint {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(20px, 4svh, 40px);
+  z-index: 1;
+  margin: 0;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -.01em;
+  color: #6a6a6a;                                        /* fallback for older browsers */
+  color: color-mix(in srgb, var(--ink-2), var(--ink-3)); /* halfway between body copy and muted grey */
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .5s ease;
+}
+.belief.is-flipped .belief-hint { opacity: 1; }
+
+@media (min-width: 721px) and (hover: hover) and (pointer: fine) {
+  .belief-hint { display: block; }
 }
 
 .belief-phase {
@@ -128,6 +160,7 @@
 @media (prefers-reduced-motion: reduce) {
   .belief-right .w { opacity: 1 !important; }
   .belief, .belief-phase { transition: none; }
+  .belief-hint { display: none !important; }   /* no cursor trail with reduced motion */
 }
 
 /* mobile */
@@ -137,7 +170,7 @@
     --flip-scroll: 70svh;
   }
   /* stacked: the whole block sits in the middle of the screen, centred */
-  .belief-stage { align-items: center; align-items: safe center; padding: 28px 0 3svh; }
+  .belief-stage { align-items: center; align-items: safe center; padding: calc(var(--nav-h) + 28px) 0 3svh; }
   .belief-trail { display: none; }   /* no logo circles on phones */
   .belief-inner {
     grid-template-columns: 1fr;
