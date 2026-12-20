@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<link rel="icon" href="data:," />
+<title>dither playground · uncooked</title>
+<!--
+  Standalone prototype for the pixel-dithering edge effect.
+  Self-contained: every style and script for the playground lives in this file.
+  Not linked from the landing page. No libraries, CDNs or network requests:
+  Satoshi is used only if it is installed locally (falls back to Helvetica),
+  and the photograph is read from assets/closer/ (read-only).
+-->
+<style>
+:root {
+  --ui-ink: #1a1a1a;
+  --ui-ink-2: #555;
+  --ui-ink-3: #8a8a8a;
+  --ui-line: #e6e6e6;
+  --ui-soft: #f5f5f5;
+  --ui-stage: #ebebeb;
+  --accent: #E62B15;
+  --sans: "Satoshi", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: var(--sans);
+  color: var(--ui-ink);
+  background: var(--ui-stage);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+button, input, select { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+
+.app { display: grid; grid-template-columns: 348px minmax(0, 1fr); height: 100vh; height: 100dvh; }
+
+/* ---------- control panel ---------- */
+.panel { display: flex; flex-direction: column; min-height: 0; background: #fff; border-right: 1px solid var(--ui-line); }
+.panel-head { padding: 20px 22px 14px; border-bottom: 1px solid var(--ui-line); }
+.panel-head h1 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -.01em; display: flex; align-items: center; gap: 10px; }
+.panel-head h1 svg { flex: none; }
+.panel-head p { margin: 5px 0 0; font-size: 12.5px; color: var(--ui-ink-3); }
+.panel-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 22px 18px; scrollbar-width: thin; }
+
+.group { padding: 16px 0 4px; border-bottom: 1px solid var(--ui-line); }
+.group:last-child { border-bottom: 0; }
+.group h2 { margin: 0 0 12px; font-size: 12px; font-weight: 700; letter-spacing: .02em; color: var(--ui-ink-3); display: flex; align-items: center; gap: 8px; }
+.group h2::before { content: ""; width: 5px; height: 5px; background: var(--accent); }
+
+.ctl { margin: 0 0 14px; }
+.ctl-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 7px; min-height: 28px; }
+.ctl-top label, .ctl-top .lbl { font-size: 13.5px; font-weight: 500; }
+.ctl-top .lbl small, .ctl-top label small { font-weight: 400; color: var(--ui-ink-3); }
+
+.num { display: inline-flex; align-items: center; height: 28px; border: 1px solid var(--ui-line); border-radius: 8px; background: var(--ui-soft); padding-right: 8px; }
+.num:focus-within { border-color: var(--ui-ink); background: #fff; }
+.num input { width: 58px; height: 100%; border: 0; background: transparent; text-align: right; padding: 0 3px 0 6px; font-size: 13px; font-variant-numeric: tabular-nums; outline: none; -moz-appearance: textfield; appearance: textfield; }
+.num input::-webkit-outer-spin-button, .num input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.num input:invalid { color: var(--accent); }
+.num .unit { font-size: 12px; color: var(--ui-ink-3); min-width: 1ch; }
+
+input[type="range"] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 18px; margin: 0; background: transparent; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(to right, var(--ui-ink) var(--p, 50%), var(--ui-line) var(--p, 50%)); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 50%; background: #fff; border: 1.5px solid var(--ui-ink); box-shadow: 0 1px 3px rgba(0,0,0,.14); transition: transform .12s; }
+input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.12); }
+input[type="range"]::-moz-range-track { height: 4px; border-radius: 4px; background: var(--ui-line); }
+input[type="range"]::-moz-range-progress { height: 4px; border-radius: 4px; background: var(--ui-ink); }
+input[type="range"]::-moz-range-thumb { width: 13px; height: 13px; border-radius: 50%; background: #fff; border: 1.5px solid var(--ui-ink); }
+input[type="range"]:focus-visible { outline: none; }
+input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(230,43,21,.28); border-color: var(--accent); }
+input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px rgba(230,43,21,.28); border-color: var(--accent); }
+
+.seg { display: flex; gap: 2px; padding: 3px; background: var(--ui-soft); border: 1px solid var(--ui-line); border-radius: 10px; }
+.seg label { flex: 1 1 0; position: relative; min-width: 0; }
+.seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.seg span { display: flex; align-items: center; justify-content: center; gap: 5px; height: 28px; padding: 0 6px; border-radius: 7px; font-size: 12.5px; font-weight: 500; color: var(--ui-ink-2); white-space: nowrap; pointer-events: none; }
+.seg span svg { flex: none; }
+.seg input:checked + span { background: #fff; color: var(--ui-ink); box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 0 0 1px rgba(0,0,0,.05); }
+.seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
+.seg label:hover span { color: var(--ui-ink); }
+
+.select { width: 100%; height: 34px; border: 1px solid var(--ui-line); border-radius: 8px; padding: 0 30px 0 10px; font-size: 13.5px; background: var(--ui-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%231a1a1a' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 11px center; -webkit-appearance: none; appearance: none; cursor: pointer; }
+.select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.color { display: flex; align-items: center; gap: 6px; }
+.color input[type="color"] { width: 30px; height: 28px; padding: 2px; border: 1px solid var(--ui-line); border-radius: 8px; background: #fff; cursor: pointer; }
+.color input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.color input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 5px; }
+.color input[type="text"] { width: 84px; height: 28px; border: 1px solid var(--ui-line); border-radius: 8px; background: var(--ui-soft); padding: 0 8px; font-size: 13px; font-variant-numeric: tabular-nums; text-transform: uppercase; outline: none; }
+.color input[type="text"]:focus { border-color: var(--ui-ink); background: #fff; }
+
+.seed { display: flex; align-items: center; gap: 6px; }
+.seed .num input { width: 72px; }
+
+.panel-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 14px 22px 18px; border-top: 1px solid var(--ui-line); background: #fff; }
+.btn { height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--ui-line); background: #fff; font-size: 13.5px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; transition: border-color .15s, background-color .15s, color .15s; }
+.btn:hover { border-color: var(--ui-ink); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn--dark { background: var(--ui-ink); border-color: var(--ui-ink); color: #fff; }
+.btn--dark:hover { background: #000; }
+.btn--sm { height: 28px; padding: 0 10px; font-size: 12.5px; }
+.btn .dot { width: 7px; height: 7px; border-radius: 2px; background: var(--accent); }
+.btn[aria-pressed="false"] .dot { background: var(--ui-line); }
+
+/* ---------- preview stage ---------- */
+.stage { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px 20px; background: #fff; border-bottom: 1px solid var(--ui-line); }
+.toolbar .seg span { padding: 0 12px; }
+.readout { margin-left: auto; font-size: 12px; color: var(--ui-ink-3); font-variant-numeric: tabular-nums; text-align: right; }
+.readout b { font-weight: 500; color: var(--ui-ink-2); }
+.readout .warn { color: var(--accent); }
+.viewport { flex: 1; min-height: 0; overflow: auto; padding: 22px 28px 40px; }
+.frame-meta { display: flex; justify-content: space-between; gap: 12px; margin: 0 auto 10px; font-size: 12px; color: var(--ui-ink-3); font-variant-numeric: tabular-nums; }
+.frame { margin: 0 auto; background: #f4f4f4; border: 1px solid #dcdcdc; border-radius: 22px; padding: 64px 32px 72px; display: flex; flex-direction: column; align-items: center; }
+.frame-meta, .frame { width: 100%; }
+.frame[data-device="desktop"], .frame-meta[data-device="desktop"] { min-width: 720px; }
+.frame[data-device="tablet"], .frame-meta[data-device="tablet"] { width: 768px; }
+.frame[data-device="mobile"], .frame-meta[data-device="mobile"] { width: 390px; }
+.frame[data-device="mobile"] { padding: 44px 16px 56px; border-radius: 40px; }
+
+/* ---------- the card (recreated from the mockup, 375px design) ---------- */
+.card {
+  --card-w: 375px; --pad: 27.5px; --gap: 80.5px; --card-r: 16px;
+  --fg: #222222; --bg: #FFFFFF;
+  position: relative;
+  width: min(var(--card-w), 100%);
+  display: flex; flex-direction: column; gap: var(--gap);
+  background: var(--bg); color: var(--fg);
+  border-radius: var(--card-r);
+  text-transform: none;
+}
+/* measured against the mockup at its 1.285x export scale: top padding is ~1.56x the side padding */
+.card-text { padding: calc(var(--pad) * 1.56) var(--pad) 0; }
+.card-title { margin: 0; font-size: 24px; font-weight: 700; line-height: 1.25; letter-spacing: -0.014em; }
+.card-body { margin: 14.65px 0 0; font-size: 16px; font-weight: 400; line-height: 21px; letter-spacing: 0; }
+.card-media { position: relative; flex: none; aspect-ratio: 375 / 357; }
+.card-media canvas, .swatch-media canvas { position: absolute; left: 0; top: 0; display: block; }
+
+.card[data-orient="bottom"] { flex-direction: column-reverse; }
+.card[data-orient="bottom"] .card-text { padding: 0 var(--pad) calc(var(--pad) * 1.56); }
+.card[data-orient="left"] { flex-direction: row; }
+.card[data-orient="right"] { flex-direction: row-reverse; }
+.card[data-orient="left"] .card-text { padding: calc(var(--pad) * 1.56) 0 calc(var(--pad) * 1.56) var(--pad); }
+.card[data-orient="right"] .card-text { padding: calc(var(--pad) * 1.56) var(--pad) calc(var(--pad) * 1.56) 0; }
+.card[data-orient="left"] .card-text, .card[data-orient="right"] .card-text,
+.card[data-orient="left"] .card-media, .card[data-orient="right"] .card-media { flex: 1 1 0; min-width: 0; }
+.card[data-orient="left"] .card-media, .card[data-orient="right"] .card-media { aspect-ratio: auto; min-height: 360px; }
+
+/* ---------- pattern-only swatch ---------- */
+.swatch { --bg: #FFFFFF; position: relative; width: 100%; max-width: 960px; height: 460px; background: var(--bg); border-radius: 16px; overflow: hidden; box-shadow: 0 0 0 1px rgba(0,0,0,.06); }
+.swatch-media { position: absolute; }
+.swatch[data-orient="top"] .swatch-media { left: 0; right: 0; bottom: 0; height: 50%; }
+.swatch[data-orient="bottom"] .swatch-media { left: 0; right: 0; top: 0; height: 50%; }
+.swatch[data-orient="left"] .swatch-media { top: 0; bottom: 0; right: 0; width: 50%; }
+.swatch[data-orient="right"] .swatch-media { top: 0; bottom: 0; left: 0; width: 50%; }
+
+/* ---------- loupe + toast ---------- */
+.loupe { position: fixed; left: 0; top: 0; z-index: 30; width: 176px; height: 176px; border-radius: 14px; pointer-events: none; background: #fff; box-shadow: 0 12px 32px rgba(0,0,0,.18), 0 0 0 1px rgba(0,0,0,.08); image-rendering: pixelated; }
+.loupe-tag { position: fixed; z-index: 31; pointer-events: none; font-size: 11px; font-weight: 500; color: var(--ui-ink-2); background: #fff; border-radius: 999px; padding: 2px 8px; box-shadow: 0 0 0 1px rgba(0,0,0,.08); }
+.toast { position: fixed; left: 50%; bottom: 24px; z-index: 40; transform: translate(-50%, 10px); opacity: 0; background: var(--ui-ink); color: #fff; font-size: 13px; padding: 10px 16px; border-radius: 999px; pointer-events: none; transition: opacity .2s, transform .2s; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 880px) {
+  .app { grid-template-columns: 1fr; height: auto; }
+  .stage { order: 1; }
+  .panel { order: 2; border-right: 0; border-top: 1px solid var(--ui-line); }
+  .panel-scroll { overflow: visible; }
+  .panel-actions { position: sticky; bottom: 0; }
+  .viewport { padding: 16px 12px 28px; max-height: 78vh; }
+  .frame[data-device="desktop"], .frame-meta[data-device="desktop"] { min-width: 0; }
+  .frame, .frame-meta { max-width: 100%; }
+  .readout { margin-left: 0; text-align: left; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast, .btn, input[type="range"]::-webkit-slider-thumb { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="panel" aria-label="dither settings">
+    <header class="panel-head">
+      <h1>
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><g fill="#E62B15"><rect x="0" y="12" width="18" height="6"/><rect x="0" y="8" width="3" height="3"/><rect x="6" y="8" width="3" height="3"/><rect x="12" y="8" width="3" height="3"/><rect x="3" y="4" width="2" height="2"/><rect x="11" y="4" width="2" height="2"/><rect x="8" y="0" width="1.5" height="1.5"/></g></svg>
+        dither playground
+      </h1>
+      <p>pixel-dithered edge between text and photo · prototype, not linked from the site</p>
+    </header>
+    <div class="panel-scroll" id="controls"></div>
+    <footer class="panel-actions">
+      <button type="button" class="btn" id="btnShuffle">new pattern</button>
+      <button type="button" class="btn" id="btnReset">reset defaults</button>
+      <button type="button" class="btn" id="btnDither" aria-pressed="true"><span class="dot" aria-hidden="true"></span><span>dithering on</span></button>
+      <button type="button" class="btn btn--dark" id="btnCopy">copy config</button>
+    </footer>
+  </aside>
+
+  <main class="stage">
+    <div class="toolbar">
+      <div class="seg" role="radiogroup" aria-label="preview device" id="segDevice"></div>
+      <div class="seg" role="radiogroup" aria-label="preview content" id="segView"></div>
+      <button type="button" class="btn btn--sm" id="btnLoupe" aria-pressed="true" title="magnify the pixels under the cursor (4×)"><span class="dot" aria-hidden="true"></span>loupe</button>
+      <div class="readout" id="readout" aria-live="off"></div>
+    </div>
+    <div class="viewport" id="viewport">
+      <div class="frame-meta" id="frameMeta" data-device="desktop"><span id="frameLabel"></span><span id="frameNote"></span></div>
+      <div class="frame" id="frame" data-device="desktop">
+        <article class="card" id="card" data-orient="top">
+          <div class="card-text">
+            <h3 class="card-title">startup roles come to you.</h3>
+            <p class="card-body">no more hours lost searching across job boards, group chats, and socials. discover startup opportunities in one place. less searching, more applying.</p>
+          </div>
+          <div class="card-media" id="cardMedia">
+            <canvas id="cardCanvas" role="img" aria-label="a speaker holding a controller next to a waving Unitree humanoid robot on stage at a demonstration"></canvas>
+          </div>
+        </article>
+        <div class="swatch" id="swatch" data-orient="top" hidden>
+          <div class="swatch-media" id="swatchMedia">
+            <canvas id="swatchCanvas" role="img" aria-label="dither pattern preview"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<canvas class="loupe" id="loupe" width="176" height="176" aria-hidden="true" hidden></canvas>
+<div class="loupe-tag" id="loupeTag" aria-hidden="true" hidden>4×</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* =====================================================================
+   1. settings
+   ===================================================================== */
+// read-only reference to an existing project photo (same one as the mockup)
+const PHOTO_SRC = "assets/closer/KCL Tomorrow's Intelligence - camera photo - humanoid demonstration - speaker with Unitree humanoid on stage - 067.JPG";
+
+const DEFAULTS = Object.freeze({
+  // pixels
+  shape: 'square', pixelSize: 1.5, spacing: 0.5, sizeVar: 30,
+  // dithering
+  method: 'blue', distribution: 'mixed', density: 50, clustering: 25, randomness: 30,
+  detached: 20, scale: 100, seed: 2207,
+  // transition
+  orientation: 'top', placement: 'inside', depth: 40, softness: 80, irregularity: 20, opacity: 100,
+  // colour
+  fill: 'photo', fg: '#222222', bg: '#FFFFFF',
+  // card (375px design recreated from the mockup)
+  cardWidth: 375, padding: 27.5, gap: 80.5, imageRadius: 16, cardRadius: 16,
+  zoom: 109, focusX: 51, focusY: 0,
+  dither: true,
+});
+
+const ICON = {
+  square: '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect x="1.5" y="1.5" width="7" height="7" fill="currentColor"/></svg>',
+  circle: '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="3.9" fill="currentColor"/></svg>',
+  cross: '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3.6 1h2.8v2.6H9v2.8H6.4V9H3.6V6.4H1V3.6h2.6z" fill="currentColor"/></svg>',
+  diamond: '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .5 9.5 5 5 9.5.5 5z" fill="currentColor"/></svg>',
+};
+
+const SCHEMA = [
+  { group: 'pixels', items: [
+    { key: 'shape', type: 'seg', label: 'pixel shape', options: [['square','square',ICON.square],['circle','circle',ICON.circle],['cross','cross',ICON.cross],['diamond','diamond',ICON.diamond]] },
+    { key: 'pixelSize', label: 'pixel size', min: 0.5, max: 10, step: 0.25, unit: 'px', hint: 'base size of each pixel' },
+    { key: 'spacing', label: 'pixel spacing', min: 0, max: 5, step: 0.25, unit: 'px', hint: 'gap between neighbouring grid cells' },
+    { key: 'sizeVar', label: 'pixel size variation', min: 0, max: 100, step: 1, unit: '%', hint: '0% = every pixel the same size (dither) · 100% = size follows density (halftone)' },
+  ]},
+  { group: 'dithering', items: [
+    { key: 'method', type: 'select', label: 'dithering method', options: [['bayer','ordered bayer (8×8)'],['white','white noise'],['blue','blue-noise-style'],['clustered','clustered randomness']] },
+    { key: 'distribution', type: 'seg', label: 'distribution', options: [['structured','structured'],['organic','organic'],['mixed','mixed']], hint: 'mixed = structured on the dense side, organic on the sparse side' },
+    { key: 'density', label: 'pixel density', min: 0, max: 100, step: 1, unit: '%', hint: 'how many pixels sit inside the transition' },
+    { key: 'clustering', label: 'clustering', min: 0, max: 100, step: 1, unit: '%', hint: 'tendency of pixels to clump into small groups' },
+    { key: 'randomness', label: 'randomness', min: 0, max: 100, step: 1, unit: '%', hint: 'per-pixel noise mixed into the pattern' },
+    { key: 'detached', label: 'detached pixels', min: 0, max: 100, step: 1, unit: '%', hint: 'stray pixels floating beyond the edge, and specks inside the solid area' },
+    { key: 'scale', label: 'pattern scale', min: 25, max: 400, step: 5, unit: '%', hint: 'size of the waves and clusters (not the pixel size)' },
+    { key: 'seed', type: 'seed', label: 'random seed', min: 0, max: 999999, step: 1 },
+  ]},
+  { group: 'transition', items: [
+    { key: 'orientation', type: 'select', label: 'effect orientation', options: [['top','top edge of photo · text above'],['bottom','bottom edge of photo · text below'],['left','left edge of photo · text on the left'],['right','right edge of photo · text on the right']] },
+    { key: 'placement', type: 'seg', label: 'edge placement', options: [['inside','inside photo'],['centred','centred'],['outside','outside']], hint: 'where the transition sits relative to the photo edge (pattern view always centres it)' },
+    { key: 'depth', label: 'transition depth', min: 5, max: 200, step: 1, unit: 'px' },
+    { key: 'softness', label: 'transition softness', min: 0, max: 100, step: 1, unit: '%', hint: '0% = quick switch mid-band · 100% = even, gradual ramp' },
+    { key: 'irregularity', label: 'edge irregularity', min: 0, max: 100, step: 1, unit: '%', hint: 'how much the edge wanders instead of running straight' },
+    { key: 'opacity', label: 'opacity', min: 0, max: 100, step: 1, unit: '%', hint: 'opacity of the sparse pixels (dense pixels stay solid)' },
+  ]},
+  { group: 'colour', items: [
+    { key: 'fill', type: 'seg', label: 'pixel fill', options: [['photo','photograph'],['ink','foreground colour']], hint: 'photograph = pixels reveal the photo · foreground = flat ink like the references' },
+    { key: 'fg', type: 'color', label: 'foreground', hint: 'text colour, and pixel colour in pattern view / foreground fill' },
+    { key: 'bg', type: 'color', label: 'background', hint: 'card colour the pixels dissolve into' },
+  ]},
+  { group: 'card', items: [
+    { key: 'cardWidth', label: 'card width', min: 260, max: 760, step: 1, unit: 'px' },
+    { key: 'padding', label: 'card padding', min: 8, max: 64, step: 0.5, unit: 'px', hint: 'side padding; top padding is ~1.56× (as in the mockup)' },
+    { key: 'gap', label: 'text to image spacing', min: 0, max: 200, step: 0.5, unit: 'px' },
+    { key: 'imageRadius', label: 'image corner radius', min: 0, max: 48, step: 1, unit: 'px' },
+    { key: 'cardRadius', label: 'card corner radius', min: 0, max: 48, step: 1, unit: 'px' },
+    { key: 'zoom', label: 'photo zoom', min: 100, max: 250, step: 1, unit: '%' },
+    { key: 'focusX', label: 'photo focus x', min: 0, max: 100, step: 1, unit: '%' },
+    { key: 'focusY', label: 'photo focus y', min: 0, max: 100, step: 1, unit: '%' },
+  ]},
+];
+
+// settings that change the pixels (everything else is pure CSS)
+const RENDER_KEYS = ['shape','pixelSize','spacing','sizeVar','method','distribution','density','clustering','randomness','detached','scale','seed','orientation','placement','depth','softness','irregularity','opacity','fill','fg','zoom','focusX','focusY','gap','dither'];
+
+const state = { ...DEFAULTS };
+const ui = { device: 'desktop', view: 'card', loupe: true };
+
+/* =====================================================================
+   2. seeded noise (no Math.random in the pattern: same seed, same pixels)
+   ===================================================================== */
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const smoothstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+function fmix(h) {
+  h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b);
+  h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35);
+  return h ^ (h >>> 16);
+}
+// integer lattice hash -> [0, 1)
+function hash(x, y, s) {
+  const h = fmix((fmix(Math.imul(s | 0, 0x9e3779b1) ^ (x | 0)) + Math.imul(y | 0, 0x27d4eb2d)) | 0);
+  return (h >>> 0) / 4294967296;
+}
+function vnoise(x, y, s) {
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const a = hash(xi, yi, s), b = hash(xi + 1, yi, s), c = hash(xi, yi + 1, s), d = hash(xi + 1, yi + 1, s);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+// 1D fractal noise along the edge, roughly [-1, 1], never periodic -> no sawtooth
+function fbm1(x, s) {
+  let sum = 0, amp = 1, f = 1, norm = 0;
+  for (let o = 0; o < 3; o++) {
+    sum += (vnoise(x * f + o * 31.7, o * 7.3, s + o) - 0.5) * 2 * amp;
+    norm += amp; amp *= 0.5; f *= 2.13;
+  }
+  return clamp(sum / norm * 1.6, -1, 1);
+}
+// 2D warp noise, roughly [-1, 1]
+function fbm2(x, y, s) {
+  return (vnoise(x, y, s) - 0.5) * 1.6 + (vnoise(x * 2.07 + 17.1, y * 2.07 + 3.7, s + 1) - 0.5) * 0.8;
+}
+function mulberry32(a) {
+  return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+// 8x8 ordered Bayer thresholds
+const BAYER = (() => {
+  let m = [[0]];
+  for (let n = 1; n < 8; n *= 2) {
+    const r = Array.from({ length: n * 2 }, () => new Array(n * 2));
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const v = m[y][x] * 4;
+      r[y][x] = v; r[y][x + n] = v + 2; r[y + n][x] = v + 3; r[y + n][x + n] = v + 1;
+    }
+    m = r;
+  }
+  return Float32Array.from(m.flat(), v => (v + 0.5) / 64);
+})();
+
+// blue-noise-style thresholds: void-and-cluster on a 64x64 torus, seeded, cached
+const blueCache = new Map();
+function blueNoise(seed) {
+  if (blueCache.has(seed)) return blueCache.get(seed);
+  const N = 64, S = N * N, SIG = 1.5, KR = 5;
+  const rnd = mulberry32(seed ^ 0x5bd1e995);
+  const kx = [], ky = [], kw = [];
+  for (let dy = -KR; dy <= KR; dy++) for (let dx = -KR; dx <= KR; dx++) { kx.push(dx); ky.push(dy); kw.push(Math.exp(-(dx * dx + dy * dy) / (2 * SIG * SIG))); }
+  const E = new Float32Array(S), B = new Uint8Array(S), rank = new Int32Array(S);
+  const splat = (p, sgn) => {
+    const x = p & (N - 1), y = p >> 6;
+    for (let k = 0; k < kw.length; k++) E[((y + ky[k]) & (N - 1)) * N + ((x + kx[k]) & (N - 1))] += sgn * kw[k];
+  };
+  const tightest = () => { let m = -Infinity, mi = -1; for (let p = 0; p < S; p++) if (B[p] && E[p] > m) { m = E[p]; mi = p; } return mi; };
+  const largestVoid = () => { let m = Infinity, mi = -1; for (let p = 0; p < S; p++) if (!B[p] && E[p] < m) { m = E[p]; mi = p; } return mi; };
+  const ones = Math.round(S * 0.1);
+  for (let n = 0; n < ones;) { const p = (rnd() * S) | 0; if (!B[p]) { B[p] = 1; splat(p, 1); n++; } }
+  for (let it = 0; it < S; it++) { // relax the initial pattern
+    const c = tightest(); B[c] = 0; splat(c, -1);
+    const v = largestVoid(); B[v] = 1; splat(v, 1);
+    if (v === c) break;
+  }
+  const B0 = B.slice(), E0 = E.slice();
+  for (let r = ones - 1; r >= 0; r--) { const c = tightest(); B[c] = 0; splat(c, -1); rank[c] = r; }
+  B.set(B0); E.set(E0);
+  for (let r = ones; r < S; r++) { const v = largestVoid(); B[v] = 1; splat(v, 1); rank[v] = r; }
+  const out = Float32Array.from(rank, r => (r + 0.5) / S);
+  if (blueCache.size > 6) blueCache.delete(blueCache.keys().next().value);
+  blueCache.set(seed, out);
+  return out;
+}
+
+// value noise that wraps every P lattice cells, so threshold tiles repeat seamlessly
+function vnoiseP(x, y, s, P) {
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const x0 = ((xi % P) + P) % P, y0 = ((yi % P) + P) % P, x1 = (x0 + 1) % P, y1 = (y0 + 1) % P;
+  const a = hash(x0, y0, s), b = hash(x1, y0, s), c = hash(x0, y1, s), d = hash(x1, y1, s);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+
+// per-cell threshold in [0,1): method + clustering + randomness, re-equalised (rank -> uniform)
+// so density stays true. Baked into a seamless 256x256 tile, rebuilt only when these inputs change.
+const thrCache = new Map();
+function getThreshold(st) {
+  const key = [st.method, st.seed, st.clustering, st.randomness, st.scale].join('|');
+  if (thrCache.has(key)) return thrCache.get(key);
+  const N = 256, seed = st.seed | 0, sc = st.scale / 100;
+  const ox = (hash(7, 11, seed) * 64) | 0, oy = (hash(13, 17, seed) * 64) | 0;
+  const lattice = cells => Math.max(1, Math.round(N / cells));          // lattice period that divides the tile
+  let base;
+  if (st.method === 'bayer') base = (i, j) => BAYER[((j + oy) & 7) * 8 + ((i + ox) & 7)];
+  else if (st.method === 'white') base = (i, j) => hash(i, j, seed + 11);
+  else if (st.method === 'blue') { const T = blueNoise(seed); base = (i, j) => T[((j + oy) & 63) * 64 + ((i + ox) & 63)]; }
+  else { const P = lattice(2.2 * sc), f = P / N; base = (i, j) => 0.6 * vnoiseP(i * f, j * f, seed + 23, P) + 0.4 * hash(i, j, seed + 29); }
+
+  const wc = st.clustering / 100 * 0.8, wr = st.randomness / 100 * 0.6;
+  const PC = lattice(6 * sc), cf = PC / N;
+  const raw = new Float32Array(N * N);
+  for (let j = 0, k = 0; j < N; j++) for (let i = 0; i < N; i++, k++) {
+    let v = base(i, j);
+    if (wc) v += (vnoiseP(i * cf, j * cf, seed + 37, PC) - v) * wc;
+    if (wr) v += (hash(i, j, seed + 41) - v) * wr;
+    raw[k] = v;
+  }
+  let tile = raw;
+  if (wc || wr || st.method === 'clustered') {
+    const order = new Uint32Array(N * N).map((_, k) => k).sort((a, b) => raw[a] - raw[b]);
+    tile = new Float32Array(N * N);
+    for (let r = 0; r < order.length; r++) tile[order[r]] = (r + 0.5) / order.length;
+  }
+  const fn = (i, j) => tile[((j & 255) << 8) | (i & 255)];
+  if (thrCache.size > 16) thrCache.delete(thrCache.keys().next().value);
+  thrCache.set(key, fn);
+  return fn;
+}
+
+/* =====================================================================
+   3. photograph (decoded once, exact-size bitmaps cached for crisp detail)
+   ===================================================================== */
+const photo = { img: new Image(), ready: false, failed: false, base: null, version: 0 };
+const exactBitmaps = new Map();
+let exactTimer = 0;
+
+photo.img.decoding = 'async';
+photo.img.src = encodeURI(PHOTO_SRC);
+photo.img.decode().then(async () => {
+  photo.ready = true; photo.version++;
+  invalidate();
+  try {
+    const k = Math.min(1, 2400 / photo.img.naturalWidth);
+    photo.base = await createImageBitmap(photo.img, { resizeWidth: Math.round(photo.img.naturalWidth * k), resizeHeight: Math.round(photo.img.naturalHeight * k), resizeQuality: 'high' });
+    photo.version++; invalidate();
+  } catch (e) { /* drawImage from the <img> still works */ }
+}).catch(() => { photo.failed = true; invalidate(); });
+
+function photoSource(pw, ph) {
+  const k = pw + 'x' + ph;
+  const hit = exactBitmaps.get(k);
+  if (hit) return hit;
+  clearTimeout(exactTimer);
+  if (pw * ph <= 24e6 && 'createImageBitmap' in window) {
+    exactTimer = setTimeout(async () => {
+      try {
+        const bmp = await createImageBitmap(photo.img, { resizeWidth: pw, resizeHeight: ph, resizeQuality: 'high' });
+        exactBitmaps.set(k, bmp);
+        while (exactBitmaps.size > 4) { const [k0, b0] = exactBitmaps.entries().next().value; if (b0.close) b0.close(); exactBitmaps.delete(k0); }
+        photo.version++; invalidate();
+      } catch (e) { /* keep the scaled fallback */ }
+    }, 220);
+  }
+  return photo.base || photo.img;
+}
+
+/* =====================================================================
+   4. renderer
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const cardEl = $('#card'), swatchEl = $('#swatch'), frameEl = $('#frame'), frameMeta = $('#frameMeta');
+const readoutEl = $('#readout');
+
+const targets = {
+  card: { kind: 'card', host: $('#cardMedia'), canvas: $('#cardCanvas'), layer: document.createElement('canvas'), layerKey: '', lastKey: '',
+          extAvail: () => Math.max(0, state.gap - 8) },
+  pattern: { kind: 'pattern', host: $('#swatchMedia'), canvas: $('#swatchCanvas'), layer: null, layerKey: '', lastKey: '',
+             extAvail: () => { const v = state.orientation === 'top' || state.orientation === 'bottom'; return v ? swatchEl.clientHeight - targets.pattern.host.clientHeight : swatchEl.clientWidth - targets.pattern.host.clientWidth; } },
+};
+let renders = 0;
+const stats = { ms: 0, pixels: 0, w: 0, h: 0, dpr: 1, clipped: false };
+
+const dprNow = () => clamp(window.devicePixelRatio || 1, 1, 4);
+
+function render(T) {
+  const st = state;
+  const box = T.host.getBoundingClientRect();
+  if (box.width < 2 || box.height < 2) return;
+  const dpr = dprNow();
+  const orient = st.orientation, vertical = orient === 'top' || orient === 'bottom';
+  const fill = T.kind === 'pattern' ? 'ink' : st.fill;
+  const extAvail = T.extAvail();
+  const key = JSON.stringify([T.kind, RENDER_KEYS.map(k => st[k]), box.width, box.height, dpr, extAvail, fill === 'photo' ? [photo.ready, photo.failed, photo.version] : 0]);
+  if (key === T.lastKey) return; // nothing that affects the pixels changed
+  T.lastKey = key;
+  const t0 = performance.now();
+
+  /* ---- geometry, in CSS px along the edge (u) and into the photo (d) ---- */
+  const L = vertical ? box.width : box.height;
+  const D = vertical ? box.height : box.width;
+  const depth = st.depth, sc = st.scale / 100, seed = st.seed | 0;
+  const det = st.detached / 100, sv = st.sizeVar / 100, op = st.opacity / 100, rn = st.randomness / 100;
+  const A = (st.irregularity / 100) * (0.9 * depth + 10);  // edge wander amplitude
+  const R = 0.5 * depth + 10;                               // reach of detached pixels
+  const WARP = 0.28;                                        // organic warp, in band units
+  const dist = st.distribution, orgMax = dist === 'structured' ? 0 : 1;
+  const placement = T.kind === 'pattern' ? 'centred' : st.placement;   // the swatch always centres the band
+  const c = placement === 'inside' ? A + depth / 2 : placement === 'outside' ? -(A + depth / 2) : 0;
+  const dOuter = c - A - depth / 2 - WARP * depth * orgMax - (det > 0 ? R : 0);
+  const dInner = c + A + depth / 2 + WARP * depth * orgMax + (det > 0 ? R * 0.5 : 0);
+  const ext = st.dither ? clamp(-dOuter, 0, extAvail) : 0;
+  stats.clipped = st.dither && -dOuter > extAvail + 0.5;
+
+  /* ---- canvas sized in device pixels, never stretched ---- */
+  const extD = Math.round(ext * dpr), LD = Math.round(L * dpr), DD = Math.round(D * dpr);
+  const CW = vertical ? LD : extD + DD, CH = vertical ? extD + DD : LD;
+  const cv = T.canvas;
+  if (cv.width !== CW || cv.height !== CH) { cv.width = CW; cv.height = CH; }
+  cv.style.width = CW / dpr + 'px'; cv.style.height = CH / dpr + 'px';
+  cv.style.left = orient === 'left' ? -extD / dpr + 'px' : '0px';
+  cv.style.top = orient === 'top' ? -extD / dpr + 'px' : '0px';
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  ctx.clearRect(0, 0, CW, CH);
+
+  // Mask = one alpha byte per device pixel. Square and cross pixels (and the solid area) are written
+  // straight into it: crisp, and fast even with hundreds of thousands of pixels. Circles and diamonds
+  // that are big enough to show their shape go through anti-aliased Path2D buckets on top.
+  const buf = maskBuffer(T, CW * CH);
+  // edge space (u along the edge, e from the canvas side nearest the text) -> canvas rect
+  const toXY = (u0, u1, e0, e1) => orient === 'top' ? [u0, e0, u1, e1] : orient === 'bottom' ? [u0, CH - e1, u1, CH - e0]
+    : orient === 'left' ? [e0, u0, e1, u1] : [CW - e1, u0, CW - e0, u1];
+  const rect = (u0, u1, e0, e1, a) => {
+    let [x0, y0, x1, y1] = toXY(u0, u1, e0, e1);
+    if (x0 < 0) x0 = 0; if (y0 < 0) y0 = 0; if (x1 > CW) x1 = CW; if (y1 > CH) y1 = CH;
+    if (x0 >= x1 || y0 >= y1) return;
+    if (a >= 255) { for (let y = y0; y < y1; y++) buf.fill(255, y * CW + x0, y * CW + x1); return; }
+    for (let y = y0; y < y1; y++) for (let k = y * CW + x0, end = y * CW + x1; k < end; k++) if (buf[k] < a) buf[k] = a;
+  };
+  const mapPt = (u, e) => orient === 'top' ? [u, e] : orient === 'bottom' ? [u, CH - e] : orient === 'left' ? [e, u] : [CW - e, u];
+
+  const shape = st.shape;
+  const NB = 12;
+  const buckets = Array.from({ length: NB }, () => new Path2D()), holePath = new Path2D();
+  const holeRects = [];
+  let pixels = 0, nPath = 0, nHolePath = 0;
+  // add one pixel centred at (cu, ce) in edge space; a = alpha 0..1; hole = punch it out of the solid area
+  const addDot = (cu, ce, s, rr, a, hole) => {
+    if (s < 0.35) return false;
+    const A255 = Math.round(a * 255);
+    const put = (u0, u1, e0, e1) => hole ? holeRects.push([u0, u1, e0, e1]) : rect(u0, u1, e0, e1, A255);
+    if (shape === 'square' || ((shape === 'circle' || shape === 'diamond') && s < 1.6)) {
+      const si = Math.max(1, Math.floor(s + rr)), x = Math.round(cu - si / 2), y = Math.round(ce - si / 2);
+      put(x, x + si, y, y + si);
+    } else if (shape === 'cross') {
+      let si = Math.max(3, Math.floor(s + rr)); const arm = Math.max(1, Math.round(si / 3));
+      if ((si - arm) & 1) si++;
+      const x = Math.round(cu - si / 2), y = Math.round(ce - si / 2), off = (si - arm) / 2;
+      put(x + off, x + off + arm, y, y + si);
+      put(x, x + si, y + off, y + off + arm);
+    } else {
+      const p = hole ? holePath : buckets[clamp(Math.round(a * (NB - 1)), 0, NB - 1)];
+      const [X, Y] = mapPt(cu, ce);
+      if (shape === 'circle') { const r = s / 2; p.moveTo(X + r, Y); p.arc(X, Y, r, 0, TAU); }
+      else { const hh = s / 2; p.moveTo(X, Y - hh); p.lineTo(X + hh, Y); p.lineTo(X, Y + hh); p.lineTo(X - hh, Y); p.closePath(); }
+      if (hole) nHolePath++; else nPath++;
+    }
+    return true;
+  };
+
+  let eBand = extD;                                         // device rows (from the text side) handled per pixel
+  if (st.dither) {
+    const P = st.pixelSize + st.spacing;
+    const pd = Math.max(1, P * dpr), Pe = pd / dpr;        // grid pitch, device / css
+    const sizeD = st.pixelSize * dpr, spD = st.spacing * dpr;
+    const nI = Math.ceil(LD / pd);
+    const jStart = Math.floor(Math.max(dOuter, -ext) / Pe);
+    const jEnd = Math.min(Math.ceil(dInner / Pe), Math.ceil(D / Pe));
+    const thr = getThreshold(st);
+    const gam = Math.pow(4, (0.5 - st.density / 100) * 2);
+    const kGain = 1 + 9 * Math.pow(1 - st.softness / 100, 2);   // 0% -> steep (k 10), 100% -> linear (k 1)
+    const gain = x => x < 0.5 ? 0.5 * Math.pow(2 * x, kGain) : 1 - 0.5 * Math.pow(2 - 2 * x, kGain);
+    const fullK = { square: 1, circle: 1.42, diamond: 2, cross: 1.25 }[shape];
+    const areaK = { square: 1, circle: 1.128, diamond: 1.414, cross: 1.342 }[shape];   // size for a given covered area
+    const fBase = Math.min(1, Math.pow(sizeD / (pd * areaK), 2));                     // area share of one base pixel
+    const eN = new Float32Array(nI), ew = 90 * sc, wf = 1 / (28 * sc);
+    for (let i = 0; i < nI; i++) eN[i] = fbm1(((i + 0.5) * Pe) / ew, seed + 101);
+    eBand = clamp(extD + Math.round(jEnd * pd), 0, extD + DD);
+
+    // organic warp: smooth noise sampled on a coarse 4px grid, bilinear in between
+    const GS = 4, gd0 = Math.floor((jStart * Pe) / GS) - 1;
+    const gNu = Math.ceil(L / GS) + 2, gNd = Math.max(2, Math.ceil(((jEnd - jStart) * Pe) / GS) + 3);
+    let warpGrid = null;
+    if (orgMax) {
+      warpGrid = new Float32Array(gNu * gNd);
+      for (let gd = 0; gd < gNd; gd++) for (let gu = 0; gu < gNu; gu++)
+        warpGrid[gd * gNu + gu] = fbm2(gu * GS * wf, (gd0 + gd) * GS * wf, seed + 131);
+    }
+    const warpAt = (u, d) => {
+      const fu = u / GS, fd = d / GS - gd0, iu = Math.floor(fu), id = Math.floor(fd), tu = fu - iu, td = fd - id;
+      const k = id * gNu + iu, a = warpGrid[k], b = warpGrid[k + 1], c2 = warpGrid[k + gNu], d2 = warpGrid[k + gNu + 1];
+      return a + (b - a) * tu + (c2 - a) * td + (a - b - c2 + d2) * tu * td;
+    };
+    const reachOut = depth / 2 + WARP * depth * orgMax + (det > 0 ? R : 0);
+    const reachIn = depth / 2 + WARP * depth * orgMax + (det > 0 ? R * 0.5 : 0);
+
+    // column by column, each only across its own (wandering) band; the rest of the column is solid
+    for (let i = 0; i < nI; i++) {
+      const u0 = Math.round(i * pd), u1 = Math.min(LD, Math.round((i + 1) * pd));
+      const u = (i + 0.5) * Pe, cu = (u0 + u1) / 2, mid = c + A * eN[i];
+      const j0 = Math.max(jStart, Math.floor((mid - reachOut) / Pe));
+      const j1 = Math.min(jEnd, Math.ceil((mid + reachIn) / Pe));
+      if (j1 < jEnd) rect(u0, u1, extD + Math.round(Math.max(j1, jStart) * pd), eBand, 255);
+      for (let j = j0; j < j1; j++) {
+        const e0 = extD + Math.round(j * pd), e1 = extD + Math.round((j + 1) * pd);
+        const d = (j + 0.5) * Pe, ce = (e0 + e1) / 2;
+        let x = (d - mid) / depth + 0.5;                     // 0 = sparse end, 1 = solid end
+        let o = 0;
+        if (dist === 'organic') o = 1;
+        else if (dist === 'mixed') o = 1 - smoothstep(0, 1, gain(clamp(x, 0, 1)));
+        if (o > 0) x += warpAt(u, d) * WARP * o;
+
+        if (x <= 0) {                                        // beyond the band: detached strays
+          if (det > 0 && hash(i, j, seed + 151) < det * 0.15 * Math.exp(-(-x * depth) / (R * 0.35))) {
+            if (addDot(cu, ce, sizeD, hash(i, j, seed + 181), op, false)) pixels++;
+          }
+          continue;
+        }
+        if (x >= 1) {                                        // solid side, with the odd detached speck
+          rect(u0, u1, e0, e1, 255);
+          if (det > 0 && hash(i, j, seed + 157) < det * 0.1 * Math.exp(-((x - 1) * depth) / (R * 0.3))) {
+            addDot(cu, ce, sizeD, hash(i, j, seed + 181), 1, true);
+          }
+          continue;
+        }
+
+        // t = share of this cell's area that should be covered (0 sparse .. 1 solid)
+        let t = gain(x);
+        if (gam !== 1) t = Math.pow(t, gam);
+        let th = thr(i, j);
+        if (o > 0) th += (hash(i, j, seed + 163) - th) * 0.35 * o;
+
+        // dither <-> halftone: area of one "on" pixel, and how many cells are on, so coverage ~= t
+        let aOn = fBase * (1 - sv) + t * sv;
+        if (aOn < 1e-4) continue;
+        const q = t >= aOn ? 1 : t / aOn;
+        if (th >= q) continue;                               // pixel off
+        if (t > aOn) aOn = t;                                // every cell on: pixels grow to close the gaps
+        let s = pd * Math.sqrt(aOn) * areaK;
+        if (rn > 0 && o > 0) s *= 1 + (hash(i, j, seed + 167) - 0.5) * 0.35 * rn * o;
+        if (t > 0.9) s = Math.max(s, pd * fullK * smoothstep(0.9, 1, t));
+        const a = op + (1 - op) * Math.pow(t, 1.5);
+        const rr = hash(i, j, seed + 181);                   // stochastic rounding keeps tiny sizes true on average
+        const tileUp = shape === 'square' ? Math.floor(s + rr) >= Math.min(u1 - u0, e1 - e0)
+          : t > 0.85 && hash(i, j, seed + 191) < smoothstep(0.85, 1, t);   // shapes hand over to solid tiles, dithered
+        if (tileUp) { rect(u0, u1, e0, e1, Math.round(a * 255)); pixels++; continue; }
+        let ju = 0, je = 0;
+        if (o > 0 && spD > 0) { ju = (hash(i, j, seed + 171) - 0.5) * spD * 0.9 * o; je = (hash(i, j, seed + 173) - 0.5) * spD * 0.9 * o; }
+        if (addDot(cu + ju, ce + je, s, rr, a, false)) pixels++;
+      }
+    }
+    for (const [u0, u1, e0, e1] of holeRects) {                           // detached specks inside the solid
+      let [x0, y0, x1, y1] = toXY(u0, u1, e0, e1);
+      x0 = clamp(x0, 0, CW); x1 = clamp(x1, 0, CW); y0 = clamp(y0, 0, CH); y1 = clamp(y1, 0, CH);
+      for (let y = y0; y < y1; y++) buf.fill(0, y * CW + x0, y * CW + x1);
+    }
+  }
+
+  /* ---- paint: pixels as a mask, then the photograph (or ink) inside them ---- */
+  const usePhoto = fill === 'photo' && photo.ready;
+  const ink = usePhoto ? '#000000' : fill === 'photo' ? '#d6d6d6' : st.fg;
+  const img = maskImage(T, CW, CH), px32 = new Uint32Array(img.data.buffer);
+  const rgb = parseInt(ink.slice(1), 16), base32 = ((rgb & 0xff) << 16) | (rgb & 0xff00) | ((rgb >> 16) & 0xff);
+  const [bx0, by0, bx1, by1] = toXY(0, LD, 0, eBand);            // the band: copied from the mask
+  for (let y = by0; y < by1; y++) for (let k = y * CW + bx0, end = y * CW + bx1; k < end; k++) px32[k] = ((buf[k] << 24) | base32) >>> 0;
+  if (bx1 > bx0 && by1 > by0) ctx.putImageData(img, 0, 0, bx0, by0, bx1 - bx0, by1 - by0);
+  const [sx0, sy0, sx1, sy1] = toXY(0, LD, eBand, extD + DD);    // beyond it: plain solid
+  ctx.fillStyle = ink;
+  if (sx1 > sx0 && sy1 > sy0) ctx.fillRect(sx0, sy0, sx1 - sx0, sy1 - sy0);
+  if (nPath) {
+    ctx.fillStyle = ink;
+    for (let b = 1; b < NB; b++) { ctx.globalAlpha = b / (NB - 1); ctx.fill(buckets[b]); }
+    ctx.globalAlpha = 1;
+  }
+  if (nHolePath) { ctx.globalCompositeOperation = 'destination-out'; ctx.fill(holePath); ctx.globalCompositeOperation = 'source-over'; }
+  if (usePhoto) {
+    ctx.globalCompositeOperation = 'source-in';
+    ctx.drawImage(photoLayer(T, { CW, CH, extD, LD, DD, orient, vertical }), 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  renders++;
+  Object.assign(stats, { ms: performance.now() - t0, pixels, w: CW / dpr, h: CH / dpr, dpr });
+  updateReadout();
+}
+
+// reusable per-target buffers (sized to the canvas, reallocated only when it changes size)
+function maskBuffer(T, n) {
+  if (!T.buf || T.buf.length !== n) T.buf = new Uint8Array(n); else T.buf.fill(0);
+  return T.buf;
+}
+function maskImage(T, w, h) {
+  if (!T.img || T.img.width !== w || T.img.height !== h) T.img = new ImageData(w, h);
+  return T.img;
+}
+
+// the photograph, cover-fitted to the media box (zoom + focus), mirrored into any extension
+function photoLayer(T, g) {
+  const st = state, img = photo.img;
+  const bx = g.orient === 'left' ? g.extD : 0, by = g.orient === 'top' ? g.extD : 0;
+  const bw = g.vertical ? g.LD : g.DD, bh = g.vertical ? g.DD : g.LD;
+  const k = Math.max(bw / img.naturalWidth, bh / img.naturalHeight) * st.zoom / 100;
+  const pw = Math.round(img.naturalWidth * k), ph = Math.round(img.naturalHeight * k);
+  const px = bx + Math.round((bw - pw) * st.focusX / 100), py = by + Math.round((bh - ph) * st.focusY / 100);
+  const src = photoSource(pw, ph);
+  const key = [g.CW, g.CH, px, py, pw, ph, g.orient, photo.version].join('|');
+  const L = T.layer;
+  if (T.layerKey === key) return L;
+  T.layerKey = key;
+  L.width = g.CW; L.height = g.CH;
+  const x = L.getContext('2d');
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  x.drawImage(src, px, py, pw, ph);
+  const mirror = (clip, tx, ty, sx, sy) => { x.save(); x.beginPath(); x.rect(...clip); x.clip(); x.translate(tx, ty); x.scale(sx, sy); x.drawImage(src, px, py, pw, ph); x.restore(); };
+  if (g.orient === 'top' && py > 0) mirror([0, 0, g.CW, py], 0, 2 * py, 1, -1);
+  if (g.orient === 'bottom' && py + ph < g.CH) mirror([0, py + ph, g.CW, g.CH - py - ph], 0, 2 * (py + ph), 1, -1);
+  if (g.orient === 'left' && px > 0) mirror([0, 0, px, g.CH], 2 * px, 0, -1, 1);
+  if (g.orient === 'right' && px + pw < g.CW) mirror([px + pw, 0, g.CW - px - pw, g.CH], 2 * (px + pw), 0, -1, 1);
+  return L;
+}
+
+/* ---- scheduling: one rAF, only the visible target, only when its inputs changed ---- */
+let raf = 0;
+function invalidate() { if (!raf) raf = requestAnimationFrame(flush); }
+function flush() {
+  raf = 0;
+  render(ui.view === 'card' ? targets.card : targets.pattern);
+  updateFrameMeta();
+}
+
+function updateReadout() {
+  const parts = [
+    `<b>${Math.round(stats.w)} × ${Math.round(stats.h)}</b> px canvas`,
+    `${stats.dpr}× dpr`,
+    `<b>${stats.pixels.toLocaleString()}</b> pixels`,
+    `${stats.ms.toFixed(1)} ms`,
+    `redraws <b>${renders}</b>`,
+  ];
+  if (photo.failed && state.fill === 'photo' && ui.view === 'card') parts.push('<span class="warn">photo not found</span>');
+  if (stats.clipped) parts.push('<span class="warn">strays clipped by spacing</span>');
+  readoutEl.innerHTML = parts.join(' · ');
+}
+function updateFrameMeta() {
+  const fw = Math.round(frameEl.getBoundingClientRect().width);
+  const label = { desktop: 'desktop', tablet: 'tablet · 768', mobile: 'mobile · 390' }[ui.device];
+  $('#frameLabel').textContent = `${label} · frame ${fw}px`;
+  const host = ui.view === 'card' ? cardEl : swatchEl;
+  const w = Math.round(host.getBoundingClientRect().width * 10) / 10;
+  $('#frameNote').textContent = ui.view === 'card' ? `card ${w}px` : `pattern ${w}px`;
+}
+
+/* =====================================================================
+   5. controls
+   ===================================================================== */
+const bindings = {};
+const fmt = v => String(+(+v).toFixed(2));
+
+function h(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in attrs) {
+    if (k === 'class') e.className = attrs[k];
+    else if (k === 'text') e.textContent = attrs[k];
+    else if (k === 'html') e.innerHTML = attrs[k];
+    else e.setAttribute(k, attrs[k]);
+  }
+  for (const c of kids) if (c != null) e.append(c);
+  return e;
+}
+
+function sliderCtl(def) {
+  const id = 'c-' + def.key;
+  const range = h('input', { type: 'range', id, min: def.min, max: def.max, step: def.step });
+  const num = h('input', { type: 'number', min: def.min, max: def.max, step: 'any', inputmode: 'decimal', 'aria-label': def.label + ' (exact value)' });
+  const box = h('div', { class: 'ctl' },
+    h('div', { class: 'ctl-top' }, h('label', { for: id, text: def.label }), h('span', { class: 'num' }, num, def.unit ? h('span', { class: 'unit', text: def.unit }) : null)),
+    range);
+  if (def.hint) box.title = def.hint;
+  bindings[def.key] = v => {
+    range.value = v;
+    range.style.setProperty('--p', ((v - def.min) / (def.max - def.min) * 100) + '%');
+    if (document.activeElement !== num) num.value = fmt(v);
+  };
+  range.addEventListener('input', () => set(def.key, +range.value));
+  num.addEventListener('input', () => {
+    const v = num.valueAsNumber;
+    if (Number.isFinite(v) && v >= def.min && v <= def.max) set(def.key, v);
+  });
+  num.addEventListener('change', () => {
+    let v = num.valueAsNumber;
+    v = Number.isFinite(v) ? clamp(v, def.min, def.max) : state[def.key];
+    num.value = fmt(v);
+    set(def.key, v);
+  });
+  num.addEventListener('keydown', e => {
+    if (e.key === 'Enter') num.blur();
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      const step = def.step * (e.shiftKey ? 10 : 1) * (e.key === 'ArrowUp' ? 1 : -1);
+      const v = clamp(Math.round((state[def.key] + step) / def.step) * def.step, def.min, def.max);
+      num.value = fmt(v); set(def.key, v);
+    }
+  });
+  return box;
+}
+
+function segGroup(name, options, onPick, label) {
+  const g = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': label });
+  for (const [val, text, icon] of options) {
+    const input = h('input', { type: 'radio', name, value: val });
+    input.addEventListener('change', () => { if (input.checked) onPick(val); });
+    const span = h('span'); if (icon) span.innerHTML = icon; span.append(text);
+    g.append(h('label', {}, input, span));
+  }
+  return g;
+}
+function segCtl(def) {
+  const g = segGroup('r-' + def.key, def.options, v => set(def.key, v), def.label);
+  bindings[def.key] = v => g.querySelectorAll('input').forEach(i => { i.checked = i.value === v; });
+  const box = h('div', { class: 'ctl' }, h('div', { class: 'ctl-top' }, h('span', { class: 'lbl', text: def.label })), g);
+  if (def.hint) box.title = def.hint;
+  return box;
+}
+function selectCtl(def) {
+  const id = 'c-' + def.key;
+  const sel = h('select', { class: 'select', id });
+  for (const [v, t] of def.options) sel.append(h('option', { value: v, text: t }));
+  sel.addEventListener('change', () => set(def.key, sel.value));
+  bindings[def.key] = v => { sel.value = v; };
+  return h('div', { class: 'ctl' }, h('div', { class: 'ctl-top' }, h('label', { for: id, text: def.label })), sel);
+}
+function colorCtl(def) {
+  const id = 'c-' + def.key;
+  const pick = h('input', { type: 'color', id, 'aria-label': def.label + ' colour picker' });
+  const text = h('input', { type: 'text', maxlength: '7', spellcheck: 'false', 'aria-label': def.label + ' hex value' });
+  const norm = v => { const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(v.trim()); if (!m) return null; let s = m[1]; if (s.length === 3) s = s.replace(/./g, ch => ch + ch); return '#' + s.toUpperCase(); };
+  pick.addEventListener('input', () => set(def.key, pick.value.toUpperCase()));
+  text.addEventListener('input', () => { const v = norm(text.value); if (v) set(def.key, v); });
+  text.addEventListener('change', () => { text.value = state[def.key]; });
+  bindings[def.key] = v => { pick.value = v.toLowerCase(); if (document.activeElement !== text) text.value = v; };
+  const box = h('div', { class: 'ctl' }, h('div', { class: 'ctl-top' }, h('label', { for: id, text: def.label }), h('span', { class: 'color' }, pick, text)));
+  if (def.hint) box.title = def.hint;
+  return box;
+}
+function seedCtl(def) {
+  const id = 'c-seed';
+  const num = h('input', { type: 'number', id, min: def.min, max: def.max, step: 1, inputmode: 'numeric' });
+  const btn = h('button', { type: 'button', class: 'btn btn--sm', text: 'shuffle', title: 'new random seed' });
+  num.addEventListener('change', () => {
+    let v = Math.round(num.valueAsNumber);
+    v = Number.isFinite(v) ? clamp(v, def.min, def.max) : state.seed;
+    num.value = v; set('seed', v);
+  });
+  num.addEventListener('keydown', e => { if (e.key === 'Enter') num.blur(); });
+  btn.addEventListener('click', shuffle);
+  bindings.seed = v => { if (document.activeElement !== num) num.value = v; };
+  return h('div', { class: 'ctl' }, h('div', { class: 'ctl-top' }, h('label', { for: id, text: def.label }),
+    h('span', { class: 'seed' }, h('span', { class: 'num' }, num), btn)));
+}
+
+function buildControls() {
+  const root = $('#controls');
+  for (const grp of SCHEMA) {
+    const sec = h('section', { class: 'group', 'aria-label': grp.group }, h('h2', { text: grp.group }));
+    for (const def of grp.items) {
+      const make = { seg: segCtl, select: selectCtl, color: colorCtl, seed: seedCtl }[def.type] || sliderCtl;
+      sec.append(make(def));
+    }
+    root.append(sec);
+  }
+  const dev = segGroup('r-device', [['desktop','desktop'],['tablet','tablet'],['mobile','mobile']], v => { ui.device = v; applyCss(); invalidate(); }, 'preview device');
+  $('#segDevice').replaceWith(dev); dev.id = 'segDevice';
+  const view = segGroup('r-view', [['card','card'],['pattern','pattern only']], v => { ui.view = v; applyCss(); invalidate(); }, 'preview content');
+  $('#segView').replaceWith(view); view.id = 'segView';
+}
+
+function syncAll() {
+  for (const k in bindings) bindings[k](state[k]);
+  $('#segDevice').querySelectorAll('input').forEach(i => { i.checked = i.value === ui.device; });
+  $('#segView').querySelectorAll('input').forEach(i => { i.checked = i.value === ui.view; });
+}
+
+function set(key, value) {
+  if (state[key] === value) return;
+  state[key] = value;
+  if (bindings[key]) bindings[key](value);
+  applyCss();
+  invalidate();
+}
+
+const RADII = {
+  top: r => `0 0 ${r}px ${r}px`, bottom: r => `${r}px ${r}px 0 0`,
+  left: r => `0 ${r}px ${r}px 0`, right: r => `${r}px 0 0 ${r}px`,
+};
+function applyCss() {
+  const s = cardEl.style;
+  s.setProperty('--card-w', state.cardWidth + 'px');
+  s.setProperty('--pad', state.padding + 'px');
+  s.setProperty('--gap', state.gap + 'px');
+  s.setProperty('--card-r', state.cardRadius + 'px');
+  s.setProperty('--fg', state.fg);
+  s.setProperty('--bg', state.bg);
+  cardEl.dataset.orient = state.orientation;
+  targets.card.canvas.style.borderRadius = RADII[state.orientation](state.imageRadius);
+  swatchEl.style.setProperty('--bg', state.bg);
+  swatchEl.dataset.orient = state.orientation;
+  frameEl.dataset.device = ui.device; frameMeta.dataset.device = ui.device;
+  cardEl.hidden = ui.view !== 'card'; swatchEl.hidden = ui.view !== 'pattern';
+  const db = $('#btnDither');
+  db.setAttribute('aria-pressed', String(state.dither));
+  db.lastElementChild.textContent = state.dither ? 'dithering on' : 'dithering off';
+}
+
+/* =====================================================================
+   6. actions
+   ===================================================================== */
+function shuffle() {
+  let s = state.seed;
+  const buf = new Uint32Array(1);
+  while (s === state.seed) { crypto.getRandomValues(buf); s = 1 + (buf[0] % 999999); }
+  set('seed', s);
+}
+function reset() {
+  Object.assign(state, DEFAULTS);
+  syncAll(); applyCss(); invalidate();
+  toast('defaults restored');
+}
+async function copyConfig() {
+  const cfg = { effect: 'uncooked pixel-dither edge', version: 1 };
+  for (const k in DEFAULTS) cfg[k] = state[k];
+  const text = JSON.stringify(cfg, null, 2);
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) {
+    const ta = h('textarea', { 'aria-hidden': 'true', style: 'position:fixed;opacity:0;top:0;left:0' });
+    ta.value = text; document.body.append(ta); ta.select();
+    try { document.execCommand('copy'); } finally { ta.remove(); }
+  }
+  toast('configuration copied');
+}
+let toastTimer = 0;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 1600);
+}
+
+$('#btnShuffle').addEventListener('click', shuffle);
+$('#btnReset').addEventListener('click', reset);
+$('#btnDither').addEventListener('click', () => set('dither', !state.dither));
+$('#btnCopy').addEventListener('click', copyConfig);
+$('#btnLoupe').addEventListener('click', e => {
+  ui.loupe = !ui.loupe; e.currentTarget.setAttribute('aria-pressed', String(ui.loupe));
+  if (!ui.loupe) hideLoupe();
+});
+
+/* ---- loupe: 4x nearest-neighbour view of the canvas under a mouse pointer ---- */
+const loupe = $('#loupe'), loupeTag = $('#loupeTag'), lctx = loupe.getContext('2d');
+const LS = 176, ZOOM = 4;
+function hideLoupe() { loupe.hidden = true; loupeTag.hidden = true; }
+$('#viewport').addEventListener('pointermove', e => {
+  if (!ui.loupe || e.pointerType !== 'mouse') return hideLoupe();
+  const cv = (ui.view === 'card' ? targets.card : targets.pattern).canvas;
+  const r = cv.getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return hideLoupe();
+  const dpr = dprNow(), size = Math.round(LS * dpr);
+  if (loupe.width !== size) { loupe.width = size; loupe.height = size; }
+  const sw = size / ZOOM;
+  const sx = (e.clientX - r.left) * (cv.width / r.width) - sw / 2, sy = (e.clientY - r.top) * (cv.height / r.height) - sw / 2;
+  lctx.imageSmoothingEnabled = false;
+  lctx.fillStyle = state.bg; lctx.fillRect(0, 0, size, size);
+  lctx.drawImage(cv, sx, sy, sw, sw, 0, 0, size, size);
+  const lx = e.clientX + 22 + LS > innerWidth ? e.clientX - 22 - LS : e.clientX + 22;
+  const ly = e.clientY + 22 + LS > innerHeight ? e.clientY - 22 - LS : e.clientY + 22;
+  loupe.style.transform = `translate(${lx}px, ${ly}px)`;
+  loupeTag.style.transform = `translate(${lx + 8}px, ${ly + 8}px)`;
+  loupe.hidden = false; loupeTag.hidden = false;
+});
+$('#viewport').addEventListener('pointerleave', hideLoupe);
+$('#viewport').addEventListener('scroll', hideLoupe, { passive: true });
+
+/* =====================================================================
+   7. boot: build UI, observe sizes and dpr
+   ===================================================================== */
+buildControls();
+syncAll();
+applyCss();
+
+const ro = new ResizeObserver(() => invalidate());
+ro.observe(targets.card.host);
+ro.observe(targets.pattern.host);
+ro.observe(swatchEl);
+ro.observe(frameEl);
+
+(function watchDpr() {
+  const mq = matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+  mq.addEventListener('change', () => { invalidate(); watchDpr(); }, { once: true });
+})();
+
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => invalidate());
+invalidate();
+
+// handy for testing from the console; not used by the page
+window.__dither = { state, set, reset, stats, get renders() { return renders; } };
+})();
+</script>
+</body>
+</html>
