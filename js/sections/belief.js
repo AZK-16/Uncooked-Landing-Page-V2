@@ -4,7 +4,7 @@
    2. grey logo circles trail the cursor in the light phase
    3. rough-notation circle (or underline) on "cooked" in the dark title
    4. rough-notation circles / underline in the body copy, synced to the reveal
-   5. light-mode geometric background pattern (draws in once, corners inwards)
+   5. light-mode halftone waves in two corners (gently drifting)
    ============================================================ */
 
 /* ---- 1. scroll reveal + flip ---- */
@@ -78,6 +78,10 @@
 
 /* ---- 2. cursor trail (light phase, mouse only) ---- */
 (() => {
+  /* hidden for now — set to true to bring the trail (and its hint) back */
+  const ENABLED = false;
+  if (!ENABLED) return;
+
   const section = document.getElementById('our-belief');
   if (!section) return;
   const stage = section.querySelector('.belief-stage');
@@ -136,6 +140,10 @@
    fully responsive: stroke + padding scale with the title's font size,
    and the mark is refitted every frame the word resizes or moves. */
 (() => {
+  /* turned off for now — set to true to bring the mark under "cooked" back */
+  const ENABLED = false;
+  if (!ENABLED) return;
+
   const word = document.getElementById('belief-cooked');
   if (!word || !window.RoughNotation) return;
 
@@ -366,253 +374,203 @@
   });
 })();
 
-/* ---- 5. light-mode geometric background ----
-   a seeded hex / isometric-cube line pattern with small nodes, concentrated
-   in the corners and fading towards the centre (it is kept off the copy).
-   built as one decorative SVG in .belief-pattern, behind everything in the
-   stage. the lines draw in once — outer corners first, growing inwards —
-   the first time the section is on screen in its light phase, then stay.
-   reduced motion: the finished pattern, no drawing.
-   every knob is in PATTERN below; colour and draw time are in belief.css. */
+/* ---- 5. light-mode halftone waves ----
+   broad, gently sweeping wave surfaces in the top-left and bottom-right corners,
+   printed as ONE fixed halftone grid per corner: the surfaces are added into a
+   single density field first, then each dot's radius follows that density —
+   big dots where surfaces are dense, smaller and smaller dots as they dissolve.
+   dots never grow past their cell, so there is always a gap between them.
+   the grid never moves; the surfaces drift slowly, so the dots swell and shrink.
+   drawn on one canvas per corner, behind everything in the stage.
+   shape knobs are in WAVES below; colour, opacity, corner size, fade, speed and
+   movement are CSS variables on .belief-waves in belief.css.
+   reduced motion: one still frame. */
 (() => {
   const section = document.getElementById('our-belief');
   const stage   = section && section.querySelector('.belief-stage');
   if (!stage) return;
 
-  const PATTERN = {
-    seed: 11,                        /* change for a different (but stable) layout */
-    hexRadius: { min: 30, max: 62, vw: 4.3 },  /* px; scales with viewport width between min and max */
-    /* where the pattern gathers. x/y = corner of the stage (0–1),
-       radius = reach as a fraction of the stage diagonal, strength = 0–1 */
-    anchors: [
-      { x: 0, y: 0, radius: .44, strength: 1 },     /* top-left */
-      { x: 1, y: 1, radius: .44, strength: 1 },     /* bottom-right */
-      { x: 1, y: 0, radius: .24, strength: .55 },   /* top-right, lighter */
-      { x: 0, y: 1, radius: .33, strength: .75 },   /* bottom-left, a little lighter */
+  const WAVES = {
+    corners: [                          /* asymmetrical on purpose: own seed, surfaces, tilt, height */
+      /* tilt: degrees, negative = rising to the right (left edge → top edge, bottom edge → right edge).
+         centre: where the surfaces cross the corner, 0 = the section's corner … 1 = the far inner corner */
+      /* outer: which side of each ribbon carries the big dark dots — the side facing the corner */
+      { name: 'tl', seed: 7,  layers: 4, tilt: -40, centre: .4, outer: 1 },
+      { name: 'br', seed: 31, layers: 3, tilt: -37, centre: .6, outer: -1 },
     ],
-    density: .95,                    /* 0–1 chance a hexagon is drawn where the pattern is strongest */
-    ghostDensity: .5,                /* second, offset grid of fainter hexagons */
-    ghostOpacity: .45,               /* …and how faint, relative to the main grid */
-    cubeChance: .4,                  /* share of hexagons drawn as isometric cubes */
-    nodeChance: .4,                  /* share of corners that get a dot */
-    nodeRadius: [1.4, 3.8],          /* px */
-    strokeWidth: 1,                  /* px */
-    opacity: [.2, .9],               /* faintest → strongest line/dot opacity */
-    /* content the pattern stays off (each kept clear on its own) */
-    keepClearOf: '.belief-phase.is-light .belief-left h2, .belief-phase.is-light .belief-right, .belief-hint',
-    keepClear: 28,                   /* px of empty space kept around each of those */
-    keepClearFade: 110,              /* px over which the pattern fades in beyond that */
-    softenNear: 300,                 /* px beyond that where shapes are still drawn lighter… */
-    softenTo: .35,                   /* …starting at this fraction of their opacity next to the copy */
-    stagger: 1900,                   /* ms from the first (outermost) line to the last (innermost) */
-    jitter: 260,                     /* ms of randomness on each line's start, so it grows organically */
-    nodeAfter: .65,                  /* a dot pops in this far (0–1) into its first line's draw */
+    spacing: 7,                         /* px between dots — one even grid per corner */
+    dotMax: .4,                         /* biggest dot radius, × spacing (keep under .5 so dots never touch) */
+    dotMin: .35,                        /* px — smaller dots are left out */
+    contrast: 1.2,                      /* >1 = dense areas stand out more from the dissolving ones */
+    width: [34, 78],                    /* px half-thickness of a wave surface (min, max) */
+    amplitude: [30, 72],                /* px a ribbon swings from side to side (min, max) */
+    wavelength: [360, 720],             /* px between its turns (min, max) */
+    twist: [.65, 1.3],                  /* how often a ribbon turns edge-on (narrows) — × its wavelength */
+    twistDepth: .7,                     /* 0 = flat band, 1 = narrows to almost nothing where it turns */
+    sparse: .55,                        /* below this density dots also thin out (structured, not random) */
+    tiltSpread: 11,                     /* ± degrees between surfaces, so they cross instead of running parallel */
+    curvature: 70,                      /* ± px a surface bows over the corner */
+    saturate: 1.05,                     /* combined density at which dots reach full size */
+    shade: [.55, 1],                    /* dot colour strength: a lone surface → where several overlap */
+    shadeAt: 1.5,                       /* combined density that gets the darkest colour */
+    overlap: .55,                       /* 0 = surfaces spread out, 1 = stacked on each other */
+    strength: [.7, 1],                 /* how dense each surface is at its core */
+    motion: {                           /* per surface; each picks its own value in the range */
+      drift: [6, 16],                   /* px the surface rises and falls */
+      cycle: [.75, 1.25],               /* × --bw-cycle (20s) → about 15–25s per cycle */
+    },
   };
 
-  const SVG_NS = 'http://www.w3.org/2000/svg';
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-
-  const layer = document.createElement('div');
-  layer.className = 'belief-pattern';
-  layer.setAttribute('aria-hidden', 'true');
-  stage.prepend(layer);
-
-  const rand = seed => () => {               /* mulberry32: same layout every load */
+  const TAU = Math.PI * 2;
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);   /* ordered thinning */
+  const rand = seed => () => {               /* mulberry32: same waves every load */
     seed = seed + 0x6D2B79F5 | 0;
     let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
     t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
     return ((t ^ t >>> 14) >>> 0) / 4294967296;
   };
-  const smooth = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
   const lerp = (a, b, t) => a + (b - a) * t;
-  const r1 = n => Math.round(n * 10) / 10;
+  const pick = (rnd, [a, b]) => lerp(a, b, rnd());
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-  /* the light phase's content blocks, relative to the stage (hidden ones skipped).
-     measures what each block actually shows (its text, button…), not its box,
-     so a full-width line like the hint only clears the words themselves */
-  function contentBoxes() {
-    const s = stage.getBoundingClientRect();
-    const range = document.createRange();
-    return [...stage.querySelectorAll(PATTERN.keepClearOf)]
-      .map(el => { range.selectNodeContents(el); return range.getBoundingClientRect(); })
-      .filter(e => e.width && e.height)
-      .map(e => ({ l: e.left - s.left, t: e.top - s.top, r: e.right - s.left, b: e.bottom - s.top }));
+  const root = document.createElement('div');
+  root.className = 'belief-waves';
+  root.setAttribute('aria-hidden', 'true');
+  const corners = WAVES.corners.map(c => {
+    const el = document.createElement('div');
+    el.className = `belief-waves__corner belief-waves__corner--${c.name}`;
+    const canvas = document.createElement('canvas');
+    el.append(canvas);
+    root.append(el);
+    return { ...c, el, canvas, ctx: canvas.getContext('2d'), surfaces: [], dots: null, w: 0, h: 0, dpr: 1 };
+  });
+  stage.prepend(root);
+
+  /* seeded surfaces for a corner (same every load, whatever the size) */
+  function surfaces(c) {
+    const rnd = rand(c.seed), n = c.layers, list = [];
+    for (let i = 0; i < n; i++) {
+      const spreadAt = (i - (n - 1) / 2) / Math.max(1, n - 1);              /* −.5 … .5 */
+      list.push({
+        at: c.centre + spreadAt * (1 - WAVES.overlap) * .9 + (rnd() - .5) * .08,   /* share of the corner, across the waves */
+        bend: (rnd() * 2 - 1) * WAVES.curvature,
+        tilt: (c.tilt + (rnd() * 2 - 1) * WAVES.tiltSpread) * Math.PI / 180,
+        amp: pick(rnd, WAVES.amplitude), lam: pick(rnd, WAVES.wavelength),
+        wid: pick(rnd, WAVES.width), str: pick(rnd, WAVES.strength),
+        side: c.outer,                                                      /* which edge is dense */
+        tw: pick(rnd, WAVES.twist),
+        ph: [rnd() * TAU, rnd() * TAU, rnd() * TAU, rnd() * TAU],
+        drift: pick(rnd, WAVES.motion.drift), k: pick(rnd, WAVES.motion.cycle), k2: pick(rnd, WAVES.motion.cycle),
+      });
+    }
+    return list;
   }
 
-  function build(w, h) {
-    const rnd  = rand(PATTERN.seed);
-    const diag = Math.hypot(w, h);
-    const boxes = contentBoxes();
-    const R    = Math.min(Math.max(w * PATTERN.hexRadius.vw / 100, PATTERN.hexRadius.min), PATTERN.hexRadius.max);
-    const hexW = Math.sqrt(3) * R, rowH = 1.5 * R;
+  function layout(c) {
+    const w = c.el.clientWidth, h = c.el.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 3);
+    if (!w || !h) return false;
+    if (w === c.w && h === c.h && dpr === c.dpr && c.dots) return true;
+    c.w = w; c.h = h; c.dpr = dpr;
+    c.canvas.width = Math.round(w * dpr); c.canvas.height = Math.round(h * dpr);
+    if (!c.surfaces.length) c.surfaces = surfaces(c);
+    /* the fixed grid: evenly spaced, alternate rows offset by half a cell */
+    const g = WAVES.spacing, rowH = g * Math.sqrt(3) / 2, pts = [];
+    for (let row = 0, y = g / 2; y < h + g; row++, y += rowH) {
+      for (let col = 0, x = (row & 1 ? g : g / 2); x < w + g; col++, x += g) pts.push(x, y, BAYER[(row & 3) * 4 + (col & 3)]);
+    }
+    c.dots = Float32Array.from(pts);
+    return true;
+  }
 
-    /* 0–1: how much pattern belongs at this point */
-    const weight = (x, y) => {
-      let c = 0;
-      for (const a of PATTERN.anchors) {
-        const d = Math.hypot(x - a.x * w, y - a.y * h);
-        c = Math.max(c, a.strength * (1 - smooth(0, a.radius * diag, d)));
-      }
-      for (const box of boxes) {
-        const dx = Math.max(box.l - x, 0, x - box.r), dy = Math.max(box.t - y, 0, y - box.b);
-        c *= smooth(PATTERN.keepClear, PATTERN.keepClear + PATTERN.keepClearFade, Math.hypot(dx, dy));
-      }
-      return c;
-    };
-
-    /* px from a point to the nearest content block */
-    const boxDist = (x, y) => {
-      let d = Infinity;
-      for (const box of boxes) {
-        d = Math.min(d, Math.hypot(Math.max(box.l - x, 0, x - box.r), Math.max(box.t - y, 0, y - box.b)));
-      }
-      return d;
-    };
-    /* 0–1 opacity multiplier: shapes close to the copy recede (but are still drawn) */
-    const soften = (x, y) =>
-      lerp(PATTERN.softenTo, 1, smooth(PATTERN.keepClear, PATTERN.keepClear + PATTERN.softenNear, boxDist(x, y)));
-    /* a line never enters the clear space, even if its hexagon's centre is outside it */
-    const tooClose = (ax, ay, bx, by) => {
-      for (let i = 0; i <= 4; i++) {
-        const t = i / 4;
-        if (boxDist(ax + (bx - ax) * t, ay + (by - ay) * t) < PATTERN.keepClear) return true;
-      }
-      return false;
-    };
-
-    const edges = new Map();     /* shared edges drawn once */
-    const nodes = new Map();
-    const key = (x, y) => `${Math.round(x)},${Math.round(y)}`;
-    const addEdge = (ax, ay, bx, by, op) => {
-      if (tooClose(ax, ay, bx, by)) return;
-      const k = [key(ax, ay), key(bx, by)].sort().join('|');
-      const e = edges.get(k);
-      if (e) { e.op = Math.max(e.op, op); return; }
-      /* draw from the end nearer the corner, so lines grow inwards */
-      if (weight(bx, by) > weight(ax, ay)) [ax, ay, bx, by] = [bx, by, ax, ay];
-      edges.set(k, { ax, ay, bx, by, op });
-    };
-
-    const verts = (cx, cy) => Array.from({ length: 6 }, (_, i) => {
-      const ang = (Math.PI / 180) * (60 * i - 90);     /* pointy-top */
-      return [cx + R * Math.cos(ang), cy + R * Math.sin(ang)];
+  /* density at a point: every surface's profile ADDED together, so where surfaces
+     overlap it is denser — the dot grows (up to its cap, so gaps stay) and darkens */
+  const SHADES = 6;
+  function draw(c, time, move) {
+    const { ctx, dots, w, h, dpr } = c;
+    const rMax = WAVES.dotMax * WAVES.spacing, rMin = WAVES.dotMin, gam = WAVES.contrast;
+    const span = Math.hypot(w, h);
+    const S = c.surfaces.map(s => {
+      const ca = Math.cos(s.tilt), sa = Math.sin(s.tilt);
+      const across = Math.abs(w * sa) + h * ca;                     /* corner's extent across the waves */
+      const origin = sa < 0 ? 0 : -w * sa;                          /* v at the section's corner side */
+      return {
+        ...s, ca, sa,
+        base: origin + s.at * across + move * s.drift * Math.sin(TAU * time / (20 * s.k2) + s.ph[2]),
+        ph0: s.ph[0] + move * TAU * time / (20 * s.k),
+      };
     });
-
-    const grid = (ox, oy, chance, opScale, withExtras) => {
-      for (let row = -1; row * rowH < h + R; row++) {
-        for (let col = -1; col * hexW < w + hexW; col++) {
-          const cx = col * hexW + (row & 1 ? hexW / 2 : 0) + ox;
-          const cy = row * rowH + oy;
-          const wt = weight(cx, cy);
-          if (wt < .04 || rnd() > chance * wt) continue;
-          const op = lerp(PATTERN.opacity[0], PATTERN.opacity[1], wt) * (.65 + .35 * rnd()) * opScale * soften(cx, cy);
-          const v = verts(cx, cy);
-          for (let i = 0; i < 6; i++) addEdge(v[i][0], v[i][1], v[(i + 1) % 6][0], v[(i + 1) % 6][1], op);
-          if (!withExtras) continue;
-          if (rnd() < PATTERN.cubeChance) {                       /* isometric cube: Y or inverted Y */
-            const spokes = rnd() < .5 ? [1, 3, 5] : [0, 2, 4];
-            spokes.forEach(i => addEdge(cx, cy, v[i][0], v[i][1], op * .9));
-          }
-          v.forEach(([x, y]) => {
-            const k = key(x, y);
-            if (!nodes.has(k) && rnd() < PATTERN.nodeChance * (.5 + wt)) {
-              nodes.set(k, { x, y, r: lerp(PATTERN.nodeRadius[0], PATTERN.nodeRadius[1], rnd() * rnd() * 1.4), op: Math.min(1, op * 1.15) });
-            }
-          });
-        }
+    const paths = Array.from({ length: SHADES }, () => new Path2D());
+    for (let i = 0; i < dots.length; i += 3) {
+      const x = dots[i], y = dots[i + 1];
+      let D = 0;
+      for (const s of S) {
+        const u = x * s.ca + y * s.sa;                        /* along the surface */
+        const v = -x * s.sa + y * s.ca;                       /* across it */
+        /* a curling path: two swings, the second sliding against the first as it drifts */
+        const mid = s.base + s.amp * (Math.sin(TAU * u / s.lam + s.ph0) * .65 + Math.sin(TAU * u / (s.lam * .53) + s.ph[1] + s.ph0 * .6) * .35)
+                    + s.bend * (u / span) ** 2;
+        /* the twist: the ribbon narrows where it turns edge-on, then opens out again */
+        const turn = Math.abs(Math.cos(TAU * u / (s.lam * s.tw) + s.ph[3] + s.ph0 * .5));
+        const half = s.wid * (1 - WAVES.twistDepth + WAVES.twistDepth * turn);
+        const d = (v - mid) / half * s.side;
+        /* dense along one edge, a long soft dissolve on the other */
+        /* big dark dots hard against the outer edge, thinning out inwards; a turned (narrow) stretch is lighter */
+        D += s.str * (.55 + .45 * turn) * (d < 0 ? Math.exp(-((d / .32) ** 2)) : Math.exp(-((d / 1.15) ** 1.6)));
       }
-    };
-    grid(0, 0, PATTERN.density, 1, true);
-    grid(hexW / 2, R / 2, PATTERN.ghostDensity, PATTERN.ghostOpacity, false);
-
-    /* stagger: outer (strong) lines first, inner (faint) last */
-    const dur = parseFloat(getComputedStyle(layer).getPropertyValue('--bp-dur')) || 900;
-    const firstAt = new Map();   /* vertex → earliest delay of a line touching it */
-    const svg = document.createElementNS(SVG_NS, 'svg');
-    svg.setAttribute('viewBox', `0 0 ${r1(w)} ${r1(h)}`);
-    svg.setAttribute('preserveAspectRatio', 'none');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.setAttribute('focusable', 'false');
-    const gLines = document.createElementNS(SVG_NS, 'g');
-    const gNodes = document.createElementNS(SVG_NS, 'g');
-    gLines.setAttribute('stroke-width', PATTERN.strokeWidth);
-
-    for (const e of edges.values()) {
-      const wm = weight((e.ax + e.bx) / 2, (e.ay + e.by) / 2);
-      const d  = Math.round((1 - Math.min(wm, 1)) * PATTERN.stagger + rnd() * PATTERN.jitter);
-      const p = document.createElementNS(SVG_NS, 'path');
-      p.setAttribute('d', `M${r1(e.ax)} ${r1(e.ay)}L${r1(e.bx)} ${r1(e.by)}`);
-      p.setAttribute('pathLength', '1');
-      p.setAttribute('stroke-opacity', e.op.toFixed(3));
-      p.style.setProperty('--d', d + 'ms');
-      gLines.appendChild(p);
-      [key(e.ax, e.ay), key(e.bx, e.by)].forEach(k => firstAt.set(k, Math.min(firstAt.get(k) ?? Infinity, d)));
+      if (D < WAVES.sparse && dots[i + 2] >= Math.pow(D / WAVES.sparse, 1.3)) continue;   /* wider spacing where it's light */
+      const r = rMax * Math.pow(Math.min(1, D / WAVES.saturate), gam);
+      if (r < rMin) continue;
+      const k = Math.min(SHADES - 1, Math.floor(Math.min(1, D / WAVES.shadeAt) * SHADES));
+      paths[k].moveTo(x + r, y);
+      paths[k].arc(x, y, r, 0, TAU);
     }
-    for (const [k, n] of nodes) {
-      if (!firstAt.has(k)) continue;
-      const c = document.createElementNS(SVG_NS, 'circle');
-      c.setAttribute('cx', r1(n.x)); c.setAttribute('cy', r1(n.y)); c.setAttribute('r', r1(n.r));
-      c.setAttribute('fill-opacity', n.op.toFixed(3));
-      c.style.setProperty('--d', Math.round(firstAt.get(k) + dur * PATTERN.nodeAfter) + 'ms');
-      gNodes.appendChild(c);
-    }
-    svg.append(gLines, gNodes);
-    layer.replaceChildren(svg);
-    return PATTERN.stagger + PATTERN.jitter + dur * (1 + PATTERN.nodeAfter) + 500;   /* total draw time */
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    paths.forEach((p, k) => {
+      ctx.globalAlpha = WAVES.shade[0] + (WAVES.shade[1] - WAVES.shade[0]) * (k + 1) / SHADES;
+      ctx.fill(p);
+    });
+    ctx.globalAlpha = 1;
   }
 
-  /* state: hidden → drawing (once) → drawn */
-  let state = 'hidden', inView = false, size = '', doneTimer = 0;
-
-  const render = () => {
-    const w = stage.clientWidth, h = stage.clientHeight;
-    if (!w || !h) return 0;
-    size = `${w}x${h}`;
-    return build(w, h);
+  /* timing: --bw-cycle sets the pace (20s = 1×), --bw-move the movement */
+  const cssNum = (name, fallback) => {
+    const v = getComputedStyle(root).getPropertyValue(name).trim(), n = parseFloat(v);
+    return !isFinite(n) ? fallback : /ms$/.test(v) ? n / 1000 : n;
   };
+  let raf = 0, time = 0, last = 0, inView = false;
+  const running = () => inView && section.classList.contains('is-flipped') && !reduceMotion.matches;
 
-  const draw = () => {
-    if (state !== 'hidden' || !inView || !section.classList.contains('is-flipped')) return;
-    const total = render();
-    if (reduceMotion.matches) { state = 'drawn'; layer.classList.add('is-drawn'); return; }
-    state = 'drawing';
-    void layer.offsetWidth;                 /* start from the hidden state */
-    layer.classList.add('is-drawing');
-    doneTimer = setTimeout(() => {          /* hand over to the static finished state */
-      state = 'drawn';
-      layer.classList.replace('is-drawing', 'is-drawn');
-    }, total);
-  };
+  function paint() {
+    const colour = getComputedStyle(root).color, pace = 20 / cssNum('--bw-cycle', 20), move = cssNum('--bw-move', 1);
+    corners.forEach(c => { if (layout(c)) { c.ctx.fillStyle = colour; draw(c, time * pace, move); } });
+  }
+  function frame(now) {
+    raf = 0;
+    if (!running()) return;
+    const dt = Math.min(100, now - last);
+    if (dt >= 33) {                                  /* ~30 fps is plenty for a slow drift */
+      last = now; time += dt / 1000;
+      paint();
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  function update() {
+    if (!inView) return;
+    if (running()) { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+    else paint();                                    /* still frame (reduced motion, or not flipped yet) */
+  }
 
-  const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
-
-  /* trigger: section on screen (IntersectionObserver) and in its light phase */
-  const io = new IntersectionObserver(entries => {
-    inView = entries.some(e => e.isIntersecting);
-    fontsReady.then(draw);
-  });
+  const io = new IntersectionObserver(entries => { inView = entries.some(e => e.isIntersecting); update(); }, { rootMargin: '200px 0px' });
   io.observe(section);
-  const mo = new MutationObserver(() => fontsReady.then(draw));
+  const mo = new MutationObserver(update);
   mo.observe(section, { attributes: true, attributeFilter: ['class'] });
-
-  /* responsive: rebuild for the new size; once started, show it finished */
-  let resizeTimer = 0;
-  const ro = new ResizeObserver(() => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      if (state === 'hidden' || `${stage.clientWidth}x${stage.clientHeight}` === size) return;
-      clearTimeout(doneTimer);
-      render();
-      state = 'drawn';
-      layer.classList.remove('is-drawing');
-      layer.classList.add('is-drawn');
-    }, 150);
-  });
-  ro.observe(stage);
+  const ro = new ResizeObserver(() => { if (inView && !raf) paint(); });
+  corners.forEach(c => ro.observe(c.el));
 
   addEventListener('pagehide', e => {
     if (e.persisted) return;
     io.disconnect(); mo.disconnect(); ro.disconnect();
-    clearTimeout(doneTimer); clearTimeout(resizeTimer);
+    if (raf) cancelAnimationFrame(raf);
   });
 })();

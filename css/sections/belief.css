@@ -7,8 +7,8 @@
 .belief {
   --reveal-scroll: 200svh;   /* scroll spent darkening-in the copy */
   --flip-scroll:    90svh;   /* scroll spent on the light-mode answer */
-  --belief-bg:   #1f1f1f;    /* dark, but short of stark black */
-  --belief-text: #f2f0ed;
+  --belief-bg:   #171717;    /* dark, but short of stark black (was #1f1f1f) */
+  --belief-text: #d9d7d4;   /* soft off-white, easier on the eye (was #f2f0ed) */
   --belief-mute: #9a9a9a;
   position: relative;
   height: calc(100svh + var(--reveal-scroll) + var(--flip-scroll));
@@ -64,61 +64,56 @@
   to   { opacity: 0;   transform: translate(-50%, -50%) scale(.55); }
 }
 
-/* ---------- light-mode geometric background (built by js/sections/belief.js, block 5) ----------
+/* ---------- light-mode halftone waves (built by js/sections/belief.js, block 5) ----------
    decorative only: behind everything in the stage (z-index -1 inside the
-   isolated stage), never takes clicks, never affects layout. fades in with
-   the light phase; the lines draw themselves in once, then stay. */
-.belief-pattern {
-  --bp-color: #8f8f8f;       /* line + dot colour (per-element opacity is set by the script) */
-  --bp-dur: 900ms;           /* draw time per line — the script also reads this */
+   isolated stage), never takes clicks, never affects layout. two corner
+   compositions of overlapping halftone wave layers that drift slowly; each
+   corner fades out towards the centre, so there are no visible edges.
+   wave shapes (layers, dots, width, curvature, overlap) are set in WAVES in the script. */
+.belief-waves {
+  --bw-color: #7a7a7a;                         /* dot colour — medium grey */
+  --bw-opacity: .75;                           /* overall strength (dark areas come from bigger dots, not opacity) */
+  --bw-width: clamp(220px, 32%, 620px);        /* corner coverage: share of the section width… */
+  --bw-height: clamp(200px, 50%, 560px);       /* …and height */
+  --bw-fade: 97%;                              /* where a corner has faded out (100% = its inner edges) */
+  --bw-cycle: 20s;                             /* base drift time; surfaces run at ~0.75–1.25× this */
+  --bw-move: 1;                                /* movement: 0 = still, 2 = twice the drift */
   position: absolute;
   inset: 0;
   z-index: -1;
-  overflow: hidden;          /* clips the pattern inside its own layer only */
+  overflow: hidden;          /* stays inside the section: no overflow, no scrollbars */
   pointer-events: none;
+  color: var(--bw-color);
   opacity: 0;
   transition: opacity .5s ease;
 }
-.belief.is-flipped .belief-pattern { opacity: 1; }
+.belief.is-flipped .belief-waves { opacity: var(--bw-opacity); }
 
-.belief-pattern svg { display: block; width: 100%; height: 100%; }
+.belief-waves__corner {
+  position: absolute;
+  width: var(--bw-width);
+  height: var(--bw-height);
+}
+.belief-waves__corner--tl {
+  top: 0; left: 0;
+  -webkit-mask-image: radial-gradient(ellipse farthest-side at 0 0, #000 35%, transparent var(--bw-fade));
+          mask-image: radial-gradient(ellipse farthest-side at 0 0, #000 35%, transparent var(--bw-fade));
+}
+.belief-waves__corner--br {
+  right: 0; bottom: 0;
+  -webkit-mask-image: radial-gradient(ellipse farthest-side at 100% 100%, #000 35%, transparent var(--bw-fade));
+          mask-image: radial-gradient(ellipse farthest-side at 100% 100%, #000 35%, transparent var(--bw-fade));
+}
 
-.belief-pattern path {
-  fill: none;
-  stroke: var(--bp-color);
-  stroke-linecap: butt;
-  stroke-dasharray: 1;       /* every path has pathLength="1" */
-  stroke-dashoffset: 1;      /* hidden until drawn */
-}
-.belief-pattern circle {
-  fill: var(--bp-color);
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.belief-pattern.is-drawing path {
-  animation: bp-draw var(--bp-dur) cubic-bezier(.45, 0, .2, 1) forwards;
-  animation-delay: var(--d, 0ms);
-}
-.belief-pattern.is-drawing circle {
-  animation: bp-dot .45s cubic-bezier(.3, 1.4, .5, 1) forwards;
-  animation-delay: var(--d, 0ms);
-}
-.belief-pattern.is-drawn path   { stroke-dashoffset: 0; }
-.belief-pattern.is-drawn circle { opacity: 1; }
-
-@keyframes bp-draw { to { stroke-dashoffset: 0; } }
-@keyframes bp-dot {
-  from { opacity: 0; transform: scale(.3); }
-  to   { opacity: 1; transform: scale(1); }
+/* one canvas per corner: a fixed dot grid, drawn by the script */
+.belief-waves__corner canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* completed pattern, no drawing, no fade */
-  .belief-pattern        { transition: none; }
-  .belief-pattern path   { stroke-dashoffset: 0; animation: none !important; }
-  .belief-pattern circle { opacity: 1; animation: none !important; }
+  .belief-waves { transition: none; }           /* the script draws one still frame */
 }
 
 /* "move your cursor for a surprise :)" — muted hint pinned near the bottom of
@@ -144,16 +139,18 @@
 }
 .belief.is-flipped .belief-hint { opacity: 1; }
 
+/* the cursor trail is switched off (js/sections/belief.js, block 2), so its hint stays hidden.
+   to bring both back, set ENABLED there to true and uncomment this:
 @media (min-width: 721px) and (hover: hover) and (pointer: fine) {
   .belief-hint { display: block; }
-}
+} */
 
 .belief-phase {
   grid-area: 1 / 1;
   transition: opacity .5s ease;
 }
 /* each phase keeps its own ink, so the one fading out never changes colour */
-.belief-phase.is-dark  { --belief-text: #f2f0ed;     --belief-mute: #9a9a9a; }
+.belief-phase.is-dark  { --belief-text: #d9d7d4;     --belief-mute: #9a9a9a; }
 .belief-phase.is-light { --belief-text: var(--ink);  --belief-mute: var(--ink-3); }
 
 .belief-phase.is-light { opacity: 0; pointer-events: none; }
