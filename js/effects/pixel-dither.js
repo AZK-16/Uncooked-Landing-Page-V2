@@ -177,7 +177,9 @@ function render(T, force) {
   const st = T.st, host = T.media;
   const box = host.getBoundingClientRect();
   if (box.width < 2 || box.height < 2) return;
-  const orient = (getComputedStyle(host).getPropertyValue('--fc-dither-edge').trim() || 'top');
+  const cs = getComputedStyle(host);
+  const orient = (cs.getPropertyValue('--fc-dither-edge').trim() || 'top');
+  const depthCss = parseFloat(cs.getPropertyValue('--fc-dither-depth'));   // optional per-layout override, px
   const vertical = orient === 'top' || orient === 'bottom';
   const dpr = dprNow();
   const extAvail = gapToText(T, orient, box);
@@ -185,14 +187,14 @@ function render(T, force) {
   // exactly on the screen's — never resampled, so the dots stay crisp
   const frac = v => v - Math.floor(v);
   const fx = frac((box.left + scrollX) * dpr), fy = frac((box.top + scrollY) * dpr);
-  const key = [box.width, box.height, dpr, extAvail, orient, T.version, fx.toFixed(2), fy.toFixed(2)].join('|');
+  const key = [box.width, box.height, dpr, extAvail, orient, depthCss, T.version, fx.toFixed(2), fy.toFixed(2)].join('|');
   if (!force && key === T.lastKey) return;
   T.lastKey = key;
   const mk = T.motion.k, time = T.motion.time;   // hover motion: 0 = still
 
   const L = vertical ? box.width : box.height;
   const D = vertical ? box.height : box.width;
-  const depth = st.depth, sc = st.scale / 100, seed = st.seed | 0;
+  const depth = depthCss > 0 ? depthCss : st.depth, sc = st.scale / 100, seed = st.seed | 0;
   const det = st.detached / 100, sv = st.sizeVar / 100, op = st.opacity / 100, rn = st.randomness / 100;
   const A = (st.irregularity / 100) * (0.9 * depth + 10);
   const R = 0.5 * depth + 10;

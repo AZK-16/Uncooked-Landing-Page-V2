@@ -235,6 +235,7 @@
     --fc-media-ratio: auto;
     --fc-media-min-h: 200px;
     --fc-media-gap: 20px;
+    --fc-dither-depth: 48px;   /* shorter transition on the short phone image (default 81px, js/effects/pixel-dither.js) */
     flex-direction: column;
     align-items: center;
   }
