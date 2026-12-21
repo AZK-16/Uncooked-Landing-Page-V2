@@ -18,8 +18,9 @@
 .accordion {
   /* layout */
   --acc-max-w: 942px;                     /* width of the list */
-  --acc-line: 1px solid var(--line-soft); /* divider above and between rows */
-  --acc-line-top-color: var(--line-soft); /* colour of the very first divider */
+  --acc-line-color: #dcdcdc;              /* dividers (was #e8e8e8) */
+  --acc-line: 1px solid var(--acc-line-color); /* divider above and between rows */
+  --acc-line-top-color: var(--acc-line-color); /* colour of the very first divider */
 
   /* question row */
   --acc-q-size: 21.4px;
@@ -34,8 +35,8 @@
 
   /* chevron (two borders, rotated) */
   --acc-chev-size: 10.7px;
-  --acc-chev-stroke: 1.5px;
-  --acc-chev-color: var(--ink-3);
+  --acc-chev-stroke: 1.75px;              /* was 1.5px */
+  --acc-chev-color: var(--ink-2);         /* was var(--ink-3) */
 
   /* answer */
   --acc-a-size: 16.6px;
