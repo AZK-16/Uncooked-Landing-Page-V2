@@ -1,0 +1,137 @@
+/* =========================================================================
+   accordion — shared question / answer rows (used by the faqs).
+   markup, per item (the script adds ids, aria wiring and an inner wrapper):
+
+     <div class="accordion" data-accordion="single">
+       <div class="accordion__item">
+         <button class="accordion__trigger" type="button">question</button>
+         <div class="accordion__panel"><p>answer</p></div>
+       </div>
+       …
+     </div>
+
+   behaviour: js/components/accordion.js ("single" = one panel open at a time).
+   every visual knob is a custom property on .accordion below; override any of
+   them on a section's own class to restyle just that accordion.
+   ========================================================================= */
+
+.accordion {
+  /* layout */
+  --acc-max-w: 942px;                     /* width of the list */
+  --acc-line: 1px solid var(--line-soft); /* divider above and between rows */
+  --acc-line-top-color: var(--line-soft); /* colour of the very first divider */
+
+  /* question row */
+  --acc-q-size: 21.4px;
+  --acc-q-weight: 500;
+  --acc-q-tracking: -.01em;
+  --acc-q-color: var(--ink);
+  --acc-q-pad: 23.5px 4px;                /* vertical  horizontal */
+  --acc-q-gap: 24px;                      /* question text ↔ chevron */
+  --acc-hover-opacity: .62;
+  --acc-focus-ring: 2px solid var(--ink);
+  --acc-focus-offset: 3px;
+
+  /* chevron (two borders, rotated) */
+  --acc-chev-size: 10.7px;
+  --acc-chev-stroke: 1.5px;
+  --acc-chev-color: var(--ink-3);
+
+  /* answer */
+  --acc-a-size: 16.6px;
+  --acc-a-leading: 1.6;
+  --acc-a-weight: 500;
+  --acc-a-color: var(--ink-2);
+  --acc-a-max-w: 813px;
+  --acc-a-pad: 2px 56px 25.7px 4px;       /* top right bottom left */
+
+  /* motion */
+  --acc-dur: .3s;                         /* panel open / close */
+  --acc-chev-dur: .28s;                   /* chevron flip */
+  --acc-ease: ease;
+
+  max-width: var(--acc-max-w);
+  margin: 0 auto;
+  border-top: var(--acc-line);
+  border-top-color: var(--acc-line-top-color);
+}
+
+.accordion__item {
+  border-bottom: var(--acc-line);
+}
+
+.accordion__trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--acc-q-gap);
+  padding: var(--acc-q-pad);
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: var(--acc-q-size);
+  font-weight: var(--acc-q-weight);
+  letter-spacing: var(--acc-q-tracking);
+  color: var(--acc-q-color);
+  text-align: left;
+  cursor: pointer;
+  transition: opacity .2s var(--acc-ease);
+}
+.accordion__trigger:hover { opacity: var(--acc-hover-opacity); }
+.accordion__trigger:focus-visible {
+  outline: var(--acc-focus-ring);
+  outline-offset: var(--acc-focus-offset);
+}
+
+/* chevron — points down, flips up when open */
+.accordion__trigger::after {
+  content: "";
+  flex: 0 0 auto;
+  width: var(--acc-chev-size);
+  height: var(--acc-chev-size);
+  margin-top: -5px;
+  border-right: var(--acc-chev-stroke) solid var(--acc-chev-color);
+  border-bottom: var(--acc-chev-stroke) solid var(--acc-chev-color);
+  transform: rotate(45deg);
+  transition: transform var(--acc-chev-dur) var(--acc-ease), margin var(--acc-chev-dur) var(--acc-ease);
+}
+.accordion__item.is-open .accordion__trigger::after {
+  margin-top: 4px;
+  transform: rotate(225deg);
+}
+
+/* 0fr -> 1fr animates the panel open without hard-coding a height */
+.accordion__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--acc-dur) var(--acc-ease);
+}
+.accordion__item.is-open .accordion__panel { grid-template-rows: 1fr; }
+.accordion__panel > * { overflow: hidden; min-height: 0; }
+
+.accordion__panel p {
+  margin: 0;
+  padding: var(--acc-a-pad);
+  max-width: var(--acc-a-max-w);
+  font-size: var(--acc-a-size);
+  line-height: var(--acc-a-leading);
+  font-weight: var(--acc-a-weight);
+  color: var(--acc-a-color);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .accordion__panel,
+  .accordion__trigger::after { transition: none; }
+}
+
+/* phone */
+@media (max-width: 720px) {
+  .accordion {
+    --acc-line-top-color: var(--line);
+    --acc-q-pad: 21.4px 0;
+    --acc-q-gap: 16px;
+    --acc-q-size: 19.3px;
+    --acc-a-pad: 0 28px 21.4px 0;
+  }
+}

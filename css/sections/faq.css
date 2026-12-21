@@ -1,0 +1,44 @@
+/* =========================================================================
+   faqs — centred title on top, divider rows underneath (copied from
+   wireframes.html). the rows themselves are the shared accordion component.
+   type scaled to match the other sections: heading +12% (same as the
+   mission / "our difference" titles), questions + answers +7%, measures
+   widened to suit.
+   ========================================================================= */
+
+.faq {
+  padding: 96px 0 104px;     /* the closer's top padding pairs with this bottom */
+}
+
+.faq-inner {
+  max-width: 1240px;         /* title gets the full width; the list is narrower */
+  margin: 0 auto;
+  padding: 0 clamp(20px, 4vw, 48px);
+}
+
+.faq-inner h2 {
+  margin: 0 0 clamp(38.5px, 5.35vw, 60px);     /* +7%, was clamp(36px, 5vw, 56px) */
+  text-align: center;
+  text-wrap: balance;
+  font-family: var(--sans);
+  font-size: clamp(33.6px, 7.17vw, 87.4px);    /* +12%, was clamp(30px, 6.4vw, 78px) */
+  line-height: 1.02;
+  letter-spacing: -.045em;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* the question / answer rows are the shared accordion component:
+     styles     css/components/accordion.css
+     behaviour  js/components/accordion.js
+   the list's width, type, dividers, chevron, motion and phone sizes all live there. */
+
+/* phone */
+@media (max-width: 720px) {
+  .faq { padding: 72px 0 84px; }
+  .faq-inner h2 {
+    margin-bottom: 30px;                        /* +7%, was 28px */
+    font-size: clamp(33.6px, 8.29vw, 47px);    /* +12%, was clamp(30px, 7.4vw, 42px) */
+    text-wrap: balance;                         /* one line, two if it must */
+  }
+}

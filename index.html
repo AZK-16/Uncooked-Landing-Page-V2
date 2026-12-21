@@ -14,12 +14,106 @@
 <link rel="stylesheet" href="css/components/button.css" />
 <link rel="stylesheet" href="css/components/feature-card.css" />
 <link rel="stylesheet" href="css/components/horizon-scene.css" />
+<link rel="stylesheet" href="css/components/accordion.css" />
 <link rel="stylesheet" href="css/sections/stubs.css" />
 <link rel="stylesheet" href="css/sections/belief.css" />
 <link rel="stylesheet" href="css/sections/difference.css" />
 <link rel="stylesheet" href="css/sections/mission.css" />
+<link rel="stylesheet" href="css/sections/faq.css" />
 <link rel="stylesheet" href="css/sections/closer.css" />
 <link rel="stylesheet" href="css/sections/footer.css" />
+
+<!-- FAQ structured data (schema.org FAQPage) for search results.
+     must match the visible FAQ in #faqs word for word: when a question or answer
+     changes there, change it here too (same order). -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "what does the 7 day answer actually mean?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "apply to any partner role and the startup replies within 7 days. a real answer, and a reason if it's a no. partner roles are the startups that hire through uncooked. the tracker's 6,000+ external jobs work differently: you apply to those direct on the company's own site, so the 7 days doesn't cover them."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "what's a partner role?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "a role at a startup that hires through uncooked. every partner application gets an answer within 7 days. tracker roles are external, so you apply direct on the company's own site."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "what happens after I apply?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "you'll see your application is under review. the startup can see everyone who applies, and we highlight the strongest fits. shortlisted? a real person at the startup takes it from there. if it's a no, you'll get a reason. we also put forward people we think are strong fits, even if they haven't applied."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "who's already joined?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "students and grads from 70+ universities across the UK and beyond. Oxbridge, Imperial, Leicester, Manchester, Liverpool and more. we don't filter by university. if you can show what you can do, you're in."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "is it free?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "yes. free for candidates, always. startups pay to hire. you never pay to apply."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "do I need a CV or experience?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "no CV to apply. you start from your LinkedIn, GitHub or CV and we build your profile. then you record one intro video and take one platform test of about 2 hours, once. redo it whenever you want to improve. a uni project, a side project, a hackathon build, a campaign you ran, a society you grew. if you did it and can explain it, it counts."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "what if I don't meet the bar yet?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "you'll see exactly where to improve, and you can retake the test whenever you're ready. in the meantime you keep matching to tracker roles, and the tracker's 6,000+ roles stay open to you. we'll also point you to smaller startups and student startups where you can build more proof. partner roles open up once you meet the bar."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "what kind of roles and startups?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "early stage, VC backed startups, mostly on project based roles across software, marketing, design, hardware and ops. early career to mid career, including experienced startup operators. year five responsibility in year one."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "what if I don't get matched straight away?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "roles come to you as they open, and we ping you by phone or email when one fits. in the meantime the tracker is live with 6,000+ roles you can apply to today."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "what happens to my video and my work?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "founders see it when you apply to their role. we never sell it and never share it with anyone else. we use it to match you better and improve the platform. private work can be redacted, or shared with access you control. delete it whenever you want."
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body>
 
@@ -151,7 +245,67 @@
       </div>
     </section>
     <section class="stub" id="testimonials" aria-label="testimonials"><span>testimonials</span></section>
-    <section class="stub" id="faqs" aria-label="faqs"><span>faqs</span></section>
+    <!-- ===== faqs — centred title, accordion underneath ===== -->
+    <section class="faq" id="faqs" aria-label="frequently asked questions">
+      <div class="faq-inner">
+
+        <h2>frequently asked questions</h2>
+
+        <!-- each item: question in the button, answer in the panel. ids + aria are wired
+             by js/components/accordion.js. keep in step with the FAQ JSON-LD in <head>. -->
+        <div class="accordion faq-list" id="faq-list" data-accordion="single">
+          <div class="accordion__item">
+            <button class="accordion__trigger" type="button">what does the 7 day answer actually mean?</button>
+            <div class="accordion__panel"><p>apply to any partner role and the startup replies within 7 days. a real answer, and a reason if it's a no. partner roles are the startups that hire through uncooked. the tracker's 6,000+ external jobs work differently: you apply to those direct on the company's own site, so the 7 days doesn't cover them.</p></div>
+          </div>
+
+          <div class="accordion__item">
+            <button class="accordion__trigger" type="button">what's a partner role?</button>
+            <div class="accordion__panel"><p>a role at a startup that hires through uncooked. every partner application gets an answer within 7 days. tracker roles are external, so you apply direct on the company's own site.</p></div>
+          </div>
+
+          <div class="accordion__item">
+            <button class="accordion__trigger" type="button">what happens after I apply?</button>
+            <div class="accordion__panel"><p>you'll see your application is under review. the startup can see everyone who applies, and we highlight the strongest fits. shortlisted? a real person at the startup takes it from there. if it's a no, you'll get a reason. we also put forward people we think are strong fits, even if they haven't applied.</p></div>
+          </div>
+
+          <div class="accordion__item">
+            <button class="accordion__trigger" type="button">who's already joined?</button>
+            <div class="accordion__panel"><p>students and grads from 70+ universities across the UK and beyond. Oxbridge, Imperial, Leicester, Manchester, Liverpool and more. we don't filter by university. if you can show what you can do, you're in.</p></div>
+          </div>
+
+          <div class="accordion__item">
+            <button class="accordion__trigger" type="button">is it free?</button>
+            <div class="accordion__panel"><p>yes. free for candidates, always. startups pay to hire. you never pay to apply.</p></div>
+          </div>
+
+          <div class="accordion__item">
+            <button class="accordion__trigger" type="button">do I need a CV or experience?</button>
+            <div class="accordion__panel"><p>no CV to apply. you start from your LinkedIn, GitHub or CV and we build your profile. then you record one intro video and take one platform test of about 2 hours, once. redo it whenever you want to improve. a uni project, a side project, a hackathon build, a campaign you ran, a society you grew. if you did it and can explain it, it counts.</p></div>
+          </div>
+
+          <div class="accordion__item">
+            <button class="accordion__trigger" type="button">what if I don't meet the bar yet?</button>
+            <div class="accordion__panel"><p>you'll see exactly where to improve, and you can retake the test whenever you're ready. in the meantime you keep matching to tracker roles, and the tracker's 6,000+ roles stay open to you. we'll also point you to smaller startups and student startups where you can build more proof. partner roles open up once you meet the bar.</p></div>
+          </div>
+
+          <div class="accordion__item">
+            <button class="accordion__trigger" type="button">what kind of roles and startups?</button>
+            <div class="accordion__panel"><p>early stage, VC backed startups, mostly on project based roles across software, marketing, design, hardware and ops. early career to mid career, including experienced startup operators. year five responsibility in year one.</p></div>
+          </div>
+
+          <div class="accordion__item">
+            <button class="accordion__trigger" type="button">what if I don't get matched straight away?</button>
+            <div class="accordion__panel"><p>roles come to you as they open, and we ping you by phone or email when one fits. in the meantime the tracker is live with 6,000+ roles you can apply to today.</p></div>
+          </div>
+
+          <div class="accordion__item">
+            <button class="accordion__trigger" type="button">what happens to my video and my work?</button>
+            <div class="accordion__panel"><p>founders see it when you apply to their role. we never sell it and never share it with anyone else. we use it to match you better and improve the platform. private work can be redacted, or shared with access you control. delete it whenever you want.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
     <!-- ===== closer — copy left, image right ===== -->
     <section class="closer" id="closer" aria-label="get seen">
       <div class="closer-card">
@@ -218,6 +372,8 @@
   <script src="js/effects/pixel-dither.js"></script>
   <!-- mission: scroll-drawn wave + paragraph fade -->
   <script src="js/sections/mission.js"></script>
+  <!-- shared accordion (the faqs): one panel open at a time -->
+  <script src="js/components/accordion.js"></script>
 
 </body>
 </html>
