@@ -64,56 +64,53 @@
   to   { opacity: 0;   transform: translate(-50%, -50%) scale(.55); }
 }
 
-/* ---------- light-mode halftone waves (built by js/sections/belief.js, block 5) ----------
+/* ---------- light-mode flowing dot field (built by js/sections/belief.js, block 5) ----------
    decorative only: behind everything in the stage (z-index -1 inside the
-   isolated stage), never takes clicks, never affects layout. two corner
-   compositions of overlapping halftone wave layers that drift slowly; each
-   corner fades out towards the centre, so there are no visible edges.
-   wave shapes (layers, dots, width, curvature, overlap) are set in WAVES in the script. */
-.belief-waves {
-  --bw-color: #7a7a7a;                         /* dot colour — medium grey */
-  --bw-opacity: .75;                           /* overall strength (dark areas come from bigger dots, not opacity) */
-  --bw-width: clamp(220px, 32%, 620px);        /* corner coverage: share of the section width… */
-  --bw-height: clamp(200px, 50%, 560px);       /* …and height */
-  --bw-fade: 97%;                              /* where a corner has faded out (100% = its inner edges) */
-  --bw-cycle: 20s;                             /* base drift time; surfaces run at ~0.75–1.25× this */
-  --bw-move: 1;                                /* movement: 0 = still, 2 = twice the drift */
+   isolated stage), never takes clicks, never affects layout. one canvas per
+   corner; each corner fades out towards the centre, so there are no edges.
+   the field itself (grid spacing, dot sizes, bend, undulations) is set in FIELD in the script. */
+.belief-dots {
+  --bd-color: #6f6f6f;                         /* dot colour */
+  --bd-opacity: .7;                            /* overall strength */
+  --bd-width: clamp(240px, 34%, 640px);        /* corner coverage: share of the section width… */
+  --bd-height: clamp(220px, 55%, 600px);       /* …and height */
+  --bd-fade: 97%;                              /* where a corner has faded out (100% = its inner edges) */
+  --bd-cycle: 20s;                             /* base pace; each undulation runs at ~0.8–1.25× this */
+  --bd-move: 1;                                /* movement: 0 = still, 2 = twice the bend and drift */
   position: absolute;
   inset: 0;
   z-index: -1;
   overflow: hidden;          /* stays inside the section: no overflow, no scrollbars */
   pointer-events: none;
-  color: var(--bw-color);
+  color: var(--bd-color);
   opacity: 0;
   transition: opacity .5s ease;
 }
-.belief.is-flipped .belief-waves { opacity: var(--bw-opacity); }
+.belief.is-flipped .belief-dots { opacity: var(--bd-opacity); }
 
-.belief-waves__corner {
+.belief-dots__corner {
   position: absolute;
-  width: var(--bw-width);
-  height: var(--bw-height);
+  width: var(--bd-width);
+  height: var(--bd-height);
 }
-.belief-waves__corner--tl {
+.belief-dots__corner--tl {
   top: 0; left: 0;
-  -webkit-mask-image: radial-gradient(ellipse farthest-side at 0 0, #000 35%, transparent var(--bw-fade));
-          mask-image: radial-gradient(ellipse farthest-side at 0 0, #000 35%, transparent var(--bw-fade));
+  -webkit-mask-image: radial-gradient(ellipse farthest-side at 0 0, #000 30%, transparent var(--bd-fade));
+          mask-image: radial-gradient(ellipse farthest-side at 0 0, #000 30%, transparent var(--bd-fade));
 }
-.belief-waves__corner--br {
+.belief-dots__corner--br {
   right: 0; bottom: 0;
-  -webkit-mask-image: radial-gradient(ellipse farthest-side at 100% 100%, #000 35%, transparent var(--bw-fade));
-          mask-image: radial-gradient(ellipse farthest-side at 100% 100%, #000 35%, transparent var(--bw-fade));
+  -webkit-mask-image: radial-gradient(ellipse farthest-side at 100% 100%, #000 30%, transparent var(--bd-fade));
+          mask-image: radial-gradient(ellipse farthest-side at 100% 100%, #000 30%, transparent var(--bd-fade));
 }
-
-/* one canvas per corner: a fixed dot grid, drawn by the script */
-.belief-waves__corner canvas {
+.belief-dots__corner canvas {
   display: block;
   width: 100%;
   height: 100%;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .belief-waves { transition: none; }           /* the script draws one still frame */
+  .belief-dots { transition: none; }           /* the script draws one still frame */
 }
 
 /* "move your cursor for a surprise :)" — muted hint pinned near the bottom of

@@ -4,7 +4,7 @@
    2. grey logo circles trail the cursor in the light phase
    3. rough-notation circle (or underline) on "cooked" in the dark title
    4. rough-notation circles / underline in the body copy, synced to the reveal
-   5. light-mode halftone waves in two corners (gently drifting)
+   5. light-mode flowing dot field in two corners (gently breathing)
    ============================================================ */
 
 /* ---- 1. scroll reveal + flip ---- */
@@ -374,166 +374,118 @@
   });
 })();
 
-/* ---- 5. light-mode halftone waves ----
-   broad, gently sweeping wave surfaces in the top-left and bottom-right corners,
-   printed as ONE fixed halftone grid per corner: the surfaces are added into a
-   single density field first, then each dot's radius follows that density —
-   big dots where surfaces are dense, smaller and smaller dots as they dissolve.
-   dots never grow past their cell, so there is always a gap between them.
-   the grid never moves; the surfaces drift slowly, so the dots swell and shrink.
-   drawn on one canvas per corner, behind everything in the stage.
-   shape knobs are in WAVES below; colour, opacity, corner size, fade, speed and
-   movement are CSS variables on .belief-waves in belief.css.
+/* ---- 5. light-mode flowing dot field ----
+   a calm point-field in the top-left and bottom-right corners: an even grid
+   of dots laid on a soft, curving surface. the surface is a smooth height
+   field; it bends the grid (rows bunch up and spread out) and sets each dot's
+   size and shade — raised areas get larger, darker dots, low areas smaller,
+   lighter, more diffuse ones. every dot belongs to a fixed grid point; the
+   surface slowly breathes and drifts, so the dots glide and swell smoothly.
+   one canvas per corner, behind everything in the stage.
+   field knobs are in FIELD below; colour, opacity, corner size, fade, speed
+   and movement are CSS variables on .belief-dots in belief.css.
    reduced motion: one still frame. */
 (() => {
   const section = document.getElementById('our-belief');
   const stage   = section && section.querySelector('.belief-stage');
   if (!stage) return;
 
-  const WAVES = {
-    corners: [                          /* asymmetrical on purpose: own seed, surfaces, tilt, height */
-      /* tilt: degrees, negative = rising to the right (left edge → top edge, bottom edge → right edge).
-         centre: where the surfaces cross the corner, 0 = the section's corner … 1 = the far inner corner */
-      /* outer: which side of each ribbon carries the big dark dots — the side facing the corner */
-      { name: 'tl', seed: 7,  layers: 4, tilt: -40, centre: .4, outer: 1 },
-      { name: 'br', seed: 31, layers: 3, tilt: -37, centre: .6, outer: -1 },
+  const FIELD = {
+    corners: [                        /* asymmetrical: own seed, flow direction and scale */
+      { name: 'tl', seed: 5,  flow: -35, scale: 1 },
+      { name: 'br', seed: 19, flow: -60, scale: 1.2 },
     ],
-    spacing: 7,                         /* px between dots — one even grid per corner */
-    dotMax: .4,                         /* biggest dot radius, × spacing (keep under .5 so dots never touch) */
-    dotMin: .35,                        /* px — smaller dots are left out */
-    contrast: 1.2,                      /* >1 = dense areas stand out more from the dissolving ones */
-    width: [34, 78],                    /* px half-thickness of a wave surface (min, max) */
-    amplitude: [30, 72],                /* px a ribbon swings from side to side (min, max) */
-    wavelength: [360, 720],             /* px between its turns (min, max) */
-    twist: [.65, 1.3],                  /* how often a ribbon turns edge-on (narrows) — × its wavelength */
-    twistDepth: .7,                     /* 0 = flat band, 1 = narrows to almost nothing where it turns */
-    sparse: .55,                        /* below this density dots also thin out (structured, not random) */
-    tiltSpread: 11,                     /* ± degrees between surfaces, so they cross instead of running parallel */
-    curvature: 70,                      /* ± px a surface bows over the corner */
-    saturate: 1.05,                     /* combined density at which dots reach full size */
-    shade: [.55, 1],                    /* dot colour strength: a lone surface → where several overlap */
-    shadeAt: 1.5,                       /* combined density that gets the darkest colour */
-    overlap: .55,                       /* 0 = surfaces spread out, 1 = stacked on each other */
-    strength: [.7, 1],                 /* how dense each surface is at its core */
-    motion: {                           /* per surface; each picks its own value in the range */
-      drift: [6, 16],                   /* px the surface rises and falls */
-      cycle: [.75, 1.25],               /* × --bw-cycle (20s) → about 15–25s per cycle */
-    },
+    spacing: 11,                      /* px between grid points (before the surface bends them) */
+    dotMax: 2.4,                      /* px radius of the largest dots */
+    dotMin: .4,                       /* px radius of the smallest dots */
+    shade: [.2, 1],                   /* dot colour strength: low areas → raised areas */
+    bend: 30,                         /* px the surface pushes dots along the flow (keep < spacing × 2) */
+    sway: 12,                         /* px of gentle sideways drift across the flow */
+    waves: [                          /* the surface: a few long, soft undulations (wavelength px, weight) */
+      { length: 380, weight: .6,  turn: 0 },
+      { length: 560, weight: .28, turn: 38 },
+      { length: 240, weight: .12, turn: -52 },
+    ],
+    breathe: .18,                     /* ± share the bending swells and settles */
+    cycle: [.8, 1.25],                /* × --bd-cycle (20s): each undulation's own pace */
   };
 
   const TAU = Math.PI * 2;
-  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);   /* ordered thinning */
-  const rand = seed => () => {               /* mulberry32: same waves every load */
+  const rand = seed => () => {               /* mulberry32: same field every load */
     seed = seed + 0x6D2B79F5 | 0;
     let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
     t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
     return ((t ^ t >>> 14) >>> 0) / 4294967296;
   };
-  const lerp = (a, b, t) => a + (b - a) * t;
-  const pick = (rnd, [a, b]) => lerp(a, b, rnd());
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const SHADES = 6;
 
   const root = document.createElement('div');
-  root.className = 'belief-waves';
+  root.className = 'belief-dots';
   root.setAttribute('aria-hidden', 'true');
-  const corners = WAVES.corners.map(c => {
+  const corners = FIELD.corners.map(c => {
     const el = document.createElement('div');
-    el.className = `belief-waves__corner belief-waves__corner--${c.name}`;
+    el.className = `belief-dots__corner belief-dots__corner--${c.name}`;
     const canvas = document.createElement('canvas');
     el.append(canvas);
     root.append(el);
-    return { ...c, el, canvas, ctx: canvas.getContext('2d'), surfaces: [], dots: null, w: 0, h: 0, dpr: 1 };
+    /* this corner's own undulations: direction, phase and pace, seeded */
+    const rnd = rand(c.seed);
+    const waves = FIELD.waves.map(w => {
+      const a = (c.flow + 90 + w.turn + (rnd() - .5) * 20) * Math.PI / 180;
+      return { kx: Math.cos(a) * TAU / (w.length * c.scale), ky: Math.sin(a) * TAU / (w.length * c.scale),
+               weight: w.weight, ph: rnd() * TAU, pace: FIELD.cycle[0] + (FIELD.cycle[1] - FIELD.cycle[0]) * rnd(),
+               dir: rnd() < .5 ? -1 : 1 };
+    });
+    const f = c.flow * Math.PI / 180;
+    return { ...c, el, canvas, ctx: canvas.getContext('2d'), waves, fx: Math.cos(f), fy: Math.sin(f),
+             breathPh: rnd() * TAU, grid: null, w: 0, h: 0, dpr: 1 };
   });
   stage.prepend(root);
 
-  /* seeded surfaces for a corner (same every load, whatever the size) */
-  function surfaces(c) {
-    const rnd = rand(c.seed), n = c.layers, list = [];
-    for (let i = 0; i < n; i++) {
-      const spreadAt = (i - (n - 1) / 2) / Math.max(1, n - 1);              /* −.5 … .5 */
-      list.push({
-        at: c.centre + spreadAt * (1 - WAVES.overlap) * .9 + (rnd() - .5) * .08,   /* share of the corner, across the waves */
-        bend: (rnd() * 2 - 1) * WAVES.curvature,
-        tilt: (c.tilt + (rnd() * 2 - 1) * WAVES.tiltSpread) * Math.PI / 180,
-        amp: pick(rnd, WAVES.amplitude), lam: pick(rnd, WAVES.wavelength),
-        wid: pick(rnd, WAVES.width), str: pick(rnd, WAVES.strength),
-        side: c.outer,                                                      /* which edge is dense */
-        tw: pick(rnd, WAVES.twist),
-        ph: [rnd() * TAU, rnd() * TAU, rnd() * TAU, rnd() * TAU],
-        drift: pick(rnd, WAVES.motion.drift), k: pick(rnd, WAVES.motion.cycle), k2: pick(rnd, WAVES.motion.cycle),
-      });
-    }
-    return list;
-  }
-
+  /* the fixed grid: evenly spaced points, with a margin so bent edges never show a gap */
   function layout(c) {
     const w = c.el.clientWidth, h = c.el.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 3);
     if (!w || !h) return false;
-    if (w === c.w && h === c.h && dpr === c.dpr && c.dots) return true;
+    if (w === c.w && h === c.h && dpr === c.dpr && c.grid) return true;
     c.w = w; c.h = h; c.dpr = dpr;
     c.canvas.width = Math.round(w * dpr); c.canvas.height = Math.round(h * dpr);
-    if (!c.surfaces.length) c.surfaces = surfaces(c);
-    /* the fixed grid: evenly spaced, alternate rows offset by half a cell */
-    const g = WAVES.spacing, rowH = g * Math.sqrt(3) / 2, pts = [];
-    for (let row = 0, y = g / 2; y < h + g; row++, y += rowH) {
-      for (let col = 0, x = (row & 1 ? g : g / 2); x < w + g; col++, x += g) pts.push(x, y, BAYER[(row & 3) * 4 + (col & 3)]);
-    }
-    c.dots = Float32Array.from(pts);
+    const g = FIELD.spacing, m = FIELD.bend + FIELD.sway + g, pts = [];
+    for (let y = -m; y < h + m; y += g) for (let x = -m; x < w + m; x += g) pts.push(x, y);
+    c.grid = Float32Array.from(pts);
     return true;
   }
 
-  /* density at a point: every surface's profile ADDED together, so where surfaces
-     overlap it is denser — the dot grows (up to its cap, so gaps stay) and darkens */
-  const SHADES = 6;
   function draw(c, time, move) {
-    const { ctx, dots, w, h, dpr } = c;
-    const rMax = WAVES.dotMax * WAVES.spacing, rMin = WAVES.dotMin, gam = WAVES.contrast;
-    const span = Math.hypot(w, h);
-    const S = c.surfaces.map(s => {
-      const ca = Math.cos(s.tilt), sa = Math.sin(s.tilt);
-      const across = Math.abs(w * sa) + h * ca;                     /* corner's extent across the waves */
-      const origin = sa < 0 ? 0 : -w * sa;                          /* v at the section's corner side */
-      return {
-        ...s, ca, sa,
-        base: origin + s.at * across + move * s.drift * Math.sin(TAU * time / (20 * s.k2) + s.ph[2]),
-        ph0: s.ph[0] + move * TAU * time / (20 * s.k),
-      };
-    });
+    const { ctx, grid, w, h, dpr, waves, fx, fy } = c;
+    const bend = FIELD.bend * move * (1 + FIELD.breathe * Math.sin(TAU * time / 23 + c.breathPh));
+    const sway = FIELD.sway * move;
+    const t = waves.map(v => v.ph + v.dir * move * TAU * time / (20 * v.pace));
     const paths = Array.from({ length: SHADES }, () => new Path2D());
-    for (let i = 0; i < dots.length; i += 3) {
-      const x = dots[i], y = dots[i + 1];
-      let D = 0;
-      for (const s of S) {
-        const u = x * s.ca + y * s.sa;                        /* along the surface */
-        const v = -x * s.sa + y * s.ca;                       /* across it */
-        /* a curling path: two swings, the second sliding against the first as it drifts */
-        const mid = s.base + s.amp * (Math.sin(TAU * u / s.lam + s.ph0) * .65 + Math.sin(TAU * u / (s.lam * .53) + s.ph[1] + s.ph0 * .6) * .35)
-                    + s.bend * (u / span) ** 2;
-        /* the twist: the ribbon narrows where it turns edge-on, then opens out again */
-        const turn = Math.abs(Math.cos(TAU * u / (s.lam * s.tw) + s.ph[3] + s.ph0 * .5));
-        const half = s.wid * (1 - WAVES.twistDepth + WAVES.twistDepth * turn);
-        const d = (v - mid) / half * s.side;
-        /* dense along one edge, a long soft dissolve on the other */
-        /* big dark dots hard against the outer edge, thinning out inwards; a turned (narrow) stretch is lighter */
-        D += s.str * (.55 + .45 * turn) * (d < 0 ? Math.exp(-((d / .32) ** 2)) : Math.exp(-((d / 1.15) ** 1.6)));
-      }
-      if (D < WAVES.sparse && dots[i + 2] >= Math.pow(D / WAVES.sparse, 1.3)) continue;   /* wider spacing where it's light */
-      const r = rMax * Math.pow(Math.min(1, D / WAVES.saturate), gam);
-      if (r < rMin) continue;
-      const k = Math.min(SHADES - 1, Math.floor(Math.min(1, D / WAVES.shadeAt) * SHADES));
+    const [s0, s1] = FIELD.shade, rA = FIELD.dotMin, rB = FIELD.dotMax;
+    for (let i = 0; i < grid.length; i += 2) {
+      const u = grid[i], v = grid[i + 1];
+      /* surface height (−1 … 1) and a gentle cross-flow from the second undulation */
+      let H = 0;
+      for (let k = 0; k < waves.length; k++) H += waves[k].weight * Math.sin(u * waves[k].kx + v * waves[k].ky + t[k]);
+      const cross = Math.cos(u * waves[1].ky - v * waves[1].kx + t[1] * .7);
+      const x = u + fx * bend * H - fy * sway * cross;
+      const y = v + fy * bend * H + fx * sway * cross;
+      if (x < -3 || y < -3 || x > w + 3 || y > h + 3) continue;
+      const lift = Math.min(1, Math.max(0, (H + 1) / 2));       /* 0 low … 1 raised */
+      const e = lift * lift * (3 - 2 * lift);
+      const r = rA + (rB - rA) * e;
+      const k = Math.min(SHADES - 1, Math.floor(e * SHADES));
       paths[k].moveTo(x + r, y);
       paths[k].arc(x, y, r, 0, TAU);
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
-    paths.forEach((p, k) => {
-      ctx.globalAlpha = WAVES.shade[0] + (WAVES.shade[1] - WAVES.shade[0]) * (k + 1) / SHADES;
-      ctx.fill(p);
-    });
+    paths.forEach((p, k) => { ctx.globalAlpha = s0 + (s1 - s0) * (k + 1) / SHADES; ctx.fill(p); });
     ctx.globalAlpha = 1;
   }
 
-  /* timing: --bw-cycle sets the pace (20s = 1×), --bw-move the movement */
+  /* timing: --bd-cycle sets the pace (20s = 1×), --bd-move the movement */
   const cssNum = (name, fallback) => {
     const v = getComputedStyle(root).getPropertyValue(name).trim(), n = parseFloat(v);
     return !isFinite(n) ? fallback : /ms$/.test(v) ? n / 1000 : n;
@@ -542,17 +494,14 @@
   const running = () => inView && section.classList.contains('is-flipped') && !reduceMotion.matches;
 
   function paint() {
-    const colour = getComputedStyle(root).color, pace = 20 / cssNum('--bw-cycle', 20), move = cssNum('--bw-move', 1);
+    const colour = getComputedStyle(root).color, pace = 20 / cssNum('--bd-cycle', 20), move = cssNum('--bd-move', 1);
     corners.forEach(c => { if (layout(c)) { c.ctx.fillStyle = colour; draw(c, time * pace, move); } });
   }
   function frame(now) {
     raf = 0;
     if (!running()) return;
     const dt = Math.min(100, now - last);
-    if (dt >= 33) {                                  /* ~30 fps is plenty for a slow drift */
-      last = now; time += dt / 1000;
-      paint();
-    }
+    if (dt >= 33) { last = now; time += dt / 1000; paint(); }   /* ~30 fps is plenty for a slow drift */
     raf = requestAnimationFrame(frame);
   }
   function update() {
