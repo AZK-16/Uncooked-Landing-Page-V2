@@ -24,6 +24,22 @@ const CARD_SETTINGS = Object.freeze({
   fill: 'photo', dither: true,
 });
 
+/* ---------- hover motion ----------
+   while a card is hovered its edge drifts: the boundary line, the organic warp,
+   which pixels are on, and each pixel's size and position all follow slow,
+   seeded noise moving through time (no new random pattern per frame).
+   everything is scaled by k, which eases 0 → 1 on hover and back to 0 on leave,
+   so k = 0 is exactly the still pattern.
+   speed / intensity / fade are set in CSS (--fc-dither-hover-*, feature-card.css);
+   these are the amounts at intensity 1. */
+const MOTION = Object.freeze({
+  edge: 0.12,     // boundary drift, × transition depth (long waves, so it stays ~horizontal)
+  warp: 0.55,     // extra organic warp
+  thresh: 0.22,   // drift in which pixels are on
+  size: 0.2,      // ± pixel size
+  pos: 0.22,      // ± pixel position, × grid pitch
+});
+
 /* ---------- seeded noise (same seed, same pixels) ---------- */
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -158,7 +174,7 @@ function gapToText(T, orient, box) {
   return Math.max(0, Math.floor(g - 8));
 }
 
-function render(T) {
+function render(T, force) {
   if (!T.ready) return;
   const st = T.st, host = T.media;
   const box = host.getBoundingClientRect();
@@ -172,8 +188,9 @@ function render(T) {
   const frac = v => v - Math.floor(v);
   const fx = frac((box.left + scrollX) * dpr), fy = frac((box.top + scrollY) * dpr);
   const key = [box.width, box.height, dpr, extAvail, orient, T.version, fx.toFixed(2), fy.toFixed(2)].join('|');
-  if (key === T.lastKey) return;
+  if (!force && key === T.lastKey) return;
   T.lastKey = key;
+  const mk = T.motion.k, time = T.motion.time;   // hover motion: 0 = still
 
   const L = vertical ? box.width : box.height;
   const D = vertical ? box.height : box.width;
@@ -184,8 +201,9 @@ function render(T) {
   const WARP = 0.28;
   const dist = st.distribution, orgMax = dist === 'structured' ? 0 : 1;
   const c = st.placement === 'inside' ? A + depth / 2 : st.placement === 'outside' ? -(A + depth / 2) : 0;
-  const dOuter = c - A - depth / 2 - WARP * depth * orgMax - (det > 0 ? R : 0);
-  const dInner = c + A + depth / 2 + WARP * depth * orgMax + (det > 0 ? R * 0.5 : 0);
+  const drift = mk * MOTION.edge * depth;                    // how far the boundary may move
+  const dOuter = c - A - depth / 2 - WARP * depth * orgMax - (det > 0 ? R : 0) - drift - mk * MOTION.warp * depth * 0.3;
+  const dInner = c + A + depth / 2 + WARP * depth * orgMax + (det > 0 ? R * 0.5 : 0) + drift + mk * MOTION.warp * depth * 0.3;
   const ext = st.dither ? clamp(-dOuter, 0, extAvail) : 0;
 
   const extD = Math.round(ext * dpr), LD = Math.ceil(L * dpr) + 1, DD = Math.ceil(D * dpr) + 1;   // +1: still covers the box after the shift (the card clips the spare)
@@ -218,11 +236,12 @@ function render(T) {
   const buckets = Array.from({ length: NB }, () => new Path2D()), holePath = new Path2D();
   const holeRects = [];
   let nPath = 0, nHolePath = 0;
-  const addDot = (cu, ce, s, rr, a, hole) => {
+  // round = always draw circles / diamonds as shapes, even tiny ones (hover motion)
+  const addDot = (cu, ce, s, rr, a, hole, round) => {
     if (s < 0.35) return;
     const A255 = Math.round(a * 255);
     const put = (u0, u1, e0, e1) => hole ? holeRects.push([u0, u1, e0, e1]) : rect(u0, u1, e0, e1, A255);
-    if (shape === 'square' || ((shape === 'circle' || shape === 'diamond') && s < 1.6)) {
+    if (shape === 'square' || (!round && (shape === 'circle' || shape === 'diamond') && s < 1.6)) {
       const si = Math.max(1, Math.floor(s + rr)), x = Math.round(cu - si / 2), y = Math.round(ce - si / 2);
       put(x, x + si, y, y + si);
     } else if (shape === 'cross') {
@@ -265,19 +284,29 @@ function render(T) {
     if (orgMax) {
       warpGrid = new Float32Array(gNu * gNd);
       for (let gd = 0; gd < gNd; gd++) for (let gu = 0; gu < gNu; gu++)
-        warpGrid[gd * gNu + gu] = fbm2(gu * GS * wf, (gd0 + gd) * GS * wf, seed + 131);
+        warpGrid[gd * gNu + gu] = fbm2(gu * GS * wf, (gd0 + gd) * GS * wf, seed + 131)
+          + (mk ? mk * MOTION.warp * fbm2(gu * GS * wf * 1.3 + time * 0.3, (gd0 + gd) * GS * wf * 1.3 - time * 0.2, seed + 331) : 0);
     }
     const warpAt = (u, d) => {
       const fu = u / GS, fd = d / GS - gd0, iu = Math.floor(fu), id = Math.floor(fd), tu = fu - iu, td = fd - id;
       const k = id * gNu + iu, a = warpGrid[k], b = warpGrid[k + 1], c2 = warpGrid[k + gNu], d2 = warpGrid[k + gNu + 1];
       return a + (b - a) * tu + (c2 - a) * td + (a - b - c2 + d2) * tu * td;
     };
+    // hover motion with round pixels: every pixel stays a circle and only its radius changes —
+    // dots grow / shrink instead of popping, dense dots swell into overlapping circles instead of
+    // square tiles, and the first rows of the solid side are overlapping circles too, so every gap
+    // is rounded and the dots merge into the photo without a seam. k = 0 uses the still path below.
+    const animRound = mk > 0 && (shape === 'circle' || shape === 'diamond');
+    const soft = Math.max(1e-3, 0.14 * Math.min(1, mk * 3));   // how gradually a dot appears
+    const COVER = pd * fullK * 1.06;                              // a circle this wide fills its whole cell
+    const rim = (2.2 * Pe) / depth;                               // solid-side rows drawn as circles
     const reachOut = depth / 2 + WARP * depth * orgMax + (det > 0 ? R : 0);
     const reachIn = depth / 2 + WARP * depth * orgMax + (det > 0 ? R * 0.5 : 0);
 
     for (let i = 0; i < nI; i++) {
       const u0 = Math.round(i * pd), u1 = Math.min(LD, Math.round((i + 1) * pd));
-      const u = (i + 0.5) * Pe, cu = (u0 + u1) / 2, mid = c + A * eN[i];
+      const u = (i + 0.5) * Pe, cu = (u0 + u1) / 2;
+      const mid = c + A * eN[i] + (mk ? drift * 2 * (vnoise(u / (ew * 1.4) + time * 0.35, time * 0.21, seed + 301) - 0.5) : 0);
       const j0 = Math.max(jStart, Math.floor((mid - reachOut) / Pe));
       const j1 = Math.min(jEnd, Math.ceil((mid + reachIn) / Pe));
       if (j1 < jEnd) rect(u0, u1, extD + Math.round(Math.max(j1, jStart) * pd), eBand, 255);
@@ -289,6 +318,52 @@ function render(T) {
         if (dist === 'organic') o = 1;
         else if (dist === 'mixed') o = 1 - smoothstep(0, 1, gain(clamp(x, 0, 1)));
         if (o > 0) x += warpAt(u, d) * WARP * o;
+
+        if (animRound) {
+          const hold = 1 - smoothstep(0.75, 1, x);                // dots next to the photo stay put
+          if (x <= 0) {                                            // strays: fade in / out
+            if (det > 0) {
+              const p = det * 0.15 * Math.exp(-(-x * depth) / (R * 0.35));
+              const f = clamp((p - hash(i, j, seed + 151)) / (p * 0.6 + 1e-6), 0, 1);
+              if (f > 0) addDot(cu, ce, sizeD * Math.sqrt(f), 0.5, op, false, true);
+            }
+            continue;
+          }
+          if (x >= 1) {
+            if (x < 1 + rim) addDot(cu, ce, COVER, 0.5, 1, false, true);
+            else rect(u0, u1, e0, e1, 255);
+            if (det > 0) {                                         // round specks in the solid, fading
+              const p = det * 0.1 * Math.exp(-((x - 1) * depth) / (R * 0.3));
+              const f = clamp((p - hash(i, j, seed + 157)) / (p * 0.6 + 1e-6), 0, 1);
+              if (f > 0) addDot(cu, ce, sizeD * Math.sqrt(f), 0.5, 1, true, true);
+            }
+            continue;
+          }
+          let t = gain(x);
+          if (gam !== 1) t = Math.pow(t, gam);
+          let th = thr(i, j);
+          if (o > 0) th += (hash(i, j, seed + 163) - th) * 0.35 * o;
+          th += mk * MOTION.thresh * (vnoise(i * 0.18 + time * 0.5, j * 0.18 - time * 0.3, seed + 341) - 0.5);
+          let aOn = fBase * (1 - sv) + t * sv;
+          if (aOn < 1e-4) continue;
+          const q = t >= aOn ? 1 : t / aOn;
+          const on = clamp((q - th) / soft + smoothstep(0.9, 1, t), 0, 1);   // 0 → 1 as the dot appears
+          if (on <= 0) continue;
+          if (t > aOn) aOn = t;
+          let sz = pd * Math.sqrt(aOn) * areaK;
+          if (rn > 0 && o > 0) sz *= 1 + (hash(i, j, seed + 167) - 0.5) * 0.35 * rn * o;
+          if (t > 0.9) sz = Math.max(sz, pd * fullK * smoothstep(0.9, 1, t));
+          const cover = clamp((smoothstep(0.85, 1, t) - hash(i, j, seed + 191)) / soft, 0, 1);   // where the still pattern uses a tile
+          sz += Math.max(0, COVER - sz) * cover;
+          sz *= Math.sqrt(on);
+          sz *= 1 + mk * hold * MOTION.size * 2 * (vnoise(i * 0.23 - time * 0.4, j * 0.23 + time * 0.6, seed + 351) - 0.5);
+          let ju = 0, je = 0;
+          if (o > 0 && spD > 0) { ju = (hash(i, j, seed + 171) - 0.5) * spD * 0.9 * o; je = (hash(i, j, seed + 173) - 0.5) * spD * 0.9 * o; }
+          ju += mk * hold * MOTION.pos * pd * 2 * (vnoise(i * 0.3 + time * 0.5, j * 0.3, seed + 361) - 0.5);
+          je += mk * hold * MOTION.pos * pd * 2 * (vnoise(i * 0.3, j * 0.3 - time * 0.45, seed + 371) - 0.5);
+          addDot(cu + ju, ce + je, sz, 0.5, op + (1 - op) * Math.pow(t, 1.5), false, true);
+          continue;
+        }
 
         if (x <= 0) {
           if (det > 0 && hash(i, j, seed + 151) < det * 0.15 * Math.exp(-(-x * depth) / (R * 0.35))) {
@@ -308,6 +383,7 @@ function render(T) {
         if (gam !== 1) t = Math.pow(t, gam);
         let th = thr(i, j);
         if (o > 0) th += (hash(i, j, seed + 163) - th) * 0.35 * o;
+        if (mk) th += mk * MOTION.thresh * (vnoise(i * 0.18 + time * 0.5, j * 0.18 - time * 0.3, seed + 341) - 0.5);
 
         let aOn = fBase * (1 - sv) + t * sv;
         if (aOn < 1e-4) continue;
@@ -317,6 +393,7 @@ function render(T) {
         let s = pd * Math.sqrt(aOn) * areaK;
         if (rn > 0 && o > 0) s *= 1 + (hash(i, j, seed + 167) - 0.5) * 0.35 * rn * o;
         if (t > 0.9) s = Math.max(s, pd * fullK * smoothstep(0.9, 1, t));
+        if (mk) s *= 1 + mk * MOTION.size * 2 * (vnoise(i * 0.23 - time * 0.4, j * 0.23 + time * 0.6, seed + 351) - 0.5);
         const a = op + (1 - op) * Math.pow(t, 1.5);
         const rr = hash(i, j, seed + 181);
         const tileUp = shape === 'square' ? Math.floor(s + rr) >= Math.min(u1 - u0, e1 - e0)
@@ -324,6 +401,10 @@ function render(T) {
         if (tileUp) { rect(u0, u1, e0, e1, Math.round(a * 255)); continue; }
         let ju = 0, je = 0;
         if (o > 0 && spD > 0) { ju = (hash(i, j, seed + 171) - 0.5) * spD * 0.9 * o; je = (hash(i, j, seed + 173) - 0.5) * spD * 0.9 * o; }
+        if (mk) {
+          ju += mk * MOTION.pos * pd * 2 * (vnoise(i * 0.3 + time * 0.5, j * 0.3, seed + 361) - 0.5);
+          je += mk * MOTION.pos * pd * 2 * (vnoise(i * 0.3, j * 0.3 - time * 0.45, seed + 371) - 0.5);
+        }
         addDot(cu + ju, ce + je, s, rr, a, false);
       }
     }
@@ -420,7 +501,7 @@ function attach(media, settings = CARD_SETTINGS) {
   canvas.className = 'feature-card__dither';
   canvas.setAttribute('aria-hidden', 'true');
   const T = { media, img, canvas, st: settings, layer: document.createElement('canvas'), layerKey: '', lastKey: '',
-              version: 0, ready: false, bitmaps: new Map(), pending: new Set(), focus: parseFocus(img.style.objectPosition) };
+              version: 0, ready: false, motion: { k: 0, amt: 0, target: 0, time: 0, speed: 1, intensity: 1, fade: 600, raf: 0, last: 0 }, bitmaps: new Map(), pending: new Set(), focus: parseFocus(img.style.objectPosition) };
   media.__dither = T;
   media.append(canvas);
   media.classList.add('has-dither');
@@ -432,6 +513,12 @@ function attach(media, settings = CARD_SETTINGS) {
   if (img.complete && img.naturalWidth) go();
   else { img.addEventListener('load', go, { once: true }); img.addEventListener('error', giveUp, { once: true }); }
   targets.add(T);
+  const card = media.closest('.feature-card');
+  if (card) {
+    card.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover(T, card, true); });
+    card.addEventListener('pointerleave', () => hover(T, card, false));
+    card.addEventListener('transitionend', () => queue(T));   // re-align to the pixel grid once the lift settles
+  }
   if (ro) {
     ro.observe(media);
     const copy = media.closest('.feature-card')?.querySelector('.feature-card__copy');
@@ -439,7 +526,42 @@ function attach(media, settings = CARD_SETTINGS) {
   }
 }
 
-window.PixelDither = { attach, settings: CARD_SETTINGS };
+/* ---------- hover: animate only the hovered card, stop when it has settled ---------- */
+const canAnimate = () => matchMedia('(hover: hover) and (pointer: fine)').matches
+  && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function cssNum(el, name, fallback) {
+  const v = getComputedStyle(el).getPropertyValue(name).trim();
+  if (!v) return fallback;
+  const n = parseFloat(v);
+  return !isFinite(n) ? fallback : /ms$/.test(v) ? n : /s$/.test(v) ? n * 1000 : n;
+}
+
+function hover(T, card, on) {
+  const m = T.motion;
+  if (on) {
+    if (!canAnimate()) return;
+    m.speed = cssNum(card, '--fc-dither-hover-speed', 1);
+    m.intensity = cssNum(card, '--fc-dither-hover-intensity', 1);
+    m.fade = Math.max(1, cssNum(card, '--fc-dither-hover-fade', 600));
+  }
+  m.target = on ? 1 : 0;
+  if (!m.raf && (m.target || m.amt)) { m.last = performance.now(); m.raf = requestAnimationFrame(now => tick(T, now)); }
+}
+
+function tick(T, now) {
+  const m = T.motion;
+  const dt = Math.min(64, now - m.last); m.last = now;
+  const step = dt / m.fade;
+  m.amt = m.target > m.amt ? Math.min(m.target, m.amt + step) : Math.max(m.target, m.amt - step);
+  m.time += (dt / 1000) * m.speed;
+  m.k = smoothstep(0, 1, m.amt) * m.intensity;
+  render(T, true);
+  if (m.amt === m.target && m.target === 0) { m.raf = 0; m.k = 0; return; }   // settled: back to the still pattern
+  m.raf = requestAnimationFrame(n => tick(T, n));
+}
+
+window.PixelDither = { attach, settings: CARD_SETTINGS, motion: MOTION };
 
 if (window.FeatureCards) {
   FeatureCards.addMediaEffect((media, card) => { if (!card || card.dither !== false) attach(media); });
