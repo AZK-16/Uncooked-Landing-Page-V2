@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="css/base.css" />
 <link rel="stylesheet" href="css/components/button.css" />
 <link rel="stylesheet" href="css/components/feature-card.css" />
+<link rel="stylesheet" href="css/components/horizon-scene.css" />
 <link rel="stylesheet" href="css/sections/stubs.css" />
 <link rel="stylesheet" href="css/sections/belief.css" />
 <link rel="stylesheet" href="css/sections/difference.css" />
@@ -121,18 +122,32 @@
         </p>
       </div>
 
-      <div class="mission-figure" aria-hidden="true">team pic</div>
+      <!-- decorative scene: laptop in the grass on the horizon (css/components/horizon-scene.css) -->
+      <div class="horizon-scene mission-scene" aria-hidden="true">
+        <div class="horizon-scene__ground"></div>
+        <div class="horizon-scene__grass horizon-scene__grass--back"></div>
+        <div class="horizon-scene__device">
+          <div class="horizon-scene__screen">
+            <img src="assets/mission/response%20rule.webp" alt="" width="2000" height="1333" loading="lazy" decoding="async" />
+          </div>
+          <img class="horizon-scene__frame" src="assets/mission/laptop.webp" alt="" width="1214" height="863" loading="lazy" decoding="async" />
+        </div>
+        <div class="horizon-scene__grass horizon-scene__grass--front"></div>
+      </div>
 
-      <div class="mission-outro">
-        <p>
-          every offer made through the platform works towards that goal.
-          so does every room uncooked labs opens.
-        </p>
-        <a class="mission-founder" href="#">the full story, from our founder &nbsp;&rarr;</a>
-        <p class="mission-sources">
-          sources: ONS &middot; Adzuna via The Guardian &middot; ISE via Fortune
-          &middot; iHire via Fortune &middot; NatWest &amp; Beauhurst.
-        </p>
+      <!-- the ground carries on under the closing lines -->
+      <div class="mission-ground">
+        <div class="mission-outro">
+          <p>
+            every offer made through the platform works towards that goal.
+            so does every room uncooked labs opens.
+          </p>
+          <a class="mission-founder" href="#">the full story, from our founder &nbsp;&rarr;</a>
+          <p class="mission-sources">
+            sources: ONS &middot; Adzuna via The Guardian &middot; ISE via Fortune
+            &middot; iHire via Fortune &middot; NatWest &amp; Beauhurst.
+          </p>
+        </div>
       </div>
     </section>
     <section class="stub" id="testimonials" aria-label="testimonials"><span>testimonials</span></section>

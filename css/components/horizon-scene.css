@@ -1,0 +1,126 @@
+/* =========================================================================
+   horizon scene — a decorative laptop sitting in the grass on a horizon.
+   reusable: drop the markup into any section; whatever is behind the scene
+   (e.g. the mission gradient) shows through as the sky.
+
+   layers, back to front (z-index inside the scene's own stacking context):
+     0  __ground          solid ground from the horizon down
+     1  __grass--back     grass silhouette standing on the horizon
+     2  __device          the laptop: __screen (the pictures) under __frame (the art)
+     3  __grass--front    shallow grass in front, just over the laptop's base
+
+   every layer is decorative: the wrapper carries aria-hidden="true" and
+   nothing in it takes pointer events.
+
+   colour: --scene-ground (default #121212, the grass silhouette's own black);
+   set it on the scene or any ancestor.
+
+   all geometry hangs off the laptop width, so the scene scales as one piece:
+     --scene-laptop-w        laptop width (fluid)
+     --scene-sky             space above the laptop
+     --scene-below           ground below the laptop, before whatever follows
+     --scene-horizon         where the ground starts, as a share of the laptop's
+                             height from its top (higher = laptop sits higher)
+     --scene-grass-h         height of the back grass strip
+     --scene-front-h         height of the front grass strip
+     --scene-front-overlap   how far the front grass rises over the laptop base
+     --scene-screen-*        the screen opening inside the laptop art (%)
+   ========================================================================= */
+
+.horizon-scene {
+  --scene-laptop-w: clamp(260px, 62vw, 680px);
+  --scene-laptop-ratio: 0.71087;                 /* laptop art: 863 / 1214 */
+  --scene-sky: 96px;
+  --scene-below: 64px;
+  --scene-horizon: 0.44;
+  --scene-grass-h: clamp(44px, 6.5vw, 96px);
+  --scene-front-h: calc(var(--scene-laptop-w) * 0.09);
+  --scene-front-overlap: calc(var(--scene-laptop-w) * 0.045);
+
+  /* screen opening in the laptop art (measured on the 1214 × 863 image) */
+  --scene-screen-top:    6.84%;
+  --scene-screen-right:  15.4%;
+  --scene-screen-bottom: 38.47%;
+  --scene-screen-left:   15.4%;
+  --scene-screen-bleed:  0.3%;                   /* tucks the picture under the bezel: no hairline gaps */
+
+  /* derived — no need to edit */
+  --scene-laptop-h: calc(var(--scene-laptop-w) * var(--scene-laptop-ratio));
+  --scene-horizon-y: calc(var(--scene-sky) + var(--scene-laptop-h) * var(--scene-horizon));
+  --scene-base-y: calc(var(--scene-sky) + var(--scene-laptop-h));
+
+  position: relative;
+  isolation: isolate;          /* own stacking context: the layers' z-index stays inside */
+  overflow: hidden;            /* the front grass's solid foot never spills out */
+  padding: var(--scene-sky) 0 var(--scene-below);
+  pointer-events: none;
+  user-select: none;
+}
+.horizon-scene * { pointer-events: none; }
+
+/* 0 — the ground */
+.horizon-scene__ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--scene-horizon-y);
+  bottom: 0;
+  z-index: 0;
+  background: var(--scene-ground, #121212);
+}
+
+/* 1 + 3 — grass: the silhouette is a mask, filled with the ground colour, so
+   the blades and the ground are always exactly the same shade. its last ~6% is
+   solid, and that solid foot is what sits on (or under) the line it stands on. */
+.horizon-scene__grass {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: var(--scene-ground, #121212);
+  -webkit-mask: url("../../assets/mission/grass.webp") repeat-x center bottom / auto 100%;
+          mask: url("../../assets/mission/grass.webp") repeat-x center bottom / auto 100%;
+}
+.horizon-scene__grass--back {
+  z-index: 1;
+  height: var(--scene-grass-h);
+  top: calc(var(--scene-horizon-y) - var(--scene-grass-h) * 0.94);
+}
+.horizon-scene__grass--front {
+  z-index: 3;
+  height: var(--scene-front-h);
+  top: calc(var(--scene-base-y) - var(--scene-front-overlap));
+  transform: scaleX(-1);       /* mirrored, so it doesn't echo the back row */
+}
+
+/* 2 — the laptop, centred, in normal flow (it sets the scene's height) */
+.horizon-scene__device {
+  position: relative;
+  z-index: 2;
+  width: var(--scene-laptop-w);
+  aspect-ratio: 1214 / 863;
+  margin: 0 auto;
+}
+.horizon-scene__frame {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* the art's screen is transparent; the pictures sit just behind it */
+.horizon-scene__screen {
+  position: absolute;
+  z-index: 0;
+  top:    calc(var(--scene-screen-top)    - var(--scene-screen-bleed));
+  right:  calc(var(--scene-screen-right)  - var(--scene-screen-bleed));
+  bottom: calc(var(--scene-screen-bottom) - var(--scene-screen-bleed));
+  left:   calc(var(--scene-screen-left)   - var(--scene-screen-bleed));
+  overflow: hidden;
+  background: #111;
+}
+.horizon-scene__screen img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
