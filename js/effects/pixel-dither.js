@@ -25,19 +25,17 @@ const CARD_SETTINGS = Object.freeze({
 });
 
 /* ---------- hover motion ----------
-   while a card is hovered its edge drifts: the boundary line, the organic warp,
-   which pixels are on, and each pixel's size and position all follow slow,
-   seeded noise moving through time (no new random pattern per frame).
-   everything is scaled by k, which eases 0 → 1 on hover and back to 0 on leave,
+   while a card is hovered, a slow, low-amplitude wave travels along the dither
+   boundary. nothing else moves: every circle stays on its grid cell, the seed,
+   spacing and thresholds never change — the wave only shifts where the boundary
+   sits, so each circle's radius swells and shrinks smoothly as it passes.
+   the wave is scaled by k, which eases 0 → 1 on hover and back to 0 on leave,
    so k = 0 is exactly the still pattern.
-   speed / intensity / fade are set in CSS (--fc-dither-hover-*, feature-card.css);
-   these are the amounts at intensity 1. */
+   speed / intensity / fade multipliers are in CSS (--fc-dither-hover-*, feature-card.css). */
 const MOTION = Object.freeze({
-  edge: 0.12,     // boundary drift, × transition depth (long waves, so it stays ~horizontal)
-  warp: 0.55,     // extra organic warp
-  thresh: 0.22,   // drift in which pixels are on
-  size: 0.2,      // ± pixel size
-  pos: 0.22,      // ± pixel position, × grid pitch
+  amplitude: 6,      // px the boundary rises and falls (at intensity 1)
+  period: 3.5,       // seconds per wave cycle (at speed 1)
+  wavelength: 260,   // px between wave crests along the edge
 });
 
 /* ---------- seeded noise (same seed, same pixels) ---------- */
@@ -201,9 +199,9 @@ function render(T, force) {
   const WARP = 0.28;
   const dist = st.distribution, orgMax = dist === 'structured' ? 0 : 1;
   const c = st.placement === 'inside' ? A + depth / 2 : st.placement === 'outside' ? -(A + depth / 2) : 0;
-  const drift = mk * MOTION.edge * depth;                    // how far the boundary may move
-  const dOuter = c - A - depth / 2 - WARP * depth * orgMax - (det > 0 ? R : 0) - drift - mk * MOTION.warp * depth * 0.3;
-  const dInner = c + A + depth / 2 + WARP * depth * orgMax + (det > 0 ? R * 0.5 : 0) + drift + mk * MOTION.warp * depth * 0.3;
+  const drift = mk * MOTION.amplitude;                       // wave height, px
+  const dOuter = c - A - depth / 2 - WARP * depth * orgMax - (det > 0 ? R : 0) - drift;
+  const dInner = c + A + depth / 2 + WARP * depth * orgMax + (det > 0 ? R * 0.5 : 0) + drift;
   const ext = st.dither ? clamp(-dOuter, 0, extAvail) : 0;
 
   const extD = Math.round(ext * dpr), LD = Math.ceil(L * dpr) + 1, DD = Math.ceil(D * dpr) + 1;   // +1: still covers the box after the shift (the card clips the spare)
@@ -284,18 +282,18 @@ function render(T, force) {
     if (orgMax) {
       warpGrid = new Float32Array(gNu * gNd);
       for (let gd = 0; gd < gNd; gd++) for (let gu = 0; gu < gNu; gu++)
-        warpGrid[gd * gNu + gu] = fbm2(gu * GS * wf, (gd0 + gd) * GS * wf, seed + 131)
-          + (mk ? mk * MOTION.warp * fbm2(gu * GS * wf * 1.3 + time * 0.3, (gd0 + gd) * GS * wf * 1.3 - time * 0.2, seed + 331) : 0);
+        warpGrid[gd * gNu + gu] = fbm2(gu * GS * wf, (gd0 + gd) * GS * wf, seed + 131);
     }
     const warpAt = (u, d) => {
       const fu = u / GS, fd = d / GS - gd0, iu = Math.floor(fu), id = Math.floor(fd), tu = fu - iu, td = fd - id;
       const k = id * gNu + iu, a = warpGrid[k], b = warpGrid[k + 1], c2 = warpGrid[k + gNu], d2 = warpGrid[k + gNu + 1];
       return a + (b - a) * tu + (c2 - a) * td + (a - b - c2 + d2) * tu * td;
     };
-    // hover motion with round pixels: every pixel stays a circle and only its radius changes —
-    // dots grow / shrink instead of popping, dense dots swell into overlapping circles instead of
-    // square tiles, and the first rows of the solid side are overlapping circles too, so every gap
-    // is rounded and the dots merge into the photo without a seam. k = 0 uses the still path below.
+    // hover motion with round pixels: circles stay on their grid cells and only their radius
+    // changes — a dot grows from / shrinks to nothing instead of popping, dense dots swell into
+    // overlapping circles instead of square tiles, and the first rows of the solid side are
+    // overlapping circles too, so every gap is rounded and the dots merge into the photo without
+    // a seam. k = 0 uses the still path below.
     const animRound = mk > 0 && (shape === 'circle' || shape === 'diamond');
     const soft = Math.max(1e-3, 0.14 * Math.min(1, mk * 3));   // how gradually a dot appears
     const COVER = pd * fullK * 1.06;                              // a circle this wide fills its whole cell
@@ -306,7 +304,8 @@ function render(T, force) {
     for (let i = 0; i < nI; i++) {
       const u0 = Math.round(i * pd), u1 = Math.min(LD, Math.round((i + 1) * pd));
       const u = (i + 0.5) * Pe, cu = (u0 + u1) / 2;
-      const mid = c + A * eN[i] + (mk ? drift * 2 * (vnoise(u / (ew * 1.4) + time * 0.35, time * 0.21, seed + 301) - 0.5) : 0);
+      // the wave: a smooth sine travelling along the edge, one cycle per MOTION.period seconds
+      const mid = c + A * eN[i] + (mk ? drift * Math.sin(TAU * (u / MOTION.wavelength - time / MOTION.period)) : 0);
       const j0 = Math.max(jStart, Math.floor((mid - reachOut) / Pe));
       const j1 = Math.min(jEnd, Math.ceil((mid + reachIn) / Pe));
       if (j1 < jEnd) rect(u0, u1, extD + Math.round(Math.max(j1, jStart) * pd), eBand, 255);
@@ -320,7 +319,6 @@ function render(T, force) {
         if (o > 0) x += warpAt(u, d) * WARP * o;
 
         if (animRound) {
-          const hold = 1 - smoothstep(0.75, 1, x);                // dots next to the photo stay put
           if (x <= 0) {                                            // strays: fade in / out
             if (det > 0) {
               const p = det * 0.15 * Math.exp(-(-x * depth) / (R * 0.35));
@@ -343,7 +341,6 @@ function render(T, force) {
           if (gam !== 1) t = Math.pow(t, gam);
           let th = thr(i, j);
           if (o > 0) th += (hash(i, j, seed + 163) - th) * 0.35 * o;
-          th += mk * MOTION.thresh * (vnoise(i * 0.18 + time * 0.5, j * 0.18 - time * 0.3, seed + 341) - 0.5);
           let aOn = fBase * (1 - sv) + t * sv;
           if (aOn < 1e-4) continue;
           const q = t >= aOn ? 1 : t / aOn;
@@ -356,11 +353,8 @@ function render(T, force) {
           const cover = clamp((smoothstep(0.85, 1, t) - hash(i, j, seed + 191)) / soft, 0, 1);   // where the still pattern uses a tile
           sz += Math.max(0, COVER - sz) * cover;
           sz *= Math.sqrt(on);
-          sz *= 1 + mk * hold * MOTION.size * 2 * (vnoise(i * 0.23 - time * 0.4, j * 0.23 + time * 0.6, seed + 351) - 0.5);
           let ju = 0, je = 0;
           if (o > 0 && spD > 0) { ju = (hash(i, j, seed + 171) - 0.5) * spD * 0.9 * o; je = (hash(i, j, seed + 173) - 0.5) * spD * 0.9 * o; }
-          ju += mk * hold * MOTION.pos * pd * 2 * (vnoise(i * 0.3 + time * 0.5, j * 0.3, seed + 361) - 0.5);
-          je += mk * hold * MOTION.pos * pd * 2 * (vnoise(i * 0.3, j * 0.3 - time * 0.45, seed + 371) - 0.5);
           addDot(cu + ju, ce + je, sz, 0.5, op + (1 - op) * Math.pow(t, 1.5), false, true);
           continue;
         }
@@ -383,7 +377,6 @@ function render(T, force) {
         if (gam !== 1) t = Math.pow(t, gam);
         let th = thr(i, j);
         if (o > 0) th += (hash(i, j, seed + 163) - th) * 0.35 * o;
-        if (mk) th += mk * MOTION.thresh * (vnoise(i * 0.18 + time * 0.5, j * 0.18 - time * 0.3, seed + 341) - 0.5);
 
         let aOn = fBase * (1 - sv) + t * sv;
         if (aOn < 1e-4) continue;
@@ -393,7 +386,6 @@ function render(T, force) {
         let s = pd * Math.sqrt(aOn) * areaK;
         if (rn > 0 && o > 0) s *= 1 + (hash(i, j, seed + 167) - 0.5) * 0.35 * rn * o;
         if (t > 0.9) s = Math.max(s, pd * fullK * smoothstep(0.9, 1, t));
-        if (mk) s *= 1 + mk * MOTION.size * 2 * (vnoise(i * 0.23 - time * 0.4, j * 0.23 + time * 0.6, seed + 351) - 0.5);
         const a = op + (1 - op) * Math.pow(t, 1.5);
         const rr = hash(i, j, seed + 181);
         const tileUp = shape === 'square' ? Math.floor(s + rr) >= Math.min(u1 - u0, e1 - e0)
@@ -401,10 +393,6 @@ function render(T, force) {
         if (tileUp) { rect(u0, u1, e0, e1, Math.round(a * 255)); continue; }
         let ju = 0, je = 0;
         if (o > 0 && spD > 0) { ju = (hash(i, j, seed + 171) - 0.5) * spD * 0.9 * o; je = (hash(i, j, seed + 173) - 0.5) * spD * 0.9 * o; }
-        if (mk) {
-          ju += mk * MOTION.pos * pd * 2 * (vnoise(i * 0.3 + time * 0.5, j * 0.3, seed + 361) - 0.5);
-          je += mk * MOTION.pos * pd * 2 * (vnoise(i * 0.3, j * 0.3 - time * 0.45, seed + 371) - 0.5);
-        }
         addDot(cu + ju, ce + je, s, rr, a, false);
       }
     }

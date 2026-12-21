@@ -71,8 +71,8 @@
 
   /* ---- pixel-dither edge (js/effects/pixel-dither.js) ---- */
   --fc-dither-edge: top;                           /* image edge that dissolves: the one facing the text */
-  --fc-dither-hover-speed: 1;                      /* how fast the edge drifts on hover (2 = twice as fast) */
-  --fc-dither-hover-intensity: 1;                  /* how far it moves (0 = no motion, 2 = twice as much) */
+  --fc-dither-hover-speed: 1;                      /* wave speed on hover: 1 = one cycle per 3.5s, 2 = twice as fast */
+  --fc-dither-hover-intensity: 1;                  /* wave height: 1 = 6px, 0 = no motion, 2 = 12px */
   --fc-dither-hover-fade: 600ms;                   /* ease into the motion, and back to the still pattern */
 
   display: flex;
