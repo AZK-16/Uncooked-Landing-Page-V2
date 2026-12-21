@@ -5,6 +5,7 @@
    3. rough-notation circle (or underline) on "cooked" in the dark title
    4. rough-notation circles / underline in the body copy, synced to the reveal
    5. light-mode flowing dot field in two corners (gently breathing)
+   6. light-mode radial halftone cursor trail
    ============================================================ */
 
 /* ---- 1. scroll reveal + flip ---- */
@@ -386,6 +387,10 @@
    and movement are CSS variables on .belief-dots in belief.css.
    reduced motion: one still frame. */
 (() => {
+  /* turned off for now — set to true to bring the dot mesh back */
+  const ENABLED = false;
+  if (!ENABLED) return;
+
   const section = document.getElementById('our-belief');
   const stage   = section && section.querySelector('.belief-stage');
   if (!stage) return;
@@ -407,6 +412,7 @@
       { length: 240, weight: .12, turn: -52 },
     ],
     breathe: .18,                     /* ± share the bending swells and settles */
+    animate: false,                   /* true = the surface slowly breathes and drifts; false = still */
     cycle: [.8, 1.25],                /* × --bd-cycle (20s): each undulation's own pace */
   };
 
@@ -491,7 +497,7 @@
     return !isFinite(n) ? fallback : /ms$/.test(v) ? n / 1000 : n;
   };
   let raf = 0, time = 0, last = 0, inView = false;
-  const running = () => inView && section.classList.contains('is-flipped') && !reduceMotion.matches;
+  const running = () => FIELD.animate && inView && section.classList.contains('is-flipped') && !reduceMotion.matches;
 
   function paint() {
     const colour = getComputedStyle(root).color, pace = 20 / cssNum('--bd-cycle', 20), move = cssNum('--bd-move', 1);
@@ -520,6 +526,181 @@
   addEventListener('pagehide', e => {
     if (e.persisted) return;
     io.disconnect(); mo.disconnect(); ro.disconnect();
+    if (raf) cancelAnimationFrame(raf);
+  });
+})();
+
+/* ---- 6. light-mode radial halftone cursor trail ----
+   a round halftone spot follows the mouse in the light phase. its dots sit in
+   staggered concentric rings around the (eased) cursor, so the silhouette is
+   circular from every direction with no straight grid lines; the ring layout is
+   fixed and glides rigidly with the cursor — dots never shuffle or regenerate.
+   only their size (and a little strength) reacts to how close the cursor and
+   its short, fading trail are. the head and every trail point add up into one
+   continuous field, so the trail reads as a single halftone shape. it eases in after the cursor,
+   fades out when the cursor leaves the section, and stops drawing once it has
+   gone. mouse / trackpad only; off for touch-only devices and reduced motion.
+   shape and motion knobs are in TRAIL below; colour and opacity are CSS
+   variables on .belief-halftone in belief.css. */
+(() => {
+  /* turned off for now — set to true to bring the halftone cursor trail back */
+  const ENABLED = false;
+  if (!ENABLED) return;
+
+  const section = document.getElementById('our-belief');
+  const stage   = section && section.querySelector('.belief-stage');
+  if (!stage) return;
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;   /* touch-only devices */
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  if (reduceMotion.matches) return;
+
+  const TRAIL = {
+    radius: 96,           /* px reach of the halftone around the cursor (compact) */
+    dotMin: .5,           /* px radius of the small, isolated dots at the rim */
+    dotMax: 6.4,          /* px radius of the centre dot — a touch over spacing / 2, so the innermost dots just touch */
+    spacing: 11,          /* px between rings, and between neighbouring dots along a ring */
+    stagger: .5,          /* share of a step every other ring is turned, so dots sit between their neighbours */
+    shade: [.6, 1],       /* dot strength: rim → centre (× --ht-opacity); the fade comes mostly from size */
+    shadeCurve: .6,       /* < 1 keeps the core solid dark and lets only the rim go paler */
+    falloff: 1.6,         /* radial falloff exponent on distance: 1 = linear, 2+ = steeper, tighter core */
+    follow: .16,          /* cursor follow speed per frame (0–1): lower = lazier, more delay */
+    length: 8,            /* trail points kept behind the cursor (longer = longer tail) */
+    fade: 450,            /* ms for a trail point (and the whole effect, on leave) to fade away */
+    taper: .6,            /* how much the trail narrows as it fades (0 = no taper) */
+    trailStrength: .7,    /* trail points vs the head (1 = as strong as the cursor itself) */
+  };
+
+  const TAU = Math.PI * 2, SHADES = 10;
+
+  /* the ring layout, built once: a centre dot, then rings every `spacing` px,
+     each holding as many dots as fit at `spacing` apart. alternate rings are
+     turned half a step and each ring twists slightly further, so neither rows
+     nor spokes line up. reaches well past `radius` so the trail has room. */
+  const RINGS = (() => {
+    const g = TRAIL.spacing, pts = [0, 0];
+    const count = Math.ceil(TRAIL.radius * 2.5 / g);
+    for (let k = 1; k <= count; k++) {
+      const r = k * g, n = Math.max(6, Math.round(TAU * r / g)), step = TAU / n;
+      const turn = (k % 2) * TRAIL.stagger * step + k * .13;
+      for (let i = 0; i < n; i++) pts.push(r * Math.cos(turn + i * step), r * Math.sin(turn + i * step));
+    }
+    return Float32Array.from(pts);
+  })();
+  const canvas = document.createElement('canvas');
+  canvas.className = 'belief-halftone';
+  canvas.setAttribute('aria-hidden', 'true');
+  const dots = stage.querySelector('.belief-dots');
+  if (dots) dots.after(canvas); else stage.prepend(canvas);         /* above the dot mesh, behind the copy */
+  const ctx = canvas.getContext('2d');
+
+  let w = 0, h = 0, dpr = 1;
+  function size() {
+    w = stage.clientWidth; h = stage.clientHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 3);
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    drawn = true;                                    /* resizing clears the canvas; repaint if live */
+    if (!raf && (presence > 0 || trail.length)) raf = requestAnimationFrame(frame);
+  }
+
+  let mx = 0, my = 0, inside = false;                /* pointer, viewport coords */
+  let hx = 0, hy = 0, hasHead = false;               /* eased head, stage coords */
+  let presence = 0, raf = 0, last = 0, drawn = false;
+  const trail = [];                                  /* { x, y, t } oldest first */
+
+  const smooth = v => v * v * (3 - 2 * v);
+  const active = () => inside && section.classList.contains('is-flipped') && !reduceMotion.matches;
+
+  function frame(now) {
+    raf = 0;
+    const dt = Math.min(64, last ? now - last : 16.7);
+    last = now;
+    const r = stage.getBoundingClientRect();
+    const tx = mx - r.left, ty = my - r.top;
+    const on = active();
+
+    /* ease the head towards the pointer; fade presence in / out */
+    if (!hasHead) { hx = tx; hy = ty; hasHead = true; }
+    const k = 1 - Math.pow(1 - TRAIL.follow, dt / 16.7);
+    hx += (tx - hx) * k; hy += (ty - hy) * k;
+    presence = on ? Math.min(1, presence + dt / (TRAIL.fade * .5))
+                  : Math.max(0, presence - dt / TRAIL.fade);
+
+    /* lay down trail points as the head travels; drop the expired ones */
+    const tip = trail[trail.length - 1];
+    if (presence > 0 && (!tip || Math.hypot(hx - tip.x, hy - tip.y) > TRAIL.spacing * .5)) trail.push({ x: hx, y: hy, t: now });
+    while (trail.length > TRAIL.length || (trail.length && now - trail[0].t > TRAIL.fade)) trail.shift();
+
+    /* sources: the head plus each trail point, each with its own life and reach */
+    const src = [];
+    if (presence > 0) src.push({ x: hx, y: hy, life: smooth(presence), rad: TRAIL.radius });
+    for (const p of trail) {
+      const life = smooth(Math.max(0, 1 - (now - p.t) / TRAIL.fade));
+      if (life <= 0) continue;
+      src.push({ x: p.x, y: p.y, life: life * TRAIL.trailStrength, rad: TRAIL.radius * (1 - TRAIL.taper * (1 - life)) });
+    }
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (drawn) { ctx.clearRect(0, 0, w, h); drawn = false; }
+    if (src.length) {
+      /* the ring layout rides on the head, snapped to device pixels so it stays crisp */
+      const ox = Math.round(hx * dpr) / dpr, oy = Math.round(hy * dpr) / dpr;
+      let reach = 0;                                    /* only visit rings some source can reach */
+      for (const s of src) reach = Math.max(reach, Math.hypot(s.x - ox, s.y - oy) + s.rad);
+      const reach2 = reach * reach;
+      const rMax = TRAIL.dotMax, rMin = TRAIL.dotMin;
+      const [s0, s1] = TRAIL.shade;
+      const paths = Array.from({ length: SHADES }, () => new Path2D());
+      for (let i = 0; i < RINGS.length; i += 2) {
+        const dx0 = RINGS[i], dy0 = RINGS[i + 1];
+        if (dx0 * dx0 + dy0 * dy0 > reach2) break;      /* rings are stored inside-out */
+        const x = ox + dx0, y = oy + dy0;
+        if (x < -rMax || y < -rMax || x > w + rMax || y > h + rMax) continue;
+        /* blend every source into one field: 1 − Π(1 − vᵢ) — overlaps merge, never exceed 1 */
+        let keep = 1;
+        for (const s of src) {
+          const dx = x - s.x, dy = y - s.y, d2 = dx * dx + dy * dy;
+          if (d2 >= s.rad * s.rad) continue;
+          const f = 1 - Math.sqrt(d2) / s.rad;             /* 1 at the source → 0 at its reach */
+          keep *= 1 - s.life * Math.pow(f, TRAIL.falloff);
+        }
+        const v = 1 - keep;
+        if (v < .015) continue;
+        const rad = rMin + (rMax - rMin) * v;
+        const b = Math.min(SHADES - 1, Math.floor(v * SHADES));
+        paths[b].moveTo(x + rad, y);
+        paths[b].arc(x, y, rad, 0, TAU);
+      }
+      paths.forEach((p, b) => { ctx.globalAlpha = s0 + (s1 - s0) * Math.pow((b + 1) / SHADES, TRAIL.shadeCurve); ctx.fill(p); });
+      ctx.globalAlpha = 1;
+      drawn = true;
+    }
+
+    /* keep going only while something is visible or still fading */
+    if (presence > 0 || trail.length) raf = requestAnimationFrame(frame);
+    else { last = 0; hasHead = false; }
+  }
+
+  function wake() {
+    if (!raf) { ctx.fillStyle = getComputedStyle(canvas).color; raf = requestAnimationFrame(frame); }
+  }
+
+  section.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return;
+    mx = e.clientX; my = e.clientY; inside = true;
+    if (active()) wake();
+  }, { passive: true });
+  section.addEventListener('pointerleave', () => { inside = false; });
+  /* flipping to dark (scrolling back up) fades it out; flipping to light under a resting cursor fades it in */
+  const mo = new MutationObserver(() => { if (active()) wake(); });
+  mo.observe(section, { attributes: true, attributeFilter: ['class'] });
+
+  const ro = new ResizeObserver(size);
+  ro.observe(stage);
+  size();
+
+  addEventListener('pagehide', e => {
+    if (e.persisted) return;
+    ro.disconnect(); mo.disconnect();
     if (raf) cancelAnimationFrame(raf);
   });
 })();

@@ -113,6 +113,25 @@
   .belief-dots { transition: none; }           /* the script draws one still frame */
 }
 
+/* radial halftone cursor trail (light phase, mouse only) — a canvas the script
+   adds above the dot mesh and behind the copy. never takes clicks; the normal
+   cursor stays. shape and motion (radius, dot sizes, spacing, falloff, follow
+   speed, trail length, fade) are set in TRAIL in belief.js. */
+.belief-halftone {
+  --ht-color: #333;                         /* dot colour */
+  --ht-opacity: .75;                           /* overall strength (centre dots) */
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  color: var(--ht-color);
+  opacity: 0;
+  transition: opacity .4s ease;
+}
+.belief.is-flipped .belief-halftone { opacity: var(--ht-opacity); }
+
 /* "move your cursor for a surprise :)" — muted hint pinned near the bottom of
    the screen, fades in with the light phase. only where the trail can run:
    desktop widths with a real mouse, and not with reduced motion. */
