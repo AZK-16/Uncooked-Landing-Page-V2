@@ -1,0 +1,232 @@
+/* =========================================================================
+   mission — "why we're doing this." paragraphs threaded on a scroll-drawn
+   wave (copied from wireframes.html). the wave, its marker and the paragraph
+   fade are driven by js/sections/mission.js.
+   type scaled to match the other sections: heading +12% (same as the
+   "our difference" title), body copy +7%, measures widened to suit.
+   ========================================================================= */
+
+/* ---- background: a static dark-to-warm journey, top to bottom ----
+   decorative only. stops are percentages of the section's own height, so the
+   gradient follows the section whatever its size. desktop stops sit with the
+   narrative (measured at 800–1440px wide):
+     navy        ~12–17%  job-seeking frustrations
+     plum        ~22–28%  fewer roles, competition, ghosting
+     terracotta  ~33–40%  the turning point: a new path through startups
+     orange      ~52–59%+ hope, opportunity and the mission (then the photo + outro)
+   a soft shade layer deepens the warm tail behind the closing lines so normal-size
+   white text keeps ≥ 4.5:1 (plain burnt orange alone gives ~3.6:1). */
+.mission {
+  /* colours */
+  --mission-navy:       #1F213A;   /* midnight navy */
+  --mission-plum:       #553348;   /* muted plum */
+  --mission-terracotta: #934336;   /* terracotta */
+  --mission-orange:     #C17247;   /* burnt orange */
+  --mission-shade:      rgba(40, 12, 8, .22);   /* darkening behind the closing lines */
+  --mission-text:       #fff;
+
+  /* desktop + journey layout (above 720px) */
+  --mission-navy-to:    14%;       /* navy holds to here… */
+  --mission-plum-at:    26%;
+  --mission-terra-at:   38%;
+  --mission-orange-at:  58%;       /* …orange from here to the bottom */
+  --mission-shade-from: 64%;       /* shade fades in from here… */
+  --mission-shade-to:   85%;       /* …to full strength here, held to the bottom */
+
+  /* mobile + stacked layout (720px and below) */
+  --mission-m-terra-at:   55%;
+  --mission-m-shade-from: 70%;
+  --mission-m-shade-to:   100%;
+
+  padding: 130px 0 150px;
+  color: var(--mission-text);
+  background-color: var(--mission-navy);
+  background-image:
+    linear-gradient(to bottom, transparent var(--mission-shade-from), var(--mission-shade) var(--mission-shade-to)),
+    linear-gradient(to bottom,
+      var(--mission-navy) 0%,
+      var(--mission-navy) var(--mission-navy-to),
+      var(--mission-plum) var(--mission-plum-at),
+      var(--mission-terracotta) var(--mission-terra-at),
+      var(--mission-orange) var(--mission-orange-at),
+      var(--mission-orange) 100%);
+}
+
+.mission-head {
+  max-width: 1240px;
+  margin: 0 auto 96px;                          /* was 90px */
+  padding: 0 clamp(20px, 4vw, 48px);
+  text-align: center;
+}
+
+.mission-head h2 {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: clamp(42.6px, 7.39vw, 87.4px);    /* +12%, was clamp(38px, 6.6vw, 78px) */
+  line-height: 1.02;
+  letter-spacing: -.045em;
+  font-weight: 700;
+  color: var(--mission-text);
+}
+
+/* the flow holds the wave behind, the paragraphs in front */
+.mission-flow {
+  position: relative;
+  max-width: 1240px;                            /* was 1180px */
+  margin: 0 auto;
+  padding: 0 clamp(20px, 4vw, 48px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: clamp(48px, 10vw, 180px);
+  row-gap: clamp(68px, 9.6vw, 139px);          /* +7%, was clamp(64px, 9vw, 130px) */
+}
+
+.mission-spine {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.spine-track { fill: none; stroke: rgba(255, 255, 255, .3); stroke-width: 1.5; }   /* the path still to come */
+.spine-fill  { fill: none; stroke: var(--mission-text); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* marker riding the wave, placed by script */
+.mission-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  border-radius: 999px;
+  background: var(--mission-text);
+  box-shadow: 0 0 0 5px rgba(255, 255, 255, .18);   /* soft halo so it reads on every colour */
+  pointer-events: none;
+}
+
+.mission-p {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  max-width: 460px;                             /* +7%, was 430px */
+  font-size: clamp(17.1px, 1.87vw, 24.6px);    /* +7%, was clamp(16px, 1.75vw, 23px) */
+  line-height: 1.5;
+  letter-spacing: -.02em;
+  font-weight: 500;
+  color: var(--mission-text);
+  opacity: .28;                /* script fades this in as the marker arrives */
+  text-align: justify;
+  text-align-last: left;
+  hyphens: none;
+}
+
+.mission-p.is-left  { grid-column: 1; }
+.mission-p.is-right { grid-column: 2; justify-self: end; }
+
+/* one paragraph per row, so each sits below the last on the opposite side */
+.mission-p:nth-of-type(1) { grid-row: 1; }
+.mission-p:nth-of-type(2) { grid-row: 2; }
+.mission-p:nth-of-type(3) { grid-row: 3; }
+.mission-p:nth-of-type(4) { grid-row: 4; }
+.mission-p:nth-of-type(5) { grid-row: 5; }
+
+.mission-p.is-centre {
+  grid-column: 1 / -1;
+  justify-self: center;
+  max-width: 663px;                             /* +7%, was 620px */
+  text-align: center;
+  text-align-last: center;
+  font-size: clamp(19.3px, 2.25vw, 30px);      /* +7%, was clamp(18px, 2.1vw, 28px) */
+  font-weight: 700;
+  letter-spacing: -.03em;
+}
+
+/* large placeholder block under the copy */
+.mission-figure {
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  color: var(--ink-3);
+  max-width: 813px;                             /* +7%, was 760px */
+  margin: clamp(77px, 8.6vw, 118px) auto 0;     /* +7%, was clamp(72px, 8vw, 110px) */
+  width: calc(100% - 2 * clamp(20px, 4vw, 48px));
+  aspect-ratio: 16 / 10;
+  border-radius: 20px;
+  background: #dcdcdc;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mission-p { opacity: 1; }
+}
+
+/* closing lines under the mission block */
+.mission-outro {
+  max-width: 963px;                             /* +7%, was 900px */
+  margin: clamp(51px, 5.35vw, 77px) auto 0;     /* +7%, was clamp(48px, 5vw, 72px) */
+  padding: 0 clamp(20px, 4vw, 48px);
+  text-align: center;
+}
+
+.mission-outro p {
+  margin: 0;
+  font-size: clamp(17.1px, 1.87vw, 24.6px);    /* +7%, was clamp(16px, 1.75vw, 23px) */
+  line-height: 1.5;
+  letter-spacing: -.02em;
+  font-weight: 500;
+  color: var(--mission-text);
+  text-wrap: balance;
+}
+
+.mission-founder {
+  display: inline-block;
+  margin-top: 36px;                             /* was 34px */
+  font-size: clamp(16.05px, 1.6vw, 20.3px);    /* +7%, was clamp(15px, 1.5vw, 19px) */
+  font-weight: 700;
+  letter-spacing: -.02em;
+  color: var(--mission-text);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color .15s ease;
+}
+.mission-founder:hover { border-color: var(--mission-text); }
+
+.mission-outro .mission-sources {
+  margin: 32px 0 0;                             /* was 30px */
+  font-size: 13.4px;                            /* +7%, was 12.5px */
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--mission-text);
+  text-wrap: balance;
+}
+
+/* phone: one column, no wave — every paragraph fully visible */
+@media (max-width: 720px) {
+  .mission {
+    padding: 80px 0 96px;
+    /* simpler three-stop journey; not aligned to individual paragraphs */
+    background-image:
+      linear-gradient(to bottom, transparent var(--mission-m-shade-from), var(--mission-shade) var(--mission-m-shade-to)),
+      linear-gradient(to bottom,
+        var(--mission-navy) 0%,
+        var(--mission-terracotta) var(--mission-m-terra-at),
+        var(--mission-orange) 100%);
+  }
+  .mission-head { margin-bottom: 51px; }        /* was 48px */
+  .mission-head h2 { font-size: clamp(33.6px, 8.29vw, 47px); }   /* +12%, was clamp(30px, 7.4vw, 42px) */
+  .mission-flow { grid-template-columns: 1fr; row-gap: 43px; }   /* was 40px */
+  .mission-p {
+    max-width: none;
+    opacity: 1;
+    text-align: center;
+    text-align-last: center;
+  }
+  .mission-p.is-right { grid-column: 1; justify-self: start; }
+  .mission-spine, .mission-dot { display: none; }
+  .mission-figure { margin-top: 60px; border-radius: 14px; }     /* was 56px */
+  .mission-outro { margin-top: 43px; }                           /* was 40px */
+  .mission-outro .mission-sources { font-size: 12.3px; }         /* +7%, was 11.5px */
+}

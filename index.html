@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="css/sections/stubs.css" />
 <link rel="stylesheet" href="css/sections/belief.css" />
 <link rel="stylesheet" href="css/sections/difference.css" />
+<link rel="stylesheet" href="css/sections/mission.css" />
 <link rel="stylesheet" href="css/sections/closer.css" />
 <link rel="stylesheet" href="css/sections/footer.css" />
 </head>
@@ -80,7 +81,60 @@
       <!-- cards: shared feature card component, content in js/content/difference-cards.js -->
       <div class="feature-cards diff-cards" data-feature-cards="difference" data-heading-level="3"></div>
     </section>
-    <section class="stub" id="mission" aria-label="mission"><span>mission</span></section>
+    <!-- ===== mission — copy threaded on a scroll-drawn wave ===== -->
+    <section class="mission" id="mission" aria-label="why we're doing this">
+      <header class="mission-head">
+        <h2>why we're doing this.</h2>
+      </header>
+
+      <div class="mission-flow" id="mission-flow">
+        <svg class="mission-spine" id="mission-spine" aria-hidden="true">
+          <path class="spine-track" id="spine-track"></path>
+          <path class="spine-fill" id="spine-fill"></path>
+        </svg>
+        <span class="mission-dot" id="mission-dot" aria-hidden="true"></span>
+
+        <p class="mission-p is-left">
+          it's never been harder to be young and looking for work in the UK.
+          over 1 million young people are out of work or education.
+        </p>
+
+        <p class="mission-p is-right">
+          entry level roles have dropped by nearly a third since ChatGPT launched.
+          70 people now fight for every graduate job. and more than half of
+          candidates get ghosted.
+        </p>
+
+        <p class="mission-p is-left">
+          but while the old path narrows, a new one is growing. the UK is starting
+          record numbers of startups, and that's where the roles are being created.
+          real responsibility early, real skills, real rooms.
+        </p>
+
+        <p class="mission-p is-right">
+          we think what you can do should matter more than where you went or who you know.
+        </p>
+
+        <p class="mission-p is-centre">
+          that's why we're here: to help 1 million young people into meaningful
+          opportunities by 2030.
+        </p>
+      </div>
+
+      <div class="mission-figure" aria-hidden="true">team pic</div>
+
+      <div class="mission-outro">
+        <p>
+          every offer made through the platform works towards that goal.
+          so does every room uncooked labs opens.
+        </p>
+        <a class="mission-founder" href="#">the full story, from our founder &nbsp;&rarr;</a>
+        <p class="mission-sources">
+          sources: ONS &middot; Adzuna via The Guardian &middot; ISE via Fortune
+          &middot; iHire via Fortune &middot; NatWest &amp; Beauhurst.
+        </p>
+      </div>
+    </section>
     <section class="stub" id="testimonials" aria-label="testimonials"><span>testimonials</span></section>
     <section class="stub" id="faqs" aria-label="faqs"><span>faqs</span></section>
     <!-- ===== closer — copy left, image right ===== -->
@@ -147,6 +201,8 @@
   <script src="js/components/feature-card.js"></script>
   <!-- pixel-dither edge on every card image (settings at the top of the file) -->
   <script src="js/effects/pixel-dither.js"></script>
+  <!-- mission: scroll-drawn wave + paragraph fade -->
+  <script src="js/sections/mission.js"></script>
 
 </body>
 </html>
