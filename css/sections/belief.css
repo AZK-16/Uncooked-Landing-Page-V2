@@ -167,7 +167,7 @@
   padding: 0 clamp(20px, 4vw, 48px);
   display: grid;
   /* columns size to their content so the pair sits centred on the page */
-  grid-template-columns: max-content minmax(0, 500px);
+  grid-template-columns: max-content minmax(0, 535px);   /* was 500px: measure grows with the +7% text */
   justify-content: center;
   gap: clamp(40px, 6vw, 96px);
   align-items: center;       /* title sits on the page's horizontal midline */
@@ -177,7 +177,7 @@
 .belief-left h2 {
   margin: 0;
   font-family: var(--sans);
-  font-size: clamp(36px, 4.6vw, 66px);
+  font-size: clamp(40.3px, 5.15vw, 73.9px);   /* +12%, was clamp(36px, 4.6vw, 66px) */
   line-height: 1.04;
   letter-spacing: -.04em;
   font-weight: 700;
@@ -194,12 +194,12 @@
 
 /* right column — body copy that lights up as it scrolls */
 .belief-right {
-  max-width: 500px;          /* narrower measure = a taller column of text */
+  max-width: 535px;          /* narrower measure = a taller column of text (was 500px) */
 }
 
 .belief-right p {
   margin: 0 0 22px;
-  font-size: clamp(16px, 1.55vw, 21px);
+  font-size: clamp(17.1px, 1.66vw, 22.5px);   /* +7%, was clamp(16px, 1.55vw, 21px) */
   line-height: 1.62;
   font-weight: 500;
   color: var(--belief-text);
@@ -209,7 +209,7 @@
 }
 .belief-right p:last-child { margin-bottom: 0; }
 
-.belief-cta { margin-top: 32px; }
+.belief-cta { margin-top: 34px; }   /* was 32px */
 
 .belief-right .w {
   opacity: .18;              /* starting state: barely there */
@@ -240,10 +240,10 @@
   }
   .belief-left h2 {
     text-align: center;
-    font-size: clamp(21px, 6.6vw, 42px);   /* keeps "the job market isn't broken." on one line down to 320px */
+    font-size: clamp(23.5px, 7.39vw, 47px);   /* +12%, was clamp(21px, 6.6vw, 42px) */
   }
   .br-wide { display: none; }  /* the dark title falls to two lines here */
-  .belief-right { max-width: 340px; margin: 0 auto; }   /* compact column, nicer justified lines */
+  .belief-right { max-width: 364px; margin: 0 auto; }   /* compact column, nicer justified lines (was 340px) */
   /* dark phase: the column is exactly as wide as the title's first line,
      and the copy fills it — so title and copy share the same edges */
   .belief-phase.is-dark { grid-template-columns: minmax(0, max-content); justify-content: center; }
@@ -254,11 +254,27 @@
   }
   .belief-right p {
     margin-bottom: 12px;
-    font-size: 15px;
+    font-size: 16.05px;       /* +7%, was 15px */
     line-height: 1.5;
     text-align: justify;      /* justified, except… */
     text-align-last: center;  /* …the last line, which stays centred */
   }
-  .belief-cta { text-align: center; margin-top: 24px; }
+  .belief-cta { text-align: center; margin-top: 26px; }   /* was 24px */
   .belief-cta .btn { width: auto; max-width: none; }
+}
+
+/* =========================================================================
+   "get seen" CTA in the light phase — text/icon +7%, padding +10%.
+   scoped here so the shared .btn--accent (and the closer's CTA) stay as they are.
+   ========================================================================= */
+.belief-phase.is-light .btn--accent {
+  --cta-circle: 36.4px;                                  /* was 34px  (+7%, with the text) */
+  --cta-inset: 6.6px;                                    /* was 6px   (+10%) */
+  gap: 17px;                                             /* was 16px */
+  font-size: 17.1px;                                     /* was 16px  (+7%) */
+  padding-left: 30.8px;                                  /* was 28px  (+10%) */
+}
+.belief-phase.is-light .btn--accent::before {
+  -webkit-mask-size: 16px;                               /* arrow, was 15px */
+          mask-size: 16px;
 }

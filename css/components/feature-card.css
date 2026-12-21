@@ -1,0 +1,220 @@
+/* ============================================================
+   feature card — one component for every card, and the list that lays
+   them out. the markup is built by js/components/feature-card.js from a
+   content list (e.g. js/content/difference-cards.js): don't hand-write cards.
+
+   .feature-cards                the list: a row on desktop, a stack on tablet / phone
+   .feature-card                 one card: background, radius, shadow, hover
+   .feature-card__copy           title + text (+ optional link); takes any spare
+                                 height, so every image stays the same size
+   .feature-card__title
+   .feature-card__text
+   .feature-card__link           optional
+   .feature-card__media          image box, the grey X placeholder when there's
+                                 no image. position: relative + overflow: hidden,
+                                 so decorative layers (e.g. a dither edge) sit inside it
+   .feature-card__img
+   tones (optional, per card)    --light (default) · --mid · --pale · --dark
+
+   every shared value is a custom property in the first block below:
+   change it once → every card changes. a section can override any of
+   them on its own list, e.g. .diff-cards { --fc-radius: 20px; }
+   ============================================================ */
+
+.feature-cards {
+  /* ---- layout ---- */
+  --fc-count: 4;                                   /* cards in the row (set by the script) */
+  --fc-gap: clamp(18px, 2vw, 28px);                /* between cards */
+  --fc-max-w: 320px;                               /* widest a card gets in the row */
+  --fc-width: min(var(--fc-max-w), calc((100% - (var(--fc-count) - 1) * var(--fc-gap)) / var(--fc-count)));
+  --fc-row-max: calc(var(--fc-count) * var(--fc-max-w) + (var(--fc-count) - 1) * var(--fc-gap));
+
+  /* ---- card ---- */
+  --fc-pad-x: clamp(18px, 2.2vw, 28px);           /* around the text */
+  --fc-pad-y: 30px;
+  --fc-media-inset: 0px;                           /* image → card edge (sides and bottom) */
+  --fc-min-h: 0px;
+  --fc-radius: 10px;
+  --fc-shadow:       0 1px 3px rgba(0,0,0,.06), 0 8px 20px rgba(0,0,0,.08), 0 24px 48px rgba(0,0,0,.12);
+  --fc-shadow-hover: 0 2px 6px rgba(0,0,0,.08), 0 12px 28px rgba(0,0,0,.12), 0 36px 68px rgba(0,0,0,.18);
+
+  /* ---- hover ---- */
+  --fc-lift: -14px;                                /* how far a card rises */
+  --fc-dur: .3s;
+  --fc-ease: cubic-bezier(.4, 0, .2, 1);
+
+  /* ---- type ---- */
+  --fc-title-size: clamp(18px, 2.05vw, 24px);
+  --fc-title-lh: 1.2;
+  --fc-title-ls: -.03em;
+  --fc-title-weight: 700;
+  --fc-text-size: clamp(13.5px, 1.3vw, 15.5px);
+  --fc-text-lh: 1.5;
+  --fc-text-weight: 500;
+  --fc-text-gap: 12px;                             /* title → text, and between paragraphs */
+
+  /* ---- image ---- */
+  --fc-media-ratio: 6 / 7;
+  --fc-media-min-h: 0px;
+  --fc-media-gap: 24px;                            /* least space between text and image */
+  --fc-media-radius: 0px;                          /* image edge treatment */
+  --fc-split-gap: 30.8px;                          /* text ↔ image, side-by-side layout */
+  --fc-split-media: 42%;                           /* image column width, side-by-side layout */
+
+  /* ---- colour (the default "light" tone; the tones below override these) ---- */
+  --fc-bg: #dedede;
+  --fc-title-color: var(--ink);
+  --fc-text-color: var(--ink-2);
+  --fc-media-bg: #c9c9c9;
+  --fc-media-line: #b0b0b0;                        /* the placeholder's X */
+
+  display: flex;
+  justify-content: center;
+  align-items: stretch;      /* cards in a row share one height */
+  gap: var(--fc-gap);
+  width: 100%;
+  max-width: var(--fc-row-max);
+  margin-inline: auto;
+}
+
+/* ---------- tones ---------- */
+.feature-card--mid  { --fc-bg: #d2d2d2; }
+.feature-card--pale { --fc-bg: #e4e4e4; }
+.feature-card--dark {
+  --fc-bg: #1a1a1a;
+  --fc-title-color: #f4f4f4;
+  --fc-text-color: #b4b4b4;
+  --fc-media-bg: rgba(255,255,255,.10);
+  --fc-media-line: rgba(255,255,255,.22);
+}
+
+/* ---------- card ---------- */
+.feature-card {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  width: var(--fc-width);
+  min-height: var(--fc-min-h);
+  padding: var(--fc-pad-y) var(--fc-pad-x) var(--fc-media-inset);
+  border-radius: var(--fc-radius);
+  background: var(--fc-bg);
+  box-shadow: var(--fc-shadow);
+  overflow: hidden;          /* the card's rounded corners clip the full-bleed image */
+  transition: transform var(--fc-dur) var(--fc-ease), box-shadow var(--fc-dur) ease;
+}
+
+.feature-card:hover {
+  transform: translateY(var(--fc-lift));
+  box-shadow: var(--fc-shadow-hover);
+}
+
+/* copy — pinned top left; takes a short card's spare height */
+.feature-card__copy { flex: 1 0 auto; }
+
+.feature-card__title {
+  margin: 0;
+  font-size: var(--fc-title-size);
+  line-height: var(--fc-title-lh);
+  letter-spacing: var(--fc-title-ls);
+  font-weight: var(--fc-title-weight);
+  color: var(--fc-title-color);
+  text-align: left;
+}
+
+.feature-card__text {
+  margin: var(--fc-text-gap) 0 0;
+  font-size: var(--fc-text-size);
+  line-height: var(--fc-text-lh);
+  font-weight: var(--fc-text-weight);
+  color: var(--fc-text-color);
+  text-align: left;
+}
+
+/* optional link under the copy */
+.feature-card__link {
+  display: inline-block;
+  margin-top: var(--fc-text-gap);
+  font-size: var(--fc-text-size);
+  font-weight: 700;
+  color: var(--fc-title-color);
+  text-underline-offset: .2em;
+}
+
+/* image box — same size in every card, at the bottom */
+.feature-card__media {
+  position: relative;        /* anchors overlays: <img>, a dither canvas, … */
+  overflow: hidden;          /* keeps them inside the rounded edge */
+  flex: 0 0 auto;
+  aspect-ratio: var(--fc-media-ratio);
+  min-height: var(--fc-media-min-h);
+  margin-top: var(--fc-media-gap);
+  margin-inline: calc(var(--fc-media-inset) - var(--fc-pad-x));   /* wider than the text, closer to the edge */
+  border-radius: var(--fc-media-radius);
+  background-color: var(--fc-media-bg);
+}
+
+.feature-card__media--placeholder {
+  background-image:
+    linear-gradient(to top right,
+      transparent calc(50% - .5px), var(--fc-media-line) 50%, transparent calc(50% + .5px)),
+    linear-gradient(to bottom right,
+      transparent calc(50% - .5px), var(--fc-media-line) 50%, transparent calc(50% + .5px));
+}
+
+.feature-card__img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;         /* fills the box at any aspect ratio, never stretched */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feature-card { transition: none; }
+  .feature-card:hover { transform: none; }
+}
+
+/* ---------- tablet — four in a row no longer fit, so the cards stack:
+   wide cards, text left / image right ---------- */
+@media (min-width: 721px) and (max-width: 1100px) {
+  .feature-cards {
+    --fc-width: 100%;
+    --fc-row-max: 760px;
+    --fc-pad-x: 32px;
+    --fc-pad-y: 40px;
+    --fc-min-h: 320px;
+    --fc-lift: -8px;
+    --fc-title-size: clamp(21px, 2.7vw, 25px);
+    --fc-text-size: clamp(14.5px, 1.75vw, 16px);
+    --fc-media-ratio: auto;
+    --fc-media-min-h: 272px;
+    --fc-media-gap: 0px;
+    flex-direction: column;
+    align-items: center;
+  }
+  .feature-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--fc-split-media);
+    column-gap: var(--fc-split-gap);
+    padding-top: var(--fc-media-inset);
+  }
+  .feature-card__copy { padding-top: calc(var(--fc-pad-y) - var(--fc-media-inset)); }
+  .feature-card__media { margin: 0 calc(var(--fc-media-inset) - var(--fc-pad-x)) 0 0; }   /* image hugs the top, right and bottom edges */
+}
+
+/* ---------- phone — single column, image as a wide band ---------- */
+@media (max-width: 720px) {
+  .feature-cards {
+    --fc-width: min(440px, 100%);
+    --fc-gap: 20px;
+    --fc-pad-x: 24px;
+    --fc-min-h: 220px;
+    --fc-lift: -6px;
+    --fc-media-ratio: auto;
+    --fc-media-min-h: 200px;
+    --fc-media-gap: 20px;
+    flex-direction: column;
+    align-items: center;
+  }
+}
