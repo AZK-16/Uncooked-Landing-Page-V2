@@ -36,6 +36,7 @@
   --fc-min-h: 0px;
   --fc-radius: 10px;
   --fc-shadow:       0 1px 3px rgba(0,0,0,.06), 0 8px 20px rgba(0,0,0,.08), 0 24px 48px rgba(0,0,0,.12);
+  --fc-border: .5px solid #3a3a3a;                 /* hairline edge (.5px = one device pixel on retina) */
   --fc-shadow-hover: 0 2px 6px rgba(0,0,0,.08), 0 12px 28px rgba(0,0,0,.12), 0 36px 68px rgba(0,0,0,.18);
 
   /* ---- hover ---- */
@@ -67,6 +68,9 @@
   --fc-text-color: var(--ink-2);
   --fc-media-bg: #c9c9c9;
   --fc-media-line: #b0b0b0;                        /* the placeholder's X */
+
+  /* ---- pixel-dither edge (js/effects/pixel-dither.js) ---- */
+  --fc-dither-edge: top;                           /* image edge that dissolves: the one facing the text */
 
   display: flex;
   justify-content: center;
@@ -100,6 +104,7 @@
   background: var(--fc-bg);
   box-shadow: var(--fc-shadow);
   overflow: hidden;          /* the card's rounded corners clip the full-bleed image */
+  border: var(--fc-border);
   transition: transform var(--fc-dur) var(--fc-ease), box-shadow var(--fc-dur) ease;
 }
 
@@ -161,6 +166,18 @@
       transparent calc(50% - .5px), var(--fc-media-line) 50%, transparent calc(50% + .5px));
 }
 
+/* pixel-dither edge: a canvas draws the photo; the <img> stays for its alt text */
+.feature-card__media.has-dither {
+  overflow: visible;         /* stray pixels may float towards the text (the card still clips) */
+  background: none;
+}
+.feature-card__media.has-dither .feature-card__img { opacity: 0; }
+.feature-card__dither {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+
 .feature-card__img {
   position: absolute;
   inset: 0;
@@ -190,6 +207,7 @@
     --fc-media-ratio: auto;
     --fc-media-min-h: 272px;
     --fc-media-gap: 0px;
+    --fc-dither-edge: left;   /* text on the left, image on the right */
     flex-direction: column;
     align-items: center;
   }
