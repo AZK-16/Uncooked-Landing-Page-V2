@@ -89,7 +89,39 @@
   z-index: 3;
   height: var(--scene-front-h);
   top: calc(var(--scene-base-y) - var(--scene-front-overlap));
-  transform: scaleX(-1);       /* mirrored, so it doesn't echo the back row */
+  scale: -1 1;                 /* mirrored, so it doesn't echo the back row (the scale property, so the sway's transform doesn't replace it) */
+}
+
+/* wind sway: a slow, slight horizontal skew pinned at the grass's foot, so the
+   blades lean and the base never moves. grass only — the scene, laptop and
+   ground stay still. desktop + tablet, and only without reduced motion.
+     --scene-sway       the biggest lean, in degrees (each way)
+     --scene-sway-dur   one full cycle (back row); the front row runs a little
+                        faster and out of step, so the two never move together */
+@media (min-width: 721px) and (prefers-reduced-motion: no-preference) {
+  .horizon-scene {
+    --scene-sway: 5deg;        /* ~8px at the tips of the tallest blades (was 1.4deg: running, but too small to see) */
+    --scene-sway-dur: 8s;
+  }
+  .horizon-scene__grass {
+    left: -16px;               /* spare each side, more than the tips' lean: no gap opens at the edges */
+    right: -16px;              /* (centred, so the pattern doesn't shift; the scene clips the overflow) */
+    transform-origin: 50% 100%;
+    animation: horizon-grass-sway var(--scene-sway-dur) ease-in-out infinite;
+    will-change: transform;
+  }
+  .horizon-scene__grass--front {
+    animation-duration: calc(var(--scene-sway-dur) * .81);
+    animation-delay: calc(var(--scene-sway-dur) * -.37);
+  }
+}
+
+/* uneven stops, eased between, so the breeze doesn't read as a metronome */
+@keyframes horizon-grass-sway {
+  0%, 100% { transform: skewX(calc(var(--scene-sway) * .55)); }
+  38%      { transform: skewX(calc(var(--scene-sway) * -1)); }
+  70%      { transform: skewX(calc(var(--scene-sway) * .2)); }
+  84%      { transform: skewX(calc(var(--scene-sway) * -.25)); }
 }
 
 /* 2 — the laptop, centred, in normal flow (it sets the scene's height) */
