@@ -180,7 +180,7 @@
   padding: 0 clamp(20px, 4vw, 48px);
   display: grid;
   /* columns size to their content so the pair sits centred on the page */
-  grid-template-columns: max-content minmax(0, 482px);   /* -10% with the text, was 535px */
+  grid-template-columns: max-content minmax(0, 520px);   /* text column; was 482px (wider so the highlighted line fits on 2 lines) */
   justify-content: center;
   gap: clamp(40px, 6vw, 96px);
   align-items: center;       /* title sits on the page's horizontal midline */
@@ -207,12 +207,13 @@
 
 /* right column — body copy that lights up as it scrolls */
 .belief-right {
-  max-width: 482px;          /* -10% with the text, was 535px */
+  --belief-copy-size: clamp(15.4px, 1.49vw, 20.3px);   /* body copy size (-10%, was clamp(17.1px, 1.66vw, 22.5px)) */
+  max-width: 520px;          /* keep in step with the grid column above; was 482px */
 }
 
 .belief-right p {
   margin: 0 0 20px;                            /* -10%, was 22px */
-  font-size: clamp(15.4px, 1.49vw, 20.3px);   /* -10%, was clamp(17.1px, 1.66vw, 22.5px) */
+  font-size: var(--belief-copy-size);
   line-height: 1.62;
   font-weight: 500;
   color: var(--belief-text);
@@ -221,6 +222,52 @@
   hyphens: none;
 }
 .belief-right p:last-child { margin-bottom: 0; }
+
+/* highlighted paragraph — add class="belief-callout" to any <p> in the copy.
+   bigger, bolder, white text with a red line down its left edge.
+   adjust here: */
+.belief-right .belief-callout {
+  --callout-scale: 1.15;                          /* font size × the surrounding copy (was 1.25) */
+  --callout-weight: 700;
+  --callout-color: var(--belief-text);            /* same as the surrounding copy */
+  --callout-line: 4px;                            /* red line thickness */
+  --callout-line-color: #E62B15;
+  --callout-gap: clamp(12px, 1.2vw, 18px);        /* red line ↔ text (was clamp(18px, 1.9vw, 28px)) */
+  --callout-space: 20px;                          /* space above and below — same as between the other paragraphs */
+
+  position: relative;                             /* the red line is placed against this */
+  margin: var(--callout-space) 0;
+  padding-left: calc(var(--callout-line) + var(--callout-gap));
+  font-size: calc(var(--belief-copy-size) * var(--callout-scale));
+  font-weight: var(--callout-weight);
+  line-height: 1.32;
+  letter-spacing: -.01em;
+  color: var(--callout-color);
+  text-align: left;
+  text-align-last: left;
+  text-wrap: pretty;                              /* avoids a lonely last word */
+}
+/* the red line. it's drawn by the paragraph's first word, so it shares that
+   word's scroll-reveal opacity and fades in with the text (no extra animation). */
+.belief-right .belief-callout > .w:first-child::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: .14em;
+  bottom: .14em;
+  width: var(--callout-line);
+  background: var(--callout-line-color);
+}
+/* fallback: if the copy hasn't been split into words (no JS), the paragraph draws it */
+.belief-right .belief-callout:not(:has(.w))::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: .14em;
+  bottom: .14em;
+  width: var(--callout-line);
+  background: var(--callout-line-color);
+}
 
 .belief-cta { margin-top: 34px; }   /* was 32px */
 
@@ -256,7 +303,11 @@
     font-size: clamp(21.2px, 6.65vw, 42.3px);   /* -10%, was clamp(23.5px, 7.39vw, 47px) */
   }
   .br-wide { display: none; }  /* the dark title falls to two lines here */
-  .belief-right { max-width: 328px; margin: 0 auto; }   /* -10% with the text, was 364px */
+  .belief-right { --belief-copy-size: 14.45px; max-width: 328px; margin: 0 auto; }   /* -10% with the text, was 364px / 16.05px */
+  /* stacked: the highlighted line is centred like the rest, with no red line */
+  .belief-right .belief-callout { --callout-space: 11px; padding-left: 0; text-align: center; text-align-last: center; }
+  .belief-right .belief-callout > .w:first-child::before,
+  .belief-right .belief-callout::before { display: none; }
   /* dark phase: the column is exactly as wide as the title's first line,
      and the copy fills it — so title and copy share the same edges */
   .belief-phase.is-dark { grid-template-columns: minmax(0, max-content); justify-content: center; }
@@ -267,7 +318,7 @@
   }
   .belief-right p {
     margin-bottom: 11px;      /* -10%, was 12px */
-    font-size: 14.45px;       /* -10%, was 16.05px */
+    font-size: var(--belief-copy-size);
     line-height: 1.5;
     text-align: justify;      /* justified, except… */
     text-align-last: center;  /* …the last line, which stays centred */

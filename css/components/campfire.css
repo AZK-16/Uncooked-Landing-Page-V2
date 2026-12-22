@@ -17,6 +17,7 @@
      --campfire-ground-y   where the logs sit, from the container's top (% of its height, or px)
      --campfire-foot       how far down the image the logs' base is (fixed by the art)
      --campfire-z          stacking inside the container: above its background, below its copy
+     --campfire-brightness 1 = the art as drawn; lower dims it (e.g. .8), higher brightens
    ========================================================================= */
 
 .campfire {
@@ -34,5 +35,6 @@
   display: block;
   width: 100%;
   height: auto;              /* keeps the art's proportions */
+  filter: brightness(var(--campfire-brightness, 1));
   -webkit-user-drag: none;
 }

@@ -113,6 +113,7 @@
   --campfire-w:        clamp(250px, 27.5%, 340px);   /* size (% of the card's width) */
   --campfire-x:        74.6%;                        /* centre of the fire, across the card */
   --campfire-ground-y: 93.5%;                        /* where the logs rest, down the card (the landscape's ground) */
+  --campfire-brightness: .88;                        /* 1 = as drawn; lower = dimmer */
 }
 
 /* ---------- stacked (tablet + phone): scene on top, solid black behind the copy ----------

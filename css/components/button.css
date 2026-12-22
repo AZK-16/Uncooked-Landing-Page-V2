@@ -58,13 +58,14 @@
    size, spacing and colours are the --cta-* properties below; the colour set
    is swapped by .btn--inverse. */
 .btn--accent {
-  /* size (shared by every variant) */
-  --cta-circle: 36.4px;                  /* red circle */
-  --cta-inset: 6.6px;                    /* gap between the circle and the pill's edge */
-  --cta-pad-left: 30.8px;                /* space before the label */
-  --cta-gap: 17px;                       /* label ↔ circle */
-  --cta-font-size: 17.1px;
-  --cta-arrow: 16px;                     /* the ↗ inside the circle */
+  /* size (shared by every variant) — fluid: full size from ~1440px wide,
+     shrinking smoothly to about 82% at 360px. each is clamp(smallest, fluid, largest). */
+  --cta-circle:    clamp(30px, calc(27.87px + .593vw), 36.4px);   /* red circle */
+  --cta-inset:     clamp(5.4px, calc(5px + .111vw), 6.6px);       /* gap between the circle and the pill's edge */
+  --cta-pad-left:  clamp(24px, calc(21.73px + .63vw), 30.8px);    /* space before the label */
+  --cta-gap:       clamp(13px, calc(11.67px + .37vw), 17px);      /* label ↔ circle */
+  --cta-font-size: clamp(14px, calc(12.97px + .287vw), 17.1px);
+  --cta-arrow:     clamp(13px, calc(12px + .278vw), 16px);        /* the ↗ inside the circle */
   --cta-ease: cubic-bezier(.65, 0, .35, 1);
 
   /* colours — default: for light backgrounds (dark pill, white label) */
