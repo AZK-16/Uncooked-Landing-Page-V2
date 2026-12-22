@@ -158,7 +158,11 @@
   margin: -5.5px 0 0 -5.5px;
   border-radius: 999px;
   background: var(--mission-text);
-  box-shadow: 0 0 0 5px rgba(255, 255, 255, .18);   /* soft halo so it reads on every colour */
+  /* a star's glow instead of a hard ring: a bright close bloom, then a wide faint haze */
+  box-shadow:
+    0 0 4px 1px  rgba(255, 255, 255, .7),
+    0 0 12px 4px rgba(255, 255, 255, .28),
+    0 0 26px 8px rgba(255, 255, 255, .1);   /* was a solid 5px ring at .18 */
   pointer-events: none;
 }
 
