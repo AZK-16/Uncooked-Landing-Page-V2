@@ -185,3 +185,28 @@
   .closer-link { font-size: clamp(14.5px, 4vw, 16px); }
 }
 
+
+/* ---------- frying-pan cursor over the card's background ----------
+   decorative, so accessibility comes first: only for a mouse / trackpad
+   (fine pointer that can hover), never with forced colours or reduced motion,
+   and never over text or controls — text keeps the normal text cursor, links
+   and buttons keep the pointer. native `cursor` only, with the arrow as fallback.
+     --closer-cursor-x / -y   hotspot, in px from the image's top left: the yolk
+   the image is the size it shows at: assets/closer/cursor-pan.png (56 × 29) and
+   cursor-pan-2x.png (112 × 58) for sharp screens (browsers cap cursors at 128px). for a different size, re-export
+   both at the new width and scale the hotspot to match. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .closer-card {
+    --closer-cursor-x: 21;
+    --closer-cursor-y: 13;
+    cursor: url("../../assets/closer/cursor-pan.png") var(--closer-cursor-x) var(--closer-cursor-y), auto;
+  }
+  /* sharp screens get the 2x image, where the browser supports image-set in cursor */
+  @supports (cursor: image-set(url("x.png") 1x) 1 1, auto) {
+    .closer-card {
+      cursor: image-set(url("../../assets/closer/cursor-pan.png") 1x, url("../../assets/closer/cursor-pan-2x.png") 2x) var(--closer-cursor-x) var(--closer-cursor-y), auto;
+    }
+  }
+  .closer-card :is(h2, p) { cursor: auto; }                       /* text cursor over the copy */
+  .closer-card :is(a, button) { cursor: pointer; }                /* the hand over the CTA + link */
+}
