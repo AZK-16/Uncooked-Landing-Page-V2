@@ -1,0 +1,38 @@
+/* =========================================================================
+   campfire — a decorative pixel-art fire that stands on a scene's ground.
+   purely decorative: the wrapper is aria-hidden, the image has empty alt,
+   and nothing in it takes the pointer or text selection.
+
+   markup (inside a positioned container, e.g. a card with position: relative):
+     <div class="campfire my-campfire" aria-hidden="true">
+       <img class="campfire__img" src="…" alt="" width="520" height="737" loading="lazy" decoding="async" />
+       …later: sparks / flicker / light layers as siblings, e.g.
+       <div class="campfire__sparks"></div>  (position: absolute; inset: 0)
+     </div>
+
+   placement is by a ground point: the fire is centred on --campfire-x and its
+   logs rest on --campfire-ground-y, so it stays grounded whatever its size.
+     --campfire-w          width (height follows the image's aspect ratio)
+     --campfire-x          centre, from the container's left (% of its width, or px)
+     --campfire-ground-y   where the logs sit, from the container's top (% of its height, or px)
+     --campfire-foot       how far down the image the logs' base is (fixed by the art)
+     --campfire-z          stacking inside the container: above its background, below its copy
+   ========================================================================= */
+
+.campfire {
+  position: absolute;
+  left: var(--campfire-x, 50%);
+  top: var(--campfire-ground-y, 100%);
+  width: var(--campfire-w, 300px);
+  z-index: var(--campfire-z, 0);
+  transform: translate(-50%, calc(var(--campfire-foot, .973) * -100%));   /* logs onto the ground point */
+  pointer-events: none;
+  user-select: none;
+}
+
+.campfire__img {
+  display: block;
+  width: 100%;
+  height: auto;              /* keeps the art's proportions */
+  -webkit-user-drag: none;
+}

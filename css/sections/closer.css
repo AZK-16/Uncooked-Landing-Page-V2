@@ -1,6 +1,9 @@
 /* ============================================================
-   closer — one rounded card over a pixel-art autumn field: copy on the
+   closer — one rounded card under a pixel-art starry night: copy on the
    left, the right-hand column left clear for a future illustration.
+   side by side (above 1100px) the scene fills the whole card; stacked
+   (1100px and below) it sits in a band at the top and fades into solid
+   black behind the copy.
    copied from wireframes.html, then restyled for the dark background.
    type scaled to match the other sections: heading +12%, body copy and
    link +7%, CTA as in the belief section (text +7%, padding +10%),
@@ -27,23 +30,26 @@
   margin: 0 auto;
   padding: clamp(36px, 5vw, 80px);              /* more room round the copy (was clamp(30px, 3.85vw, 60px)) */
 
-  /* background: the field fills the whole card (cover = never stretched), with a
-     soft dark wash on the copy side for readability. decorative CSS only.
-     the image is the field + its mirror side by side (seamless, twice as wide),
-     so a wide card can show it smaller — less zoomed in — without gaps. */
-  --closer-bg-position: 20% 50%;                /* which part of the field shows (0% = left edge) */
+  /* background: the starry night fills the whole card (cover = never stretched),
+     anchored to its hills, with a light dark wash on the copy side so the stars
+     never sit busy behind the text. decorative CSS only. */
+  --closer-bg-position: 50% 100%;               /* keep the hills + horizon glow in view; the sky crops first */
   --closer-overlay: linear-gradient(90deg,
-      rgba(16, 7, 3, .45) 0%,
-      rgba(16, 7, 3, .22) 45%,
-      rgba(16, 7, 3, 0) 70%);                   /* readability wash: strength + reach */
+      rgba(5, 7, 14, .4) 0%,
+      rgba(5, 7, 14, .18) 45%,
+      rgba(5, 7, 14, 0) 70%);                   /* readability wash: strength + reach */
   --closer-text: #f1efec;                       /* soft off-white: text + the CTA pill (was #e6e4e1) */
-  background-color: #2a150b;                    /* while the image loads */
-  background-image: var(--closer-overlay), url("../../assets/closer/pixelated%20grass%20wide.webp");
+  --closer-ground: #121212;                     /* solid black under the copy when the card stacks (= the mission section's ground) */
+  background-color: #0a0d18;                    /* while the image loads */
+  background-image: var(--closer-overlay), url("../../assets/closer/starry%20night.webp");
   background-size: 100% 100%, cover;
   background-position: 0 0, var(--closer-bg-position);
   background-repeat: no-repeat;
   border: 1px solid rgba(255, 255, 255, .08);
   border-radius: 26px;
+  position: relative;
+  isolation: isolate;                           /* layers stay inside the card: background, campfire, then copy */
+  overflow: hidden;                             /* the rounded corners clip the scene and the fire's glow */
   box-shadow:                                   /* tight shadow, pushed down under the bottom edge */
     0 1px 2px rgba(0, 0, 0, .06),
     0 8px 12px -4px rgba(0, 0, 0, .18),
@@ -97,25 +103,61 @@
 .closer-link:hover { color: var(--closer-text); border-color: var(--closer-text); }
 .closer-link:focus-visible { outline-color: var(--closer-text); }   /* visible on the dark field */
 
-/* future illustration: add it as the card's second child, e.g.
-     <div class="closer-art" aria-hidden="true"><img src="…" alt="" /></div>
-   on desktop it lands in the empty right-hand column; when the card stacks
-   (tablet / phone) it simply flows under the copy, so nothing is reserved now. */
+/* copy above the campfire */
+.closer-copy { position: relative; z-index: 1; }
 
-/* tablet — a tall, roomy card with the copy anchored bottom-left over a darker foot */
+/* campfire (css/components/campfire.css): side by side it stands on the ground
+   in the right-hand column; stacked, it's centred in the scenic band (below).
+   the logs sit on --campfire-ground-y; the scene's ground is ~93.5% down the image. */
+.closer-campfire {
+  --campfire-w:        clamp(250px, 27.5%, 340px);   /* size (% of the card's width) */
+  --campfire-x:        74.6%;                        /* centre of the fire, across the card */
+  --campfire-ground-y: 93.5%;                        /* where the logs rest, down the card (the landscape's ground) */
+}
+
+/* ---------- stacked (tablet + phone): scene on top, solid black behind the copy ----------
+   the scene is a decorative ::before band across the top of the card; the copy
+   starts below it on --closer-ground, and the card grows with the copy.
+     --closer-scene-h     height of the scenic band
+     --closer-scene-fade  how much of the band's foot fades into the black
+     --closer-scene-gap   black space between the band and the heading */
+@media (max-width: 1100px) {
+  .closer-card {
+    background: var(--closer-ground);
+    /* each layout below sets padding-top: scene height + gap, so the copy starts under the scene */
+  }
+  .closer-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--closer-scene-h);
+    z-index: -1;
+    pointer-events: none;
+    background:
+      linear-gradient(to bottom, transparent calc(100% - var(--closer-scene-fade)), var(--closer-ground)),
+      url("../../assets/closer/starry%20night.webp") var(--closer-bg-position) / cover no-repeat,
+      #0a0d18;
+  }
+  /* campfire centred in the band, on its ground; sized from the band's height so
+     flames, sparks and glow always fit inside it */
+  .closer-campfire {
+    --campfire-w:        calc(var(--closer-scene-h) * .6);
+    --campfire-x:        50%;
+    --campfire-ground-y: calc(var(--closer-scene-h) * .935);
+  }
+}
+
+/* tablet — stacked: the scenic band on top, roomy copy below on the black */
 @media (min-width: 721px) and (max-width: 1100px) {
   .closer-card {
     max-width: 813px;                           /* +7%, was 760px */
-    min-height: clamp(560px, 74vw, 760px);      /* tall card; grows if the copy needs more */
     grid-template-columns: 1fr;
-    align-content: end;                         /* copy sits at the bottom */
     gap: 38.5px;                                /* +7%, was 36px */
     padding: clamp(48px, 7vw, 72px);            /* more breathing room (was 56px) */
-    --closer-overlay: linear-gradient(180deg,
-        rgba(16, 7, 3, 0) 20%,
-        rgba(16, 7, 3, .35) 55%,
-        rgba(16, 7, 3, .6) 100%);               /* darker towards the copy at the bottom */
-    --closer-bg-position: 15% 50%;
+    --closer-scene-h: clamp(340px, 52vw, 440px);   /* scenic band: about 1.3x the image's natural height at this width */
+    --closer-scene-fade: 110px;
+    --closer-scene-gap: 44px;                      /* black space between the scene and the heading */
+    padding-top: calc(var(--closer-scene-h) + var(--closer-scene-gap));
   }
   .closer-copy h2 { font-size: clamp(40.3px, 5.38vw, 51.5px); }   /* +12%, was clamp(36px, 4.8vw, 46px) */
   .closer-copy p { max-width: 34em; margin-top: 24px; }
@@ -123,21 +165,18 @@
   .closer-link { margin-top: 24px; }
 }
 
-/* mobile — a tall card, copy anchored bottom-left over a darker foot */
+/* mobile — stacked: a shorter scenic band, copy below on the black */
 @media (max-width: 720px) {
   .closer { --closer-gap: 88px; --faq-bottom: 84px; padding-left: 16px; padding-right: 16px; }
   .closer-card {
     grid-template-columns: 1fr;
-    align-content: end;                         /* copy sits at the bottom */
-    min-height: clamp(520px, 150vw, 700px);     /* tall, portrait card; grows if the copy needs more */
     gap: 30px;
     padding: 32px clamp(22px, 6.5vw, 28px);
     border-radius: 20px;
-    --closer-overlay: linear-gradient(180deg,
-        rgba(16, 7, 3, 0) 20%,
-        rgba(16, 7, 3, .35) 55%,
-        rgba(16, 7, 3, .6) 100%);               /* darker towards the copy at the bottom */
-    --closer-bg-position: 8% 50%;               /* narrow card: keep the rock + leaves in view */
+    --closer-scene-h: clamp(200px, 60vw, 300px);   /* scenic band: the centre of the night (the dip in the hills), ~1.5x zoom */
+    --closer-scene-fade: 80px;
+    --closer-scene-gap: 28px;                      /* black space between the scene and the heading */
+    padding-top: calc(var(--closer-scene-h) + var(--closer-scene-gap));
   }
   .closer-copy h2 { font-size: clamp(33px, 10.2vw, 48px); }         /* scales with the screen (was clamp(30px, 9.2vw, 44px)) */
   .closer-copy p { max-width: 34em; font-size: clamp(16px, 4.5vw, 18.5px); }
@@ -146,10 +185,3 @@
   .closer-link { font-size: clamp(14.5px, 4vw, 16px); }
 }
 
-/* phone, held upright — the portrait "autumn meadow at dusk" field suits the tall card */
-@media (max-width: 720px) and (orientation: portrait) {
-  .closer-card {
-    --closer-bg-position: 50% 50%;              /* which part of the meadow shows */
-    background-image: var(--closer-overlay), url("../../assets/closer/Autumn%20Meadow%20at%20Dusk.webp");
-  }
-}

@@ -88,7 +88,7 @@
 .feature-card--mid  { --fc-bg: #d2d2d2; }
 .feature-card--pale { --fc-bg: #e4e4e4; }
 .feature-card--dark {
-  --fc-bg: #171719;          /* was #1a1a1a; matches the mission gradient's near-black */
+  --fc-bg: #1A1C32 linear-gradient(to bottom, #171719 0%, #1A1C32 25%);   /* near-black at the top, midnight blue from 25% down (was a flat #171719) */
   --fc-title-color: #f4f4f4;
   --fc-text-color: #b4b4b4;
   --fc-media-bg: rgba(255,255,255,.10);

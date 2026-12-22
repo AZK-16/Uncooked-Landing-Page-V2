@@ -180,7 +180,7 @@
   padding: 0 clamp(20px, 4vw, 48px);
   display: grid;
   /* columns size to their content so the pair sits centred on the page */
-  grid-template-columns: max-content minmax(0, 535px);   /* was 500px: measure grows with the +7% text */
+  grid-template-columns: max-content minmax(0, 482px);   /* -10% with the text, was 535px */
   justify-content: center;
   gap: clamp(40px, 6vw, 96px);
   align-items: center;       /* title sits on the page's horizontal midline */
@@ -190,7 +190,7 @@
 .belief-left h2 {
   margin: 0;
   font-family: var(--sans);
-  font-size: clamp(40.3px, 5.15vw, 73.9px);   /* +12%, was clamp(36px, 4.6vw, 66px) */
+  font-size: clamp(36.3px, 4.64vw, 66.5px);   /* -10%, was clamp(40.3px, 5.15vw, 73.9px) */
   line-height: 1.04;
   letter-spacing: -.04em;
   font-weight: 700;
@@ -207,12 +207,12 @@
 
 /* right column — body copy that lights up as it scrolls */
 .belief-right {
-  max-width: 535px;          /* narrower measure = a taller column of text (was 500px) */
+  max-width: 482px;          /* -10% with the text, was 535px */
 }
 
 .belief-right p {
-  margin: 0 0 22px;
-  font-size: clamp(17.1px, 1.66vw, 22.5px);   /* +7%, was clamp(16px, 1.55vw, 21px) */
+  margin: 0 0 20px;                            /* -10%, was 22px */
+  font-size: clamp(15.4px, 1.49vw, 20.3px);   /* -10%, was clamp(17.1px, 1.66vw, 22.5px) */
   line-height: 1.62;
   font-weight: 500;
   color: var(--belief-text);
@@ -253,10 +253,10 @@
   }
   .belief-left h2 {
     text-align: center;
-    font-size: clamp(23.5px, 7.39vw, 47px);   /* +12%, was clamp(21px, 6.6vw, 42px) */
+    font-size: clamp(21.2px, 6.65vw, 42.3px);   /* -10%, was clamp(23.5px, 7.39vw, 47px) */
   }
   .br-wide { display: none; }  /* the dark title falls to two lines here */
-  .belief-right { max-width: 364px; margin: 0 auto; }   /* compact column, nicer justified lines (was 340px) */
+  .belief-right { max-width: 328px; margin: 0 auto; }   /* -10% with the text, was 364px */
   /* dark phase: the column is exactly as wide as the title's first line,
      and the copy fills it — so title and copy share the same edges */
   .belief-phase.is-dark { grid-template-columns: minmax(0, max-content); justify-content: center; }
@@ -266,8 +266,8 @@
     justify-self: stretch;
   }
   .belief-right p {
-    margin-bottom: 12px;
-    font-size: 16.05px;       /* +7%, was 15px */
+    margin-bottom: 11px;      /* -10%, was 12px */
+    font-size: 14.45px;       /* -10%, was 16.05px */
     line-height: 1.5;
     text-align: justify;      /* justified, except… */
     text-align-last: center;  /* …the last line, which stays centred */
