@@ -92,6 +92,22 @@
   --cloud-opacity: .75;
 }
 
+/* light orange cloud bank: edge to edge across the sunset, sitting on the horizon.
+   it's in the sky layer, so the grass, ground, laptop and copy all cover it; its
+   lower part tucks behind the ground. anchored from the section's bottom. */
+.mission-cloud--5 {
+  --cloud-w:       106vw;                       /* size; its wispy ends crop off at the edges (vw, not %: the height below is derived from it). was 94vw */
+  --cloud-left:    -3vw;                        /* centred: half of (100vw - the width) */
+  --cloud-opacity: .75;
+  --cloud-rise:    min(calc(var(--cloud-h) * .95), 310px);   /* vertical position: how far its top rises above the horizon — nearly all
+                                                                of it shows (capped so it stays clear of the closing statement). was min(85%, 300px) */
+  /* derived — no need to edit */
+  --cloud-h:       calc(var(--cloud-w) * 399 / 1672);        /* the image's height at this width */
+  --horizon-from-bottom: clamp(551px, calc(367px + 24.2vw), 688px);   /* where the laptop scene's horizon sits, measured up from the section's bottom */
+  --cloud-top:     auto;
+  --cloud-bottom:  calc(var(--horizon-from-bottom) + var(--cloud-rise) - var(--cloud-h));
+}
+
 .mission-head {
   max-width: 1240px;
   margin: 0 auto 96px;                          /* was 90px */

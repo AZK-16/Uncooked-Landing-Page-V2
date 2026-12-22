@@ -20,6 +20,8 @@
    class, e.g. .my-cloud { --cloud-w: …; }):
      --cloud-w        width; height follows from the image's aspect ratio
      --cloud-top      distance from the section's top
+     --cloud-bottom   distance from the section's bottom, for a cloud anchored low
+                      (set --cloud-top: auto with it)
      --cloud-right    distance from the right edge (negative tucks it off-edge)
      --cloud-left     use instead of --cloud-right for a cloud on the left
      --cloud-opacity  0–1
@@ -82,6 +84,7 @@
 .sky__cloud {
   position: absolute;
   top: var(--cloud-top, 0);
+  bottom: var(--cloud-bottom, auto);
   right: var(--cloud-right, auto);
   left: var(--cloud-left, auto);
   width: var(--cloud-w, 40%);
