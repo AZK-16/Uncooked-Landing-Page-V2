@@ -180,6 +180,10 @@ function render(T, force) {
   const cs = getComputedStyle(host);
   const orient = (cs.getPropertyValue('--fc-dither-edge').trim() || 'top');
   const depthCss = parseFloat(cs.getPropertyValue('--fc-dither-depth'));   // optional per-layout override, px
+  // framing of the photo for the current layout (set per card, resolved in feature-card.css)
+  const ics = getComputedStyle(T.img);
+  T.focus = parseFocus(ics.getPropertyValue('--fc-img-pos-now'));
+  T.zoom = Math.max(1, parseFloat(ics.getPropertyValue('--fc-img-zoom-now')) || 1);
   const vertical = orient === 'top' || orient === 'bottom';
   const dpr = dprNow();
   const extAvail = gapToText(T, orient, box);
@@ -187,7 +191,7 @@ function render(T, force) {
   // exactly on the screen's — never resampled, so the dots stay crisp
   const frac = v => v - Math.floor(v);
   const fx = frac((box.left + scrollX) * dpr), fy = frac((box.top + scrollY) * dpr);
-  const key = [box.width, box.height, dpr, extAvail, orient, depthCss, T.version, fx.toFixed(2), fy.toFixed(2)].join('|');
+  const key = [box.width, box.height, dpr, extAvail, orient, depthCss, T.version, fx.toFixed(2), fy.toFixed(2), T.focus.join(','), T.zoom].join('|');
   if (!force && key === T.lastKey) return;
   T.lastKey = key;
   const mk = T.motion.k, time = T.motion.time;   // hover motion: 0 = still
@@ -424,13 +428,13 @@ function render(T, force) {
   ctx.globalCompositeOperation = 'source-over';
 }
 
-/* the photo, cover-fitted like object-fit: cover + the <img>'s object-position,
+/* the photo, cover-fitted like object-fit: cover + the card's framing (position + zoom),
    mirrored into the strip that reaches towards the text */
 function photoLayer(T, g) {
   const im = T.img;
   const bx = g.orient === 'left' ? g.extD : 0, by = g.orient === 'top' ? g.extD : 0;
   const bw = g.vertical ? g.LD : g.DD, bh = g.vertical ? g.DD : g.LD;
-  const k = Math.max(bw / im.naturalWidth, bh / im.naturalHeight);
+  const k = Math.max(bw / im.naturalWidth, bh / im.naturalHeight) * (T.zoom || 1);   // cover, then the card's zoom
   const pw = Math.round(im.naturalWidth * k), ph = Math.round(im.naturalHeight * k);
   const [fx, fy] = T.focus;
   const px = bx + Math.round((bw - pw) * fx), py = by + Math.round((bh - ph) * fy);

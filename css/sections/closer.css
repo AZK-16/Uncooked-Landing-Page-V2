@@ -1,11 +1,19 @@
 /* ============================================================
-   closer — card: copy left, image right.
-   copied from wireframes.html.
+   closer — one rounded card over a pixel-art autumn field: copy on the
+   left, the right-hand column left clear for a future illustration.
+   copied from wireframes.html, then restyled for the dark background.
+   type scaled to match the other sections: heading +12%, body copy and
+   link +7%, CTA as in the belief section (text +7%, padding +10%),
+   card and measures widened ~7% to suit.
    ============================================================ */
 
 .closer {
-  /* 152 + the faq's 104 bottom = 256, the same gap as testimonials -> faqs */
-  padding: 152px var(--gutter) 140px;
+  /* the gap above the card (faq's 104px bottom padding + this top padding) equals
+     the gap below it (this bottom padding), so the card sits evenly between the
+     faqs and the footer. change --closer-gap and both follow. */
+  --closer-gap: 140px;
+  --faq-bottom: 104px;                         /* .faq bottom padding (css/sections/faq.css) */
+  padding: calc(var(--closer-gap) - var(--faq-bottom)) var(--gutter) var(--closer-gap);
   /* at least one full screen tall; the card sits in the middle of any extra space */
   min-height: 100svh;
   display: flex;
@@ -15,84 +23,133 @@
 
 .closer-card {
   width: 100%;               /* fill the column up to max-width (flex would shrink it) */
-  max-width: 1120px;
+  max-width: 1198px;                             /* +7%, was 1120px */
   margin: 0 auto;
-  padding: clamp(28px, 3.6vw, 56px);
-  background: var(--surface);
-  border: 1px solid var(--line);
+  padding: clamp(36px, 5vw, 80px);              /* more room round the copy (was clamp(30px, 3.85vw, 60px)) */
+
+  /* background: the field fills the whole card (cover = never stretched), with a
+     soft dark wash on the copy side for readability. decorative CSS only.
+     the image is the field + its mirror side by side (seamless, twice as wide),
+     so a wide card can show it smaller — less zoomed in — without gaps. */
+  --closer-bg-position: 20% 50%;                /* which part of the field shows (0% = left edge) */
+  --closer-overlay: linear-gradient(90deg,
+      rgba(16, 7, 3, .45) 0%,
+      rgba(16, 7, 3, .22) 45%,
+      rgba(16, 7, 3, 0) 70%);                   /* readability wash: strength + reach */
+  --closer-text: #f1efec;                       /* soft off-white: text + the CTA pill (was #e6e4e1) */
+  background-color: #2a150b;                    /* while the image loads */
+  background-image: var(--closer-overlay), url("../../assets/closer/pixelated%20grass%20wide.webp");
+  background-size: 100% 100%, cover;
+  background-position: 0 0, var(--closer-bg-position);
+  background-repeat: no-repeat;
+  border: 1px solid rgba(255, 255, 255, .08);
   border-radius: 26px;
+  box-shadow:                                   /* tight shadow, pushed down under the bottom edge */
+    0 1px 2px rgba(0, 0, 0, .06),
+    0 8px 12px -4px rgba(0, 0, 0, .18),
+    0 18px 24px -12px rgba(0, 0, 0, .22);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(32px, 4.4vw, 64px);
+  gap: clamp(34px, 4.7vw, 68px);                /* +7%, was clamp(32px, 4.4vw, 64px) */
   align-items: center;
 }
 
 .closer-copy h2 {
   margin: 0;
   font-family: var(--sans);
-  font-size: clamp(30px, 4vw, 54px);
+  font-size: clamp(33.6px, 4.48vw, 60.5px);    /* +12%, was clamp(30px, 4vw, 54px) */
   line-height: 1.05;
   letter-spacing: -.045em;
   font-weight: 700;
-  color: var(--ink);
+  color: var(--closer-text);
   text-wrap: balance;
 }
 
 .closer-copy p {
-  margin: 20px 0 0;
-  max-width: 480px;
-  font-size: clamp(16px, 1.6vw, 19px);
+  margin: 21px 0 0;                             /* was 20px */
+  max-width: 514px;                             /* +7%, was 480px */
+  font-size: clamp(17.1px, 1.71vw, 20.3px);    /* +7%, was clamp(16px, 1.6vw, 19px) */
   line-height: 1.55;
   font-weight: 500;
-  color: var(--ink-2);
+  color: var(--closer-text);
 }
 
-.closer-actions { margin-top: 32px; }
+.closer-actions { margin-top: 34px; }          /* was 32px */
+
+/* "get seen" CTA: the inverse .btn--accent (css/components/button.css), with its
+   pill in the same off-white as the text */
+.closer-card .btn--inverse {
+  --cta-pill-top: var(--closer-text);
+  --cta-pill-bottom: color-mix(in srgb, var(--closer-text), #000 6%);
+}
 
 .closer-link {
   display: inline-block;
-  margin-top: 18px;
-  font-size: 15px;
+  margin-top: 19px;                             /* was 18px */
+  font-size: 16.05px;                           /* +7%, was 15px */
   font-weight: 600;
-  color: var(--ink-2);
+  color: color-mix(in srgb, var(--closer-text) 72%, transparent);   /* slightly muted under the CTA */
   text-decoration: none;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid rgba(255, 255, 255, .3);
   padding-bottom: 2px;
   transition: color .15s ease, border-color .15s ease;
 }
-.closer-link:hover { color: var(--ink); border-color: var(--ink); }
+.closer-link:hover { color: var(--closer-text); border-color: var(--closer-text); }
+.closer-link:focus-visible { outline-color: var(--closer-text); }   /* visible on the dark field */
 
-/* image placeholder — grey block with the usual crossed diagonals */
-.closer-media {
-  aspect-ratio: 4 / 3;
-  border-radius: 16px;
-  background-color: #dcdcdc;
-  background-image:
-    linear-gradient(to top right,
-      transparent calc(50% - .5px), #c4c4c4 50%, transparent calc(50% + .5px)),
-    linear-gradient(to bottom right,
-      transparent calc(50% - .5px), #c4c4c4 50%, transparent calc(50% + .5px));
-}
+/* future illustration: add it as the card's second child, e.g.
+     <div class="closer-art" aria-hidden="true"><img src="…" alt="" /></div>
+   on desktop it lands in the empty right-hand column; when the card stacks
+   (tablet / phone) it simply flows under the copy, so nothing is reserved now. */
 
-/* tablet — stacked: copy on top (centred), image underneath */
+/* tablet — a tall, roomy card with the copy anchored bottom-left over a darker foot */
 @media (min-width: 721px) and (max-width: 1100px) {
   .closer-card {
-    max-width: 760px;
+    max-width: 813px;                           /* +7%, was 760px */
+    min-height: clamp(560px, 74vw, 760px);      /* tall card; grows if the copy needs more */
     grid-template-columns: 1fr;
-    gap: 36px;
-    padding: 44px;
+    align-content: end;                         /* copy sits at the bottom */
+    gap: 38.5px;                                /* +7%, was 36px */
+    padding: clamp(48px, 7vw, 72px);            /* more breathing room (was 56px) */
+    --closer-overlay: linear-gradient(180deg,
+        rgba(16, 7, 3, 0) 20%,
+        rgba(16, 7, 3, .35) 55%,
+        rgba(16, 7, 3, .6) 100%);               /* darker towards the copy at the bottom */
+    --closer-bg-position: 15% 50%;
   }
-  .closer-copy { text-align: center; }
-  .closer-copy h2 { font-size: clamp(36px, 4.8vw, 46px); }
-  .closer-copy p { margin-left: auto; margin-right: auto; }
-  .closer-card .closer-media { aspect-ratio: 16 / 9; }
+  .closer-copy h2 { font-size: clamp(40.3px, 5.38vw, 51.5px); }   /* +12%, was clamp(36px, 4.8vw, 46px) */
+  .closer-copy p { max-width: 34em; margin-top: 24px; }
+  .closer-actions { margin-top: 38px; }
+  .closer-link { margin-top: 24px; }
 }
 
-/* mobile */
+/* mobile — a tall card, copy anchored bottom-left over a darker foot */
 @media (max-width: 720px) {
-  .closer { padding: 96px 16px 88px; }
-  .closer-card { grid-template-columns: 1fr; gap: 28px; padding: 24px; border-radius: 20px; }
-  .closer-copy { text-align: center; }
-  .closer-copy p { margin-left: auto; margin-right: auto; }
-  .closer-actions { margin-top: 24px; }
+  .closer { --closer-gap: 88px; --faq-bottom: 84px; padding-left: 16px; padding-right: 16px; }
+  .closer-card {
+    grid-template-columns: 1fr;
+    align-content: end;                         /* copy sits at the bottom */
+    min-height: clamp(520px, 150vw, 700px);     /* tall, portrait card; grows if the copy needs more */
+    gap: 30px;
+    padding: 32px clamp(22px, 6.5vw, 28px);
+    border-radius: 20px;
+    --closer-overlay: linear-gradient(180deg,
+        rgba(16, 7, 3, 0) 20%,
+        rgba(16, 7, 3, .35) 55%,
+        rgba(16, 7, 3, .6) 100%);               /* darker towards the copy at the bottom */
+    --closer-bg-position: 8% 50%;               /* narrow card: keep the rock + leaves in view */
+  }
+  .closer-copy h2 { font-size: clamp(33px, 10.2vw, 48px); }         /* scales with the screen (was clamp(30px, 9.2vw, 44px)) */
+  .closer-copy p { max-width: 34em; font-size: clamp(16px, 4.5vw, 18.5px); }
+  .closer-actions { margin-top: 26px; }       /* was 24px */
+  .closer-actions .btn { width: auto; max-width: none; }            /* button hugs its label, as on desktop */
+  .closer-link { font-size: clamp(14.5px, 4vw, 16px); }
+}
+
+/* phone, held upright — the portrait "autumn meadow at dusk" field suits the tall card */
+@media (max-width: 720px) and (orientation: portrait) {
+  .closer-card {
+    --closer-bg-position: 50% 50%;              /* which part of the meadow shows */
+    background-image: var(--closer-overlay), url("../../assets/closer/Autumn%20Meadow%20at%20Dusk.webp");
+  }
 }

@@ -7,8 +7,13 @@
    .btn            parent: everything every button shares. edit here → all buttons change.
    .btn--primary   variant: colours only
    .btn--secondary variant: colours only
-   .btn--accent    variant: "get seen" call to action — dark pill + red arrow circle,
-                   red sweep on hover (colours = --accent* / --cta-dark-* in tokens.css)
+   .btn--accent    variant: "get seen" call to action — pill + red arrow circle,
+                   red sweep on hover. default appearance is for light backgrounds
+                   (dark pill, white label).
+   .btn--inverse   appearance modifier for .btn--accent on dark backgrounds
+                   (white pill, dark label) — e.g. the closer, the hero later:
+                   <a class="btn btn--accent btn--inverse" href="…">get seen</a>
+                   same structure, size, motion and behaviour; only colours change.
    .btn--full     modifier: one-off tweak, add alongside a variant
    ============================================================ */
 
@@ -46,40 +51,76 @@
 .btn--secondary:hover { background: var(--surface); border-color: var(--ink-3); }
 
 /* accent — the "get seen" call to action, reused across the page.
-   dark pill + red arrow circle at rest; on hover red sweeps in from the left
+   pill + red arrow circle at rest; on hover red sweeps in from the left
    and the circle flips to white with a red arrow.
    the circle + arrow are drawn by CSS, so the markup stays one plain link:
-   <a class="btn btn--accent" href="https://tally.so/r/7RRlp9" target="_blank" rel="noopener">get seen</a> */
+   <a class="btn btn--accent" href="https://tally.so/r/7RRlp9" target="_blank" rel="noopener">get seen</a>
+   size, spacing and colours are the --cta-* properties below; the colour set
+   is swapped by .btn--inverse. */
 .btn--accent {
-  --cta-circle: 34px;
-  --cta-inset: 6px;                      /* gap between the circle and the pill's edge */
+  /* size (shared by every variant) */
+  --cta-circle: 36.4px;                  /* red circle */
+  --cta-inset: 6.6px;                    /* gap between the circle and the pill's edge */
+  --cta-pad-left: 30.8px;                /* space before the label */
+  --cta-gap: 17px;                       /* label ↔ circle */
+  --cta-font-size: 17.1px;
+  --cta-arrow: 16px;                     /* the ↗ inside the circle */
   --cta-ease: cubic-bezier(.65, 0, .35, 1);
+
+  /* colours — default: for light backgrounds (dark pill, white label) */
+  --cta-pill-top: var(--cta-dark-top);
+  --cta-pill-bottom: var(--cta-dark-bottom);
+  --cta-label: var(--surface);
+  --cta-label-hover: var(--surface);     /* label colour once the red has swept in */
+  --cta-ring: rgba(255, 255, 255, .14);  /* thin inner ring */
+  --cta-ring-hover: rgba(255, 255, 255, .28);
+  --cta-highlight: rgba(255, 255, 255, .10);   /* top edge highlight */
+  --cta-highlight-hover: rgba(255, 255, 255, .18);
+  --cta-drop: rgba(0, 0, 0, .45);        /* shadow under the pill */
+  --cta-focus: var(--ink);               /* keyboard focus ring */
 
   position: relative;
   justify-content: space-between;        /* label left, circle right (also when full-width) */
-  gap: 16px;
-  font-size: 16px;
+  gap: var(--cta-gap);
+  font-size: var(--cta-font-size);
   line-height: normal;
-  padding: var(--cta-inset) var(--cta-inset) var(--cta-inset) 28px;
+  padding: var(--cta-inset) var(--cta-inset) var(--cta-inset) var(--cta-pad-left);
   border: 0;
-  color: var(--surface);
+  color: var(--cta-label);
 
-  /* layer 1: red fill, grows left → right on hover. layer 2: dark pill */
+  /* layer 1: red fill, grows left → right on hover. layer 2: the pill */
   background-image:
     linear-gradient(180deg, var(--accent-light), var(--accent)),
-    linear-gradient(180deg, var(--cta-dark-top), var(--cta-dark-bottom));
+    linear-gradient(180deg, var(--cta-pill-top), var(--cta-pill-bottom));
   background-repeat: no-repeat;
   background-position: left center, center;
   background-size: 0% 100%, 100% 100%;
 
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, .14),   /* thin light ring */
-    inset 0 1px 0 rgba(255, 255, 255, .10),     /* top highlight */
-    0 10px 24px -10px rgba(0, 0, 0, .45);
+    inset 0 0 0 1px var(--cta-ring),
+    inset 0 1px 0 var(--cta-highlight),
+    0 10px 24px -10px var(--cta-drop);
   transition:
     background-size .55s var(--cta-ease),
+    color .25s ease .15s,
     box-shadow .4s ease,
     transform .2s ease;
+}
+.btn--accent:focus-visible { outline: 2px solid var(--cta-focus); outline-offset: 3px; }
+
+/* inverse — the same CTA for dark backgrounds: white pill, dark label.
+   only colours change; size, motion and behaviour come from .btn--accent. */
+.btn--accent.btn--inverse {
+  --cta-pill-top: #ffffff;
+  --cta-pill-bottom: #efedea;
+  --cta-label: var(--ink);
+  --cta-label-hover: var(--surface);
+  --cta-ring: rgba(0, 0, 0, .06);
+  --cta-ring-hover: rgba(255, 255, 255, .28);
+  --cta-highlight: rgba(255, 255, 255, .7);
+  --cta-highlight-hover: rgba(255, 255, 255, .18);
+  --cta-drop: rgba(0, 0, 0, .55);
+  --cta-focus: var(--surface);
 }
 
 /* the circle (a flex item, so it sits at the right of the label) */
@@ -109,16 +150,19 @@
   background: var(--surface);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M9 7h8v8'/%3E%3C/svg%3E") center / 15px no-repeat;
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M9 7h8v8'/%3E%3C/svg%3E") center / 15px no-repeat;
+  -webkit-mask-size: var(--cta-arrow);
+          mask-size: var(--cta-arrow);
   z-index: 1;
   transition: background .3s ease .2s, translate .3s ease;
 }
 
 .btn--accent:hover {
   background-size: 100% 100%, 100% 100%;
+  color: var(--cta-label-hover);
   transform: translateY(-2px);
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, .28),
-    inset 0 1px 0 rgba(255, 255, 255, .18),
+    inset 0 0 0 1px var(--cta-ring-hover),
+    inset 0 1px 0 var(--cta-highlight-hover),
     0 10px 24px -8px var(--accent-shadow);
 }
 .btn--accent:hover::after {

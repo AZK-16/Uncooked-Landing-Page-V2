@@ -8,9 +8,12 @@
    card fields
      title    required   heading text
      text     required   body copy: a string, or an array of paragraphs
-     image    optional   { src, alt, position }
+     image    optional   { src, alt, position, zoom, split }
                          alt: what the image shows, or "" if purely decorative
-                         position: object-position, e.g. "50% 20%" (default centre)
+                         position: which part shows, e.g. "50% 20%" (default centre)
+                         zoom: 1 = just fills the box (default); 1.3 = 30% closer
+                         split: { position, zoom } — overrides for the side-by-side
+                                layout (tablet: text left, image right)
                          no image → the grey X placeholder
      tone     optional   "light" (default) | "mid" | "pale" | "dark"
      link     optional   { label, href } — a text link under the copy
@@ -66,7 +69,13 @@
       img.alt = card.image.alt == null ? '' : card.image.alt;
       img.loading = 'lazy';
       img.decoding = 'async';
-      if (card.image.position) img.style.objectPosition = card.image.position;
+      /* framing, per layout — resolved in feature-card.css, read by the dither too */
+      const frame = (pos, zoom, suffix) => {
+        if (pos) img.style.setProperty(`--fc-img-pos${suffix}`, pos);
+        if (zoom) img.style.setProperty(`--fc-img-zoom${suffix}`, zoom);
+      };
+      frame(card.image.position, card.image.zoom, '');
+      if (card.image.split) frame(card.image.split.position, card.image.split.zoom, '-split');
       media.append(img);
     } else {
       media.classList.add('feature-card__media--placeholder');

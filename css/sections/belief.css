@@ -276,18 +276,4 @@
   .belief-cta .btn { width: auto; max-width: none; }
 }
 
-/* =========================================================================
-   "get seen" CTA in the light phase — text/icon +7%, padding +10%.
-   scoped here so the shared .btn--accent (and the closer's CTA) stay as they are.
-   ========================================================================= */
-.belief-phase.is-light .btn--accent {
-  --cta-circle: 36.4px;                                  /* was 34px  (+7%, with the text) */
-  --cta-inset: 6.6px;                                    /* was 6px   (+10%) */
-  gap: 17px;                                             /* was 16px */
-  font-size: 17.1px;                                     /* was 16px  (+7%) */
-  padding-left: 30.8px;                                  /* was 28px  (+10%) */
-}
-.belief-phase.is-light .btn--accent::before {
-  -webkit-mask-size: 16px;                               /* arrow, was 15px */
-          mask-size: 16px;
-}
+/* "get seen" CTA in the light phase: the default .btn--accent (css/components/button.css) */
