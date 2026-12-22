@@ -63,6 +63,11 @@
   --cloud-opacity: .75;
 }
 
+/* stars (markup + per-star settings in index.html, layer in css/components/sky.css) */
+.mission-sky {
+  --star-glow-alpha: .5;                        /* halo strength (default .35) */
+}
+
 /* purple cloud: from the left edge, level with the second statement, where the blue turns purple */
 .mission-cloud--2 {
   --cloud-w:       clamp(400px, 52vw, 990px);   /* size (keeps its aspect ratio) */

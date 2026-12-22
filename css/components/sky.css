@@ -34,6 +34,51 @@
   user-select: none;
 }
 
+/* ---- stars: a sublayer behind the clouds ----
+   markup (first child of .sky, so every cloud paints over it):
+     <div class="sky__stars">
+       <span class="sky__star" style="--star-x: 9%; --star-y: 56px; --star-size: 2px; --star-opacity: .7; --star-dur: 9s; --star-delay: -3s;"></span>
+       …
+     </div>
+   per star (inline, or on a class):
+     --star-x / --star-y   position: x as % of the section's width; y from its top (px, or calc(px + vw))
+     --star-size           diameter, ~1–3px
+     --star-opacity        brightness at its brightest
+     --star-dur            one slow pulse, ~6–12s
+     --star-delay          negative values start it mid-pulse, so the stars never sync
+   for the whole sky (set on the .sky element):
+     --star-color          a soft, slightly cool white
+     --star-dim            how far a pulse fades: the low point is --star-opacity × this
+     --star-glow           halo blur radius
+     --star-glow-alpha     halo strength */
+.sky__stars {
+  position: absolute;
+  inset: 0;
+}
+
+.sky__star {
+  position: absolute;
+  left: var(--star-x, 50%);
+  top: var(--star-y, 0);
+  width: var(--star-size, 1.5px);
+  height: var(--star-size, 1.5px);
+  margin: calc(var(--star-size, 1.5px) / -2) 0 0 calc(var(--star-size, 1.5px) / -2);   /* centred on its point */
+  border-radius: 50%;
+  background: rgb(var(--star-color, 236 238 250));
+  box-shadow: 0 0 var(--star-glow, 3px) 0 rgb(var(--star-color, 236 238 250) / var(--star-glow-alpha, .35));
+  opacity: var(--star-opacity, .6);
+  animation: sky-star-pulse var(--star-dur, 9s) ease-in-out var(--star-delay, 0s) infinite;
+}
+
+@keyframes sky-star-pulse {
+  0%, 100% { opacity: var(--star-opacity, .6); }
+  50%      { opacity: calc(var(--star-opacity, .6) * var(--star-dim, .45)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky__star { animation: none; }       /* static, at --star-opacity */
+}
+
 .sky__cloud {
   position: absolute;
   top: var(--cloud-top, 0);

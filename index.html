@@ -184,6 +184,28 @@
            1px gif, so the cloud files are never downloaded there.
            high-res originals: design-source/mission/ -->
       <div class="sky mission-sky" aria-hidden="true">
+        <!-- stars: in the empty column beside each statement and the margins round the heading, never over text.
+             brighter near the top, fainter further down. y = calc(px + vw) follows the statements as the layout scales, capped where the layout stops growing (~1440px). -->
+        <div class="sky__stars">
+          <span class="sky__star" style="--star-x: 9%;  --star-y: 56px;                     --star-size: 2px;   --star-opacity: .9; --star-dur: 9s;    --star-delay: -2s;"></span>
+          <span class="sky__star" style="--star-x: 31%; --star-y: 92px;                     --star-size: 1.5px; --star-opacity: .8;  --star-dur: 11s;   --star-delay: -7s;"></span>
+          <span class="sky__star" style="--star-x: 71%; --star-y: 38px;                     --star-size: 1px;   --star-opacity: .85; --star-dur: 7s;    --star-delay: -4s;"></span>
+          <span class="sky__star" style="--star-x: 93%; --star-y: 150px;                    --star-size: 2.5px; --star-opacity: .82; --star-dur: 12s;   --star-delay: -9s;"></span>
+          <span class="sky__star" style="--star-x: 5%;  --star-y: min(calc(140px + 4vw), 198px); --star-size: 1.5px; --star-opacity: .75; --star-dur: 8s;    --star-delay: -1s;"></span>
+          <span class="sky__star" style="--star-x: 62%; --star-y: min(calc(186px + 8.3vw), 306px); --star-size: 2px;   --star-opacity: .7;  --star-dur: 10s;   --star-delay: -6s;"></span>
+          <span class="sky__star" style="--star-x: 80%; --star-y: min(calc(263px + 17.3vw), 512px); --star-size: 1.5px; --star-opacity: .62; --star-dur: 6.5s;  --star-delay: -3s;"></span>
+          <span class="sky__star" style="--star-x: 24%; --star-y: min(calc(292px + 15.2vw), 511px); --star-size: 1px;   --star-opacity: .62; --star-dur: 9.5s;  --star-delay: -8s;"></span>
+          <span class="sky__star" style="--star-x: 34%; --star-y: min(calc(322px + 30.9vw), 767px); --star-size: 1.5px; --star-opacity: .52; --star-dur: 11.5s; --star-delay: -5s;"></span>
+          <span class="sky__star" style="--star-x: 64%; --star-y: min(calc(375px + 27.5vw), 771px); --star-size: 1px;   --star-opacity: .48;  --star-dur: 7.5s;  --star-delay: -2.5s;"></span>
+          <span class="sky__star" style="--star-x: 48%; --star-y: 24px;                     --star-size: 1px;   --star-opacity: .8;  --star-dur: 10.5s; --star-delay: -4.5s;"></span>
+          <span class="sky__star" style="--star-x: 83%; --star-y: 78px;                     --star-size: 1.5px; --star-opacity: .85; --star-dur: 8.5s;  --star-delay: -6.5s;"></span>
+          <span class="sky__star" style="--star-x: 19%; --star-y: 30px;                     --star-size: 1px;   --star-opacity: .78; --star-dur: 6s;    --star-delay: -1.5s;"></span>
+          <span class="sky__star" style="--star-x: 75%; --star-y: min(calc(200px + 13vw), 400px);   --star-size: 1px;   --star-opacity: .66; --star-dur: 12s;   --star-delay: -10s;"></span>
+          <span class="sky__star" style="--star-x: 98%; --star-y: min(calc(240px + 22vw), 557px);   --star-size: 2px;   --star-opacity: .64; --star-dur: 9s;    --star-delay: -5.5s;"></span>
+          <span class="sky__star" style="--star-x: 40%; --star-y: min(calc(330px + 25vw), 690px);   --star-size: 1.5px; --star-opacity: .56; --star-dur: 7s;    --star-delay: -3.5s;"></span>
+          <span class="sky__star" style="--star-x: 88%; --star-y: min(calc(420px + 34vw), 910px);   --star-size: 1.5px; --star-opacity: .5;  --star-dur: 10s;   --star-delay: -8.5s;"></span>
+          <span class="sky__star" style="--star-x: 1%;  --star-y: min(calc(360px + 38vw), 907px);   --star-size: 1px;   --star-opacity: .46; --star-dur: 11s;   --star-delay: -2s;"></span>
+        </div>
         <picture>
           <source media="(max-width: 720px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
           <img class="sky__cloud mission-cloud mission-cloud--1" src="assets/mission/blue%20wispy%20cloud.webp" alt="" width="1600" height="626" loading="lazy" decoding="async" draggable="false" />
