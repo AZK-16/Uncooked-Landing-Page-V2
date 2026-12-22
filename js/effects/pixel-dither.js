@@ -180,6 +180,8 @@ function render(T, force) {
   const cs = getComputedStyle(host);
   const orient = (cs.getPropertyValue('--fc-dither-edge').trim() || 'top');
   const depthCss = parseFloat(cs.getPropertyValue('--fc-dither-depth'));   // optional per-layout override, px
+  const irrCss = parseFloat(cs.getPropertyValue('--fc-dither-irregularity'));   // optional per-layout override, 0–100
+  const irregularity = isFinite(irrCss) ? irrCss : st.irregularity;
   // framing of the photo for the current layout (set per card, resolved in feature-card.css)
   const ics = getComputedStyle(T.img);
   T.focus = parseFocus(ics.getPropertyValue('--fc-img-pos-now'));
@@ -191,7 +193,7 @@ function render(T, force) {
   // exactly on the screen's — never resampled, so the dots stay crisp
   const frac = v => v - Math.floor(v);
   const fx = frac((box.left + scrollX) * dpr), fy = frac((box.top + scrollY) * dpr);
-  const key = [box.width, box.height, dpr, extAvail, orient, depthCss, T.version, fx.toFixed(2), fy.toFixed(2), T.focus.join(','), T.zoom].join('|');
+  const key = [box.width, box.height, dpr, extAvail, orient, depthCss, irregularity, T.version, fx.toFixed(2), fy.toFixed(2), T.focus.join(','), T.zoom].join('|');
   if (!force && key === T.lastKey) return;
   T.lastKey = key;
   const mk = T.motion.k, time = T.motion.time;   // hover motion: 0 = still
@@ -200,7 +202,7 @@ function render(T, force) {
   const D = vertical ? box.height : box.width;
   const depth = depthCss > 0 ? depthCss : st.depth, sc = st.scale / 100, seed = st.seed | 0;
   const det = st.detached / 100, sv = st.sizeVar / 100, op = st.opacity / 100, rn = st.randomness / 100;
-  const A = (st.irregularity / 100) * (0.9 * depth + 10);
+  const A = (irregularity / 100) * (0.9 * depth + 10);
   const R = 0.5 * depth + 10;
   const WARP = 0.28;
   const dist = st.distribution, orgMax = dist === 'structured' ? 0 : 1;

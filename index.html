@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="css/components/feature-card.css" />
 <link rel="stylesheet" href="css/components/horizon-scene.css" />
 <link rel="stylesheet" href="css/components/accordion.css" />
+<link rel="stylesheet" href="css/components/sky.css" />
 <link rel="stylesheet" href="css/sections/stubs.css" />
 <link rel="stylesheet" href="css/sections/belief.css" />
 <link rel="stylesheet" href="css/sections/difference.css" />
@@ -178,6 +179,28 @@
     </section>
     <!-- ===== mission — copy threaded on a scroll-drawn wave ===== -->
     <section class="mission" id="mission" aria-label="why we're doing this">
+      <!-- decorative clouds over the gradient, behind the content (css/components/sky.css).
+           on phones (≤720px, where the layer is hidden) each <source> swaps in an empty
+           1px gif, so the cloud files are never downloaded there.
+           high-res originals: design-source/mission/ -->
+      <div class="sky mission-sky" aria-hidden="true">
+        <picture>
+          <source media="(max-width: 720px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
+          <img class="sky__cloud mission-cloud mission-cloud--1" src="assets/mission/blue%20wispy%20cloud.webp" alt="" width="1600" height="626" loading="lazy" decoding="async" draggable="false" />
+        </picture>
+        <picture>
+          <source media="(max-width: 720px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
+          <img class="sky__cloud mission-cloud mission-cloud--2" src="assets/mission/purple%20wispy%20cloud.webp" alt="" width="1432" height="820" loading="lazy" decoding="async" draggable="false" />
+        </picture>
+        <picture>
+          <source media="(max-width: 720px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
+          <img class="sky__cloud mission-cloud mission-cloud--3" src="assets/mission/maroon%20wispy%20cloud.webp" alt="" width="1400" height="593" loading="lazy" decoding="async" draggable="false" />
+        </picture>
+        <picture>
+          <source media="(max-width: 720px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
+          <img class="sky__cloud mission-cloud mission-cloud--4" src="assets/mission/orangey%20wispy%20cloud.webp" alt="" width="1400" height="593" loading="lazy" decoding="async" draggable="false" />
+        </picture>
+      </div>
       <header class="mission-head">
         <h2>why we're doing this.</h2>
       </header>

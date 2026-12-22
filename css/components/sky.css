@@ -1,0 +1,49 @@
+/* =========================================================================
+   sky — decorative clouds floating over a section's background.
+   purely decorative: the layer is aria-hidden, the images have empty alt,
+   and nothing in it takes the pointer, focus or text selection.
+
+   markup (first child of the section):
+     <div class="sky" aria-hidden="true">
+       <img class="sky__cloud my-cloud" src="…" alt="" width="…" height="…" loading="lazy" decoding="async" />
+       …more clouds later, one <img> each…
+     </div>
+   an <img> may sit inside a <picture> (e.g. to skip the download on phones);
+   the wrapper doesn't affect placement, the image is positioned against .sky.
+
+   the host section needs `position: relative; isolation: isolate;`. the layer
+   sits at z-index -1 inside that stacking context: above the section's own
+   background (e.g. a gradient), below all of its content, so nothing else needs
+   a z-index and the layout is untouched (it's absolutely positioned).
+
+   each cloud is placed and tuned with custom properties (set them on its own
+   class, e.g. .my-cloud { --cloud-w: …; }):
+     --cloud-w        width; height follows from the image's aspect ratio
+     --cloud-top      distance from the section's top
+     --cloud-right    distance from the right edge (negative tucks it off-edge)
+     --cloud-left     use instead of --cloud-right for a cloud on the left
+     --cloud-opacity  0–1
+   ========================================================================= */
+
+.sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;            /* clouds tucked past an edge never cause horizontal scroll */
+  pointer-events: none;
+  user-select: none;
+}
+
+.sky__cloud {
+  position: absolute;
+  top: var(--cloud-top, 0);
+  right: var(--cloud-right, auto);
+  left: var(--cloud-left, auto);
+  width: var(--cloud-w, 40%);
+  max-width: none;
+  height: auto;                /* keeps the image's own proportions */
+  opacity: var(--cloud-opacity, 1);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}

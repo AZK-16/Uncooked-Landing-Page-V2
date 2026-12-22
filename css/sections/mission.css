@@ -6,45 +6,85 @@
    "our difference" title), body copy +7%, measures widened to suit.
    ========================================================================= */
 
-/* ---- background: a static dark-to-warm journey, top to bottom ----
+/* ---- background: "ember glow", a static dark-to-warm journey, top to bottom ----
    decorative only. stops are percentages of the section's own height, so the
-   gradient follows the section whatever its size. desktop stops sit with the
-   narrative (measured at 800–1440px wide):
-     navy        ~12–17%  job-seeking frustrations
-     plum        ~22–28%  fewer roles, competition, ghosting
-     terracotta  ~33–40%  the turning point: a new path through startups
-     orange      ~52–59%+ hope, opportunity and the mission — the sky over the laptop scene
-   below the horizon the scene's black ground takes over, and carries on under
-   the closing lines (.mission-ground), so they read white on near-black. */
+   gradient follows the section whatever its size.
+   the palette's stops (0 / 33 / 72 / 100%) are laid over the visible sky — the
+   section from its top down to the laptop scene's horizon (~70% on desktop,
+   ~67% on phones) — so the full burnt orange arrives behind the laptop, below
+   the final statement. measured at 800–1440px wide:
+     near-black  0%        the heading + job-seeking frustrations (12–17%)
+     midnight    ~23%      fewer roles, competition, ghosting (22–28%)
+     → warming             the turning point: a new path through startups (34–41%)
+     terracotta  ~51%      "we think…" (45–50%) and the mission line (53–60%)
+     orange      ~71%      the sky over the laptop; below the horizon the black ground takes over
+   blends in oklab (where supported) for an even, muddy-free warm-up with no purple cast. */
 .mission {
-  /* colours */
-  --mission-navy:       #1F213A;   /* midnight navy */
-  --mission-plum:       #553348;   /* muted plum */
-  --mission-terracotta: #934336;   /* terracotta */
-  --mission-orange:     #C17247;   /* burnt orange */
+  /* colours — ember glow */
+  --mission-black:      #171719;   /* near-black */
+  --mission-blue:       #222440;   /* midnight blue */
+  --mission-terracotta: #873B2B;   /* reddish terracotta */
+  --mission-orange:     #B36A45;   /* warm burnt orange */
   --mission-text:       #fff;
   --scene-ground:       #121212;   /* the laptop scene's ground + the strip under the closing lines */
 
   /* desktop + journey layout (above 720px) */
-  --mission-navy-to:    14%;       /* navy holds to here… */
-  --mission-plum-at:    26%;
-  --mission-terra-at:   38%;
-  --mission-orange-at:  58%;       /* …orange from here to the bottom */
+  --mission-blue-at:    23%;
+  --mission-terra-at:   51%;
+  --mission-orange-at:  71%;       /* full orange from here down (≈ the horizon) */
 
-  /* mobile + stacked layout (720px and below) */
-  --mission-m-terra-at:   55%;
+  /* mobile + stacked layout (720px and below): the same palette, evenly spread */
+  --mission-m-blue-at:    22%;
+  --mission-m-terra-at:   48%;
+  --mission-m-orange-at:  67%;
 
+  --mission-gradient: var(--mission-black) 0%,
+                      var(--mission-blue) var(--mission-blue-at),
+                      var(--mission-terracotta) var(--mission-terra-at),
+                      var(--mission-orange) var(--mission-orange-at),
+                      var(--mission-orange) 100%;
+
+  position: relative;
+  isolation: isolate;              /* own stacking context: the cloud layer sits above the gradient, behind the content */
   padding: 130px 0 0;              /* the bottom space now lives in .mission-ground */
   color: var(--mission-text);
-  background-color: var(--mission-navy);
-  background-image:
-    linear-gradient(to bottom,
-      var(--mission-navy) 0%,
-      var(--mission-navy) var(--mission-navy-to),
-      var(--mission-plum) var(--mission-plum-at),
-      var(--mission-terracotta) var(--mission-terra-at),
-      var(--mission-orange) var(--mission-orange-at),
-      var(--mission-orange) 100%);
+  background-color: var(--mission-black);
+  background-image: linear-gradient(to bottom, var(--mission-gradient));
+  background-image: linear-gradient(in oklab to bottom, var(--mission-gradient));
+}
+
+/* ---- clouds in the midnight-blue sky (desktop + tablet journey layout only) ----
+   the layer itself is css/components/sky.css; these place each cloud.
+   adjust a cloud here: size, position from the right / top, and opacity. */
+.mission-cloud--1 {
+  --cloud-w:       clamp(480px, 62vw, 1180px);  /* size (keeps its aspect ratio); was clamp(400px, 50vw, 960px) */
+  --cloud-right:   0px;                         /* runs in from the right edge */
+  --cloud-top:     clamp(110px, 12vw, 220px);   /* beside the first statement, under the heading; was clamp(70px, 8vw, 150px) */
+  --cloud-opacity: .75;
+}
+
+/* purple cloud: from the left edge, level with the second statement, where the blue turns purple */
+.mission-cloud--2 {
+  --cloud-w:       clamp(400px, 52vw, 990px);   /* size (keeps its aspect ratio) */
+  --cloud-left:    0px;                         /* runs in from the left edge */
+  --cloud-top:     clamp(330px, calc(420px - 3vw), 400px);   /* level with the second statement */
+  --cloud-opacity: .75;
+}
+
+/* maroon cloud: from the right edge, beside the third statement ("but while the old path narrows…") */
+.mission-cloud--3 {
+  --cloud-w:       clamp(420px, 53vw, 1000px);  /* size (keeps its aspect ratio) */
+  --cloud-right:   0px;                         /* runs in from the right edge */
+  --cloud-top:     clamp(540px, calc(330px + 29.2vw), 750px);   /* level with the third statement */
+  --cloud-opacity: .75;
+}
+
+/* orange cloud: from the left edge, beside the fourth statement ("we think what you can do…") */
+.mission-cloud--4 {
+  --cloud-w:       clamp(420px, 53vw, 1000px);  /* size (keeps its aspect ratio) */
+  --cloud-left:    0px;                         /* runs in from the left edge */
+  --cloud-top:     clamp(708px, calc(387px + 44.5vw), 1028px);  /* level with the fourth statement */
+  --cloud-opacity: .75;
 }
 
 .mission-head {
@@ -203,12 +243,10 @@
 @media (max-width: 720px) {
   .mission {
     padding: 80px 0 0;
-    /* simpler three-stop journey; not aligned to individual paragraphs */
-    background-image:
-      linear-gradient(to bottom,
-        var(--mission-navy) 0%,
-        var(--mission-terracotta) var(--mission-m-terra-at),
-        var(--mission-orange) 100%);
+    /* the same palette as a natural top-to-bottom wash; not aligned to individual paragraphs */
+    --mission-blue-at:   var(--mission-m-blue-at);
+    --mission-terra-at:  var(--mission-m-terra-at);
+    --mission-orange-at: var(--mission-m-orange-at);
   }
   .mission-head { margin-bottom: 51px; }        /* was 48px */
   .mission-head h2 { font-size: clamp(33.6px, 8.29vw, 47px); }   /* +12%, was clamp(30px, 7.4vw, 42px) */
@@ -221,6 +259,7 @@
   }
   .mission-p.is-right { grid-column: 1; justify-self: start; }
   .mission-spine, .mission-dot { display: none; }
+  .mission-sky { display: none; }               /* stacked layout: just the gradient, and the lazy cloud image isn't fetched */
   .mission-scene {
     --scene-laptop-w: min(82vw, 400px);                          /* laptop size on phones */
     --scene-sky: 60px;
