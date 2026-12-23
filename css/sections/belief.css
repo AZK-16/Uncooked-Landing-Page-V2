@@ -340,7 +340,7 @@
   --callout-color: var(--belief-text);            /* same as the surrounding copy */
   --callout-line: 4px;                            /* red line thickness */
   --callout-line-color: #E62B15;
-  --callout-gap: clamp(12px, 1.2vw, 18px);        /* red line ↔ text (was clamp(18px, 1.9vw, 28px)) */
+  --callout-gap: clamp(10px, 1vw, 15px);          /* red line ↔ text */
   --callout-space: 20px;                          /* space above and below — same as between the other paragraphs */
 
   position: relative;                             /* the red line is placed against this */
