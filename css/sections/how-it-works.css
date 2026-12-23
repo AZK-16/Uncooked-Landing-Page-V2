@@ -62,6 +62,13 @@
   align-items: center;
 }
 
+/* left column: the steps, then the muted line under them */
+.hiw-list {
+  --num-w: 54px;             /* number column, left of the line */
+  --bar-gap: 22px;           /* line → heading */
+  min-width: 0;
+}
+
 .hiw-steps {
   margin: 0;
   padding: 0;
@@ -78,8 +85,6 @@
 .hiw-step {
   --fill: 0;                 /* 0 → 1, set by script as you scroll through the step */
   --title-size: clamp(22px, 2.3vw, 30px);
-  --num-w: 54px;             /* number column, left of the line */
-  --bar-gap: 22px;           /* line → heading */
   position: relative;
   padding-left: calc(var(--num-w) + 2px + var(--bar-gap));
 }
@@ -154,6 +159,26 @@
   font-weight: 500;
   color: var(--ink-2);
 }
+
+/* muted line under step 5 — same look as the closer's "looking to hire instead?" line,
+   lined up with the step headings. without an href it's plain text, not a link */
+.hiw-more {
+  margin: 28px 0 0;
+  padding-left: calc(var(--num-w) + 2px + var(--bar-gap));
+  text-wrap: balance;        /* no single word left on its own line when it wraps */
+}
+.hiw-more__link {
+  display: inline;
+  font-size: 16.05px;
+  font-weight: 600;
+  line-height: 1.6;
+  color: color-mix(in srgb, var(--ink) 65%, transparent);   /* muted, still 5:1 on the page */
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+  padding-bottom: 2px;
+  transition: color .15s ease, border-color .15s ease;
+}
+.hiw-more__link[href]:hover { color: var(--ink); border-color: var(--ink); }
 
 /* the step's own animation frame — phone only. the script moves the step's
    animation in here on phones, and into the panel when side by side */
@@ -274,6 +299,8 @@
     color: var(--ink-2);
   }
   .hiw-step__label { display: block; }
+  .hiw-more { margin-top: 40px; padding-left: 0; text-align: center; }
+  .hiw-more__link { font-size: clamp(14.5px, 4vw, 16px); }
   .hiw-step__detail p { margin: 10px 0 0; }
 
   .hiw-step__media {

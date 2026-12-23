@@ -38,7 +38,7 @@
     });
   });
 
-  const DIM     = 0.18;   /* starting opacity */
+  const DIM     = 0.07;   /* starting opacity — keep in step with .belief-right .w in css/sections/belief.css */
   const FEATHER = 12;     /* words in the soft edge of the wipe */
 
   const stuckTop = () => parseFloat(getComputedStyle(stage).top) || 0;

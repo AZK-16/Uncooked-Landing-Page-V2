@@ -11,12 +11,12 @@
   --belief-text: #d9d7d4;   /* soft off-white, easier on the eye (was #f2f0ed) */
   --belief-mute: #9a9a9a;
 
-  /* light phase background — "Frosted Sky": icy blue at the top to near-white.
+  /* light phase background: icy blue at the top to a warm cream at the bottom.
      colours and stops adjustable here. */
-  --belief-sky-1: #CFDCE6;  --belief-sky-1-at: 0%;
-  --belief-sky-2: #E1E8EE;  --belief-sky-2-at: 35%;
-  --belief-sky-3: #EDF0F2;  --belief-sky-3-at: 70%;
-  --belief-sky-4: #F5F5F3;  --belief-sky-4-at: 100%;
+  --belief-sky-1: #D4E0EA;  --belief-sky-1-at: 0%;
+  --belief-sky-2: #E5ECF1;  --belief-sky-2-at: 35%;
+  --belief-sky-3: #F1F2EC;  --belief-sky-3-at: 65%;
+  --belief-sky-4: #F5EFDE;  --belief-sky-4-at: 100%;
 
   position: relative;
   height: calc(100svh + var(--reveal-scroll) + var(--flip-scroll));
@@ -380,7 +380,7 @@
 .belief-cta { margin-top: 34px; }   /* was 32px */
 
 .belief-right .w {
-  opacity: .18;              /* starting state: barely there */
+  opacity: .07;              /* starting state: barely there — keep in step with DIM in js/sections/belief.js */
   will-change: opacity;
 }
 @media (prefers-reduced-motion: reduce) {
