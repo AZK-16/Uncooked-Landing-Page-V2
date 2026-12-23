@@ -1,0 +1,287 @@
+/* =========================================================================
+   how it works — one parent component (.hiw) made of:
+     1. the step component (.hiw-step)    × 5 — number, heading, description, progress line
+     2. the animation panel (.hiw-panel)  × 1 — shows the active step's animation
+   content lives in index.html (one <li class="hiw-step"> per step, its animation
+   in a <template> inside it). behaviour: js/sections/how-it-works.js
+
+   side by side (≥721px, once the script is running): the stage pins while you
+   scroll, one step opens at a time and the panel swaps to match.
+   phone (≤720px) or no javascript: nothing pins, every step stays open.
+   on phones each step shows its own animation in a frame under its text.
+   ========================================================================= */
+
+/* ---------------------------------------------------------------------------
+   settings — change these to tune the section
+   --------------------------------------------------------------------------- */
+.hiw {
+  --step-scroll: 80svh;          /* scroll distance per step (side by side) */
+  --step-gap: 22px;              /* space between steps (side by side) */
+  --open-dur: .45s;              /* a step's description opening / closing */
+  --open-ease: cubic-bezier(.3,.7,.2,1);
+  --swap-dur: .4s;               /* panel cross-fade between animations */
+  --colour-dur: .3s;             /* number + heading turning dark / grey */
+  --frame-bg: #dcdcdc;           /* animation frame behind every animation */
+
+  /* gap above from the shared token; none below — our difference adds the gap there.
+     the script pulls the space the pinned stage leaves under the last step out of the flow,
+     so the gap is measured from the steps themselves */
+  padding: var(--section-gap) 0 0;
+}
+
+/* ---------------------------------------------------------------------------
+   parent — header, cta, track and stage
+   --------------------------------------------------------------------------- */
+.hiw-wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.hiw-head { text-align: center; }
+
+.hiw-head h2 {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: clamp(42.6px, 7.39vw, 87.4px);   /* same as "our difference" */
+  line-height: 1.02;
+  letter-spacing: -.045em;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.hiw-cta { margin-top: 28px; }
+
+.hiw-track { position: relative; }
+
+.hiw-stage .hiw-wrap {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: clamp(36px, 5vw, 72px);
+  align-items: center;
+}
+
+.hiw-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--step-gap);
+}
+
+/* ---------------------------------------------------------------------------
+   step component — every step is open by default (phone, no javascript);
+   the side-by-side block further down closes all but the active one
+   --------------------------------------------------------------------------- */
+.hiw-step {
+  --fill: 0;                 /* 0 → 1, set by script as you scroll through the step */
+  --title-size: clamp(22px, 2.3vw, 30px);
+  --num-w: 54px;             /* number column, left of the line */
+  --bar-gap: 22px;           /* line → heading */
+  position: relative;
+  padding-left: calc(var(--num-w) + 2px + var(--bar-gap));
+}
+
+/* progress line — grey track, dark fill. decorative (pseudo-elements, never read out) */
+.hiw-step::before,
+.hiw-step::after {
+  content: "";
+  position: absolute;
+  left: var(--num-w); top: 0; bottom: 0;
+  width: 2px;
+  border-radius: 2px;
+}
+.hiw-step::before { background: var(--line); }
+.hiw-step::after {
+  background: var(--ink);
+  transform-origin: 50% 0;
+  transform: scaleY(var(--fill));
+}
+
+.hiw-step__title {
+  margin: 0;
+  font-size: var(--title-size);
+  line-height: 1.25;
+  letter-spacing: -.03em;
+  font-weight: 700;
+}
+
+/* the heading is a native button: it scrolls to its step */
+.hiw-step__btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+  transition: color var(--colour-dur) ease;
+}
+
+/* step number — pinned to the top of its step, beside the heading's first line */
+.hiw-step__num {
+  position: absolute;
+  left: 0; top: 0;
+  width: var(--num-w);
+  font-size: var(--title-size);        /* same size as the step heading */
+  line-height: calc(var(--title-size) * 1.25);
+  font-weight: 600;
+  letter-spacing: .02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  transition: color var(--colour-dur) ease;
+}
+
+/* description — 0fr ↔ 1fr, no hard-coded height */
+.hiw-step__detail {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition: grid-template-rows var(--open-dur) var(--open-ease), opacity calc(var(--open-dur) - .1s) ease;
+}
+.hiw-step__detail > div { overflow: hidden; min-height: 0; }
+
+.hiw-step__detail p {
+  margin: 12px 0 0;
+  max-width: 520px;
+  font-size: clamp(16px, 1.4vw, 18px);
+  line-height: 1.55;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+/* the step's own animation frame — phone only. the script moves the step's
+   animation in here on phones, and into the panel when side by side */
+.hiw-step__media { display: none; }
+
+/* ---------------------------------------------------------------------------
+   animation panel + frames
+   --------------------------------------------------------------------------- */
+
+/* the panel's size never depends on what is inside it, so swaps can't shift the layout */
+.hiw-panel {
+  display: none;             /* shown side by side once the script is running */
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  max-height: calc(100svh - var(--nav-h) - 80px);
+  aspect-ratio: 1 / .95;
+  justify-self: end;
+  border-radius: 24px;
+}
+
+.hiw-panel,
+.hiw-step__media {
+  background: var(--frame-bg);
+  overflow: hidden;
+}
+
+/* one slot per step, filled from the step's <template> the first time it's needed */
+.hiw-anim {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.hiw-anim > :is(img, video, svg, canvas) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;       /* frames differ: 1 : .95 side by side, 4 : 3 on phones */
+}
+
+/* in the panel the slots are stacked; only the active one shows */
+.hiw-panel .hiw-anim {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity var(--swap-dur) ease, transform var(--swap-dur) ease;
+}
+.hiw-panel .hiw-anim.is-active { opacity: 1; transform: none; }
+
+/* css animations inside a slot only run while it's the one on screen (never with reduced motion) */
+.hiw-anim:not(.is-running) * { animation-play-state: paused !important; }
+
+/* placeholder label — swap the <template> contents for the real animation */
+.hiw-placeholder {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  color: var(--ink-3);
+}
+
+/* ---------------------------------------------------------------------------
+   side by side
+   --------------------------------------------------------------------------- */
+@media (min-width: 721px) {
+  /* without the script: a plain open list, no panel */
+  .hiw:not(.is-ready) .hiw-track { margin-top: 64px; }
+  .hiw:not(.is-ready) .hiw-stage .hiw-wrap { grid-template-columns: minmax(0, 1fr); }
+
+  /* with it: a tall track; the stage pins inside it while the 5 steps play out */
+  .hiw.is-ready .hiw-track {
+    height: calc((100svh - var(--nav-h)) + 4 * var(--step-scroll));
+  }
+  .hiw.is-ready .hiw-stage {
+    position: sticky;
+    top: var(--nav-h);
+    height: calc(100svh - var(--nav-h));
+    display: flex;
+    align-items: center;            /* centred on screen while pinned */
+    pointer-events: none;           /* its empty top overlaps the cta — let clicks through */
+  }
+  .hiw.is-ready .hiw-stage .hiw-wrap { pointer-events: auto; }
+  .hiw.is-ready .hiw-panel { display: block; }
+
+  /* every step but the active one: grey and closed */
+  .hiw.is-ready .hiw-step:not(.is-active) :is(.hiw-step__btn, .hiw-step__num) { color: var(--ink-3); }
+  .hiw.is-ready .hiw-step:not(.is-active) .hiw-step__btn:hover { color: var(--ink-2); }
+  .hiw.is-ready .hiw-step:not(.is-active) .hiw-step__detail { grid-template-rows: 0fr; opacity: 0; }
+}
+
+/* the frame the script switches the layout on in: no transitions, so nothing visibly snaps shut */
+.hiw.is-settling * { transition: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hiw-step__detail, .hiw-panel .hiw-anim, .hiw-step__num, .hiw-step__btn { transition: none; }
+}
+
+/* ---------------------------------------------------------------------------
+   phone — a plain vertical list. each step: number, heading, description, animation
+   --------------------------------------------------------------------------- */
+@media (max-width: 720px) {
+  .hiw-track { margin-top: 44px; }
+  .hiw-stage .hiw-wrap { grid-template-columns: 1fr; }
+
+  .hiw-steps { gap: 44px; }
+  .hiw-step { padding: 0; }
+  .hiw-step::before, .hiw-step::after { display: none; }
+  .hiw-step__num {
+    position: static;
+    display: inline-block;
+    width: auto;
+    margin-bottom: 14px;
+    padding: 4px 11px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--ink-2);
+  }
+  .hiw-step__label { display: block; }
+  .hiw-step__detail p { margin: 10px 0 0; }
+
+  .hiw-step__media {
+    display: block;
+    position: relative;
+    margin-top: 20px;
+    aspect-ratio: 4 / 3;
+    border-radius: 18px;
+  }
+  .hiw-step__media .hiw-placeholder { font-size: 14px; letter-spacing: normal; }
+}

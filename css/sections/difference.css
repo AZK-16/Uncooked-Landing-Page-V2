@@ -9,7 +9,7 @@
 .diff {
   position: relative;
   min-height: 100svh;
-  padding: 210px 20px 0;
+  padding: var(--section-gap) 20px 0;   /* tokens.css */
 }
 
 .diff-head {
@@ -39,6 +39,6 @@
 }
 
 @media (max-width: 720px) {
-  .diff { padding: 120px 12px 0; }   /* narrow gutter so the cards run wider */
+  .diff { padding: var(--section-gap) 12px 0; }   /* narrow gutter so the cards run wider */
   .diff-cards { margin-top: 48px; padding-bottom: 72px; }
 }

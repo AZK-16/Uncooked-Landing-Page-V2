@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="css/components/navbar.css" />
 <link rel="stylesheet" href="css/sections/stubs.css" />
 <link rel="stylesheet" href="css/sections/belief.css" />
+<link rel="stylesheet" href="css/sections/how-it-works.css" />
 <link rel="stylesheet" href="css/sections/difference.css" />
 <link rel="stylesheet" href="css/sections/mission.css" />
 <link rel="stylesheet" href="css/sections/faq.css" />
@@ -209,7 +210,114 @@
       </div>
     </section>
 
-    <section class="stub" id="how-it-works" aria-label="how it works"><span>how it works</span></section>
+    <!-- ===== how it works — header, then pinned: expanding steps left, animation panel right =====
+         one <li class="hiw-step"> per step: its number, heading, description and animation.
+         to add a step's animation, replace the placeholder inside its <template> with an
+         <img>, <video>, inline <svg> or any markup — it isn't loaded until that step needs it.
+         styles: css/sections/how-it-works.css · behaviour: js/sections/how-it-works.js -->
+    <section class="hiw" id="how-it-works" aria-label="how it works">
+      <header class="hiw-head hiw-wrap">
+        <h2>verify once.<br /> apply anywhere.</h2>
+        <div class="hiw-cta">
+          <a class="btn btn--accent" href="https://tally.so/r/7RRlp9" target="_blank" rel="noopener">get seen</a>
+        </div>
+      </header>
+
+      <div class="hiw-track">
+      <div class="hiw-stage">
+      <div class="hiw-wrap">
+
+        <ol class="hiw-steps" aria-label="how it works steps">
+          <!-- step 1 -->
+          <li class="hiw-step">
+            <h3 class="hiw-step__title">
+              <button class="hiw-step__btn" type="button">
+                <span class="hiw-step__num"><span class="sr-only">step </span>01</span>
+                <span class="hiw-step__label">we build your passport</span>
+              </button>
+            </h3>
+            <div class="hiw-step__detail"><div>
+              <p>add your LinkedIn, GitHub or CV. we build your profile. pick your track and record one short intro video.</p>
+            </div></div>
+            <div class="hiw-step__media" aria-hidden="true"></div>
+            <template class="hiw-step__animation">
+              <div class="hiw-placeholder">animation 1</div>
+            </template>
+          </li>
+          <!-- step 2 -->
+          <li class="hiw-step">
+            <h3 class="hiw-step__title">
+              <button class="hiw-step__btn" type="button">
+                <span class="hiw-step__num"><span class="sr-only">step </span>02</span>
+                <span class="hiw-step__label">prove it once</span>
+              </button>
+            </h3>
+            <div class="hiw-step__detail"><div>
+              <p>one practical test for your track. about 2 hours. meet the bar and you're in the pool.</p>
+            </div></div>
+            <div class="hiw-step__media" aria-hidden="true"></div>
+            <template class="hiw-step__animation">
+              <div class="hiw-placeholder">animation 2</div>
+            </template>
+          </li>
+          <!-- step 3 -->
+          <li class="hiw-step">
+            <h3 class="hiw-step__title">
+              <button class="hiw-step__btn" type="button">
+                <span class="hiw-step__num"><span class="sr-only">step </span>03</span>
+                <span class="hiw-step__label">roles come to you</span>
+              </button>
+            </h3>
+            <div class="hiw-step__detail"><div>
+              <p>we match you to the roles that fit you best, and ping you by phone or email when one comes up.</p>
+            </div></div>
+            <div class="hiw-step__media" aria-hidden="true"></div>
+            <template class="hiw-step__animation">
+              <div class="hiw-placeholder">animation 3</div>
+            </template>
+          </li>
+          <!-- step 4 -->
+          <li class="hiw-step">
+            <h3 class="hiw-step__title">
+              <button class="hiw-step__btn" type="button">
+                <span class="hiw-step__num"><span class="sr-only">step </span>04</span>
+                <span class="hiw-step__label">apply in minutes</span>
+              </button>
+            </h3>
+            <div class="hiw-step__detail"><div>
+              <p>3 voice notes from your phone. under 5 minutes. from the bus if you want.</p>
+            </div></div>
+            <div class="hiw-step__media" aria-hidden="true"></div>
+            <template class="hiw-step__animation">
+              <div class="hiw-placeholder">animation 4</div>
+            </template>
+          </li>
+          <!-- step 5 -->
+          <li class="hiw-step">
+            <h3 class="hiw-step__title">
+              <button class="hiw-step__btn" type="button">
+                <span class="hiw-step__num"><span class="sr-only">step </span>05</span>
+                <span class="hiw-step__label">hear back. always.</span>
+              </button>
+            </h3>
+            <div class="hiw-step__detail"><div>
+              <p>within 7 days on every partner role. a real answer, never silence. if it's a no, you'll know why.</p>
+            </div></div>
+            <div class="hiw-step__media" aria-hidden="true"></div>
+            <template class="hiw-step__animation">
+              <div class="hiw-placeholder">animation 5</div>
+            </template>
+          </li>
+        </ol>
+
+        <!-- animation panel — the script puts each step's animation in here when side by side,
+             and under its own step on phones -->
+        <div class="hiw-panel" aria-hidden="true"></div>
+
+      </div>
+      </div>
+      </div>
+    </section>
     <!-- ===== our difference — four cards in a row ===== -->
     <section class="diff" id="our-difference" aria-label="our difference">
       <header class="diff-head">
@@ -459,6 +567,8 @@
   <!-- rough-notation 0.5.1 (MIT), vendored — see assets/vendor/README.md -->
   <script src="assets/vendor/rough-notation.iife.js"></script>
   <script src="js/sections/belief.js"></script>
+  <!-- how it works: scroll opens each step and swaps the placeholder -->
+  <script src="js/sections/how-it-works.js"></script>
   <!-- our difference cards: the content, then the shared card component that renders it -->
   <script src="js/content/difference-cards.js"></script>
   <script src="js/components/feature-card.js"></script>

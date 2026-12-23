@@ -37,10 +37,13 @@
   --page-max: 1320px;
   --gutter:   clamp(20px, 4vw, 48px);
 
+  /* space between belief → how it works → our difference (edge / content to the next heading) */
+  --section-gap: clamp(112px, 9vw, 144px);
+
   /* navbar height + top offset — sticky sections pin below this */
   --nav-h: 96px;
 }
 
 @media (max-width: 720px) {
-  :root { --nav-h: 78px; }
+  :root { --nav-h: 78px; --section-gap: 96px; }
 }
