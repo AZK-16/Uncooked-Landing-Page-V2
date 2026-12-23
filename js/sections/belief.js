@@ -77,63 +77,159 @@
   update();
 })();
 
-/* ---- 2. cursor trail (light phase, mouse only) ---- */
+/* ---- 2. sticker cursor trail (light phase, side-by-side layout, mouse only) ----
+   pixel stickers pop up along the cursor's path and fade away. decorative only:
+   the layer is aria-hidden, every sticker has empty alt, nothing takes the pointer.
+   runs on a device that hovers with a fine pointer, at any width (side by side or
+   stacked), and not with reduced motion or forced colours. pauses (and clears)
+   while text is being selected or the keyboard is in use. the "turn off stickers"
+   button in the hint switches it off, remembered on this device.
+   size, fade timing and rotation look: css/sections/belief.css (.belief-sticker). */
 (() => {
-  /* hidden for now — set to true to bring the trail (and its hint) back */
-  const ENABLED = false;
-  if (!ENABLED) return;
+  /* the stickers, picked at random (paths relative to index.html) */
+  const STICKERS = [
+    'assets/belief/bolt.webp',
+    'assets/belief/megaphone.webp',
+    'assets/belief/speech%20bubble.webp',
+    'assets/belief/tea.webp',
+    'assets/belief/uncooked%20pixelated.webp',
+    'assets/belief/verified.webp'
+  ];
+  const SPACING      = 130;   /* px between stickers along the cursor's path — always the same gap */
+  const MAX_PER_MOVE = 6;     /* most stickers laid in one mouse event (throttle for very fast flicks) */
+  const MAX_STICKERS = 10;    /* on screen at once; past this, the oldest fades out quickly to make room */
+  const MAKE_ROOM_MS = 180;   /* how fast that oldest one fades */
+  const MAX_ROTATION = 14;    /* each sticker is tilted at random, ± this many degrees */
+  const STORE_KEY    = 'uncooked:belief-stickers';   /* remembers "turn off" */
 
   const section = document.getElementById('our-belief');
-  if (!section) return;
-  const stage = section.querySelector('.belief-stage');
+  const stage   = section && section.querySelector('.belief-stage');
   if (!stage) return;
+  const hint   = section.querySelector('.belief-hint');
+  const toggle = section.querySelector('.belief-hint__toggle');
+
+  /* when the trail can run at all: a real mouse, motion welcome — any width
+     (stacked too). touch-only screens get just the still stickers. */
+  const CAN = matchMedia('(hover: hover) and (pointer: fine) ' +
+                         'and (prefers-reduced-motion: no-preference) and (forced-colors: none)');
 
   const layer = document.createElement('div');
   layer.className = 'belief-trail';
   layer.setAttribute('aria-hidden', 'true');
   stage.prepend(layer);
 
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let userOff = false;
+  try { userOff = localStorage.getItem(STORE_KEY) === 'off'; } catch (e) { /* storage blocked: default on */ }
 
-  /* paths are relative to index.html */
-  const LOGOS = [
-    'assets/logos/logo-01.png', 'assets/logos/logo-02.png', 'assets/logos/logo-03.png',
-    'assets/logos/logo-04.png', 'assets/logos/logo-05.png', 'assets/logos/logo-06.png',
-    'assets/logos/logo-07.png'
-  ];
-  LOGOS.forEach(src => { const i = new Image(); i.src = src; });   /* warm the cache */
+  let loaded = false;
+  const preload = () => {   /* fetched only once the trail can actually be seen */
+    if (loaded) return; loaded = true;
+    STICKERS.forEach(src => { const i = new Image(); i.decoding = 'async'; i.src = src; });
+  };
 
-  const MIN_DIST = 76;          /* px of travel between dots */
-  let lx = null, ly = null, next = 0;
+  const active  = () => CAN.matches && !userOff;
+  const clear   = () => layer.replaceChildren();
+  let lx = null, ly = null, lastPick = -1, paused = false;
+
+  function render() {
+    const on = active();
+    section.classList.toggle('has-trail', CAN.matches);        /* hint shown only where the trail can run (and side by side, in CSS) */
+    section.classList.toggle('trail-off', CAN.matches && userOff);
+    if (toggle) toggle.textContent = userOff ? 'turn stickers on' : 'turn off stickers';
+    if (!on) { clear(); lx = ly = null; }
+    if (on && section.classList.contains('is-flipped')) preload();
+  }
+
+  /* at the limit, the oldest sticker still on screen fades out fast (no sudden pop) */
+  function makeRoom() {
+    const live = layer.querySelectorAll('.belief-sticker:not(.is-leaving)');
+    if (live.length < MAX_STICKERS) return;
+    const old = live[0];
+    old.classList.add('is-leaving');
+    const fade = old.animate([{ opacity: getComputedStyle(old).opacity }, { opacity: 0 }],
+                             { duration: MAKE_ROOM_MS, easing: 'ease-out', fill: 'forwards' });
+    fade.onfinish = () => old.remove();
+  }
 
   function spawn(x, y) {
-    const d = document.createElement('span');
-    const size = 62 + Math.random() * 30;
-    const src  = LOGOS[next++ % LOGOS.length];
-    d.className = 'trail-dot';
-    d.style.cssText =
-      `left:${x}px; top:${y}px; width:${size}px; height:${size}px; background-image:url("${src}")`;
-    d.addEventListener('animationend', () => d.remove());
-    layer.appendChild(d);
-    lx = x; ly = y;
+    makeRoom();
+    let pick = Math.floor(Math.random() * STICKERS.length);
+    if (STICKERS.length > 1 && pick === lastPick) pick = (pick + 1) % STICKERS.length;   /* no repeats in a row */
+    lastPick = pick;
+
+    const img = document.createElement('img');
+    img.className = 'belief-sticker';
+    img.src = STICKERS[pick];
+    img.alt = '';
+    img.draggable = false;
+    img.decoding = 'async';
+    img.style.left = x + 'px';
+    img.style.top  = y + 'px';
+    img.style.setProperty('--sticker-rot', ((Math.random() * 2 - 1) * MAX_ROTATION).toFixed(1) + 'deg');
+    img.addEventListener('animationend', () => img.remove());
+    layer.appendChild(img);
   }
 
   section.addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse') return;
+    if (e.pointerType !== 'mouse' || !active()) return;
     if (!section.classList.contains('is-flipped')) { lx = ly = null; return; }
+    if (e.buttons) { clear(); lx = ly = null; return; }   /* dragging = selecting text */
+    paused = false;                                         /* the mouse is back after keyboard use */
+    const sel = getSelection();
+    if (sel && !sel.isCollapsed) return;                    /* text is selected: leave it readable */
 
     const r = stage.getBoundingClientRect();
-    const x = e.clientX - r.left;
-    const y = e.clientY - r.top;
-    if (y < 0 || y > r.height) return;              /* outside the pinned stage */
-    if (lx !== null && Math.hypot(x - lx, y - ly) < MIN_DIST) return;
-    spawn(x, y);
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    if (x < 0 || y < 0 || x > r.width || y > r.height) return;   /* outside the pinned stage */
+    preload();
+
+    /* first sticker goes right under the cursor */
+    if (lx === null) { spawn(x, y); lx = x; ly = y; return; }
+
+    /* then one every SPACING px along the path travelled since the last one,
+       so the gaps stay even however fast the mouse moves */
+    const dx = x - lx, dy = y - ly, dist = Math.hypot(dx, dy);
+    if (dist < SPACING) return;
+    const steps = Math.floor(dist / SPACING);
+    if (steps > MAX_PER_MOVE) {                       /* a huge flick: lay the last few, ending at the cursor */
+      for (let i = MAX_PER_MOVE - 1; i >= 0; i--) {
+        const t = 1 - (i * SPACING) / dist;
+        spawn(lx + dx * t, ly + dy * t);
+      }
+      lx = x; ly = y; return;
+    }
+    for (let i = 1; i <= steps; i++) {
+      const t = (i * SPACING) / dist;
+      spawn(lx + dx * t, ly + dy * t);
+    }
+    lx += dx * (steps * SPACING) / dist;              /* carry the remainder into the next move */
+    ly += dy * (steps * SPACING) / dist;
   }, { passive: true });
 
-  /* back to dark: the next light phase starts a fresh trail */
+  /* cursor leaves the section: stop; the stickers already out fade on their own */
+  section.addEventListener('pointerleave', () => { lx = ly = null; });
+
+  /* keyboard use or a text selection: clear the stickers and hold off */
+  addEventListener('keydown', () => { if (!paused) { paused = true; clear(); lx = ly = null; } });
+  document.addEventListener('selectionchange', () => {
+    const sel = getSelection();
+    if (sel && !sel.isCollapsed) { clear(); lx = ly = null; }
+  });
+
+  /* back to dark: clear, and the next light phase starts a fresh trail */
   new MutationObserver(() => {
-    if (!section.classList.contains('is-flipped')) lx = ly = null;
+    if (!section.classList.contains('is-flipped')) { clear(); lx = ly = null; }
+    else if (active()) preload();
   }).observe(section, { attributes: true, attributeFilter: ['class'] });
+
+  if (toggle) toggle.addEventListener('click', () => {
+    userOff = !userOff;
+    try { userOff ? localStorage.setItem(STORE_KEY, 'off') : localStorage.removeItem(STORE_KEY); } catch (e) {}
+    render();
+  });
+
+  CAN.addEventListener('change', render);
+  render();
 })();
 
 /* ---- 3. hand-drawn circle (or underline) on "cooked" (rough-notation) ----

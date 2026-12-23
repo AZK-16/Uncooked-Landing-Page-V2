@@ -188,12 +188,24 @@
             </div>
           </div>
 
-        </div>
+          <!-- stacked layout only: six still stickers around the copy, decorative
+               (css/sections/belief.css: .belief-stickers — positions, sizes, tilts) -->
+          <div class="belief-stickers" aria-hidden="true">
+            <img class="belief-stickers__item belief-stickers__item--top"          src="assets/belief/megaphone.webp"               alt="" width="220" height="208" loading="lazy" decoding="async" draggable="false" />
+            <img class="belief-stickers__item belief-stickers__item--upper-left"   src="assets/belief/uncooked%20pixelated.webp"    alt="" width="217" height="220" loading="lazy" decoding="async" draggable="false" />
+            <img class="belief-stickers__item belief-stickers__item--upper-right"  src="assets/belief/bolt.webp"                    alt="" width="149" height="220" loading="lazy" decoding="async" draggable="false" />
+            <img class="belief-stickers__item belief-stickers__item--lower-left"   src="assets/belief/tea.webp"                     alt="" width="220" height="185" loading="lazy" decoding="async" draggable="false" />
+            <img class="belief-stickers__item belief-stickers__item--lower-right"  src="assets/belief/verified.webp"                alt="" width="220" height="218" loading="lazy" decoding="async" draggable="false" />
+            <img class="belief-stickers__item belief-stickers__item--bottom"       src="assets/belief/speech%20bubble.webp"         alt="" width="220" height="190" loading="lazy" decoding="async" draggable="false" />
+          </div>
 
         </div>
 
-        <!-- light phase, desktop mouse only: points people at the logo cursor trail -->
-        <p class="belief-hint" aria-hidden="true">move your cursor for a surprise :)</p>
+        </div>
+
+        <!-- light phase, side by side with a mouse only: points people at the sticker trail
+             (js/sections/belief.js, block 2), with a switch to turn it off -->
+        <p class="belief-hint"><span class="belief-hint__text" aria-hidden="true">move your cursor :)</span><button class="belief-hint__toggle" type="button">turn off stickers</button></p>
       </div>
     </section>
 
