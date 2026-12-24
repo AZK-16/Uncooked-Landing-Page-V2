@@ -11,12 +11,12 @@
   --belief-text: #d9d7d4;   /* soft off-white, easier on the eye (was #f2f0ed) */
   --belief-mute: #9a9a9a;
 
-  /* light phase background: icy blue at the top to a warm cream at the bottom.
-     colours and stops adjustable here. */
-  --belief-sky-1: #D4E0EA;  --belief-sky-1-at: 0%;
-  --belief-sky-2: #E5ECF1;  --belief-sky-2-at: 35%;
-  --belief-sky-3: #F1F2EC;  --belief-sky-3-at: 65%;
-  --belief-sky-4: #F5EFDE;  --belief-sky-4-at: 100%;
+  /* light phase background: warm cream at the top to icy blue at the bottom.
+     colours and stops adjustable here (1 = top, 4 = bottom). */
+  --belief-sky-1: #F5EFDE;  --belief-sky-1-at: 0%;
+  --belief-sky-2: #F1F2EC;  --belief-sky-2-at: 35%;
+  --belief-sky-3: #E5ECF1;  --belief-sky-3-at: 65%;
+  --belief-sky-4: #D4E0EA;  --belief-sky-4-at: 100%;
 
   position: relative;
   height: calc(100svh + var(--reveal-scroll) + var(--flip-scroll));

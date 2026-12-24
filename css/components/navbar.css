@@ -22,7 +22,7 @@
   --nav-border: var(--line);
   --nav-text: var(--ink);
   --nav-muted: #6b6b6b;                /* inactive links: the wireframe's #8a8a8a darkened to pass 4.5:1 on white */
-  --nav-hover: var(--bg);
+  --nav-hover: #f8f8f8;                /* link hover on the white bar (was the page bg, now too close to white to show) */
 }
 
 /* anchors and keyboard focus land clear of the fixed bar */

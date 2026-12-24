@@ -16,3 +16,10 @@
   letter-spacing: -.02em;
   color: var(--ink-3);
 }
+
+/* dark stub — same dark as belief's dark mode (#171717 in css/sections/belief.css) */
+.stub--dark {
+  background: #171717;
+  border-bottom-color: var(--dark-line);
+}
+.stub--dark > span { color: var(--dark-mute); }
