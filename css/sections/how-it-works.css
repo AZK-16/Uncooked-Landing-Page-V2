@@ -229,6 +229,9 @@
   transition: opacity var(--swap-dur) ease, transform var(--swap-dur) ease;
 }
 .hiw-panel .hiw-anim.is-active { opacity: 1; transform: none; }
+/* message cards (steps 3–5) cross-fade in place, no slide, so one conversation
+   turning into the next reads as the same card */
+.hiw-panel .hiw-anim:has(> .msg-frame) { transform: none; }
 
 /* css animations inside a slot only run while it's the one on screen (never with reduced motion) */
 .hiw-anim:not(.is-running) * { animation-play-state: paused !important; }

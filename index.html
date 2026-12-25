@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="css/components/campfire.css" />
 <link rel="stylesheet" href="css/components/navbar.css" />
 <link rel="stylesheet" href="css/components/message-thread.css" />
+<link rel="stylesheet" href="css/components/pixel-field.css" />
 <link rel="stylesheet" href="css/sections/stubs.css" />
 <link rel="stylesheet" href="css/sections/belief.css" />
 <link rel="stylesheet" href="css/sections/how-it-works.css" />
@@ -49,7 +50,7 @@
       "name": "what's a partner role?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "a role at a startup that hires through uncooked. every shortlisted partner application gets an answer within 7 days. tracker roles are external, so you apply direct on the company's own site."
+        "text": "a role at a startup that hires through uncooked. every partner application gets an answer within 7 days. tracker roles are external, so you apply direct on the company's own site."
       }
     },
     {
@@ -318,8 +319,9 @@
               </div>
             </template>
           </li>
-          <!-- step 5 -->
-          <li class="hiw-step">
+          <!-- step 5 — the reply, as a celebration: a short message card in a field of pastel pixels
+               (message thread + pixel field components); square frame on phones -->
+          <li class="hiw-step" style="--hiw-media-ratio: 1 / 1">
             <h3 class="hiw-step__title">
               <button class="hiw-step__btn" type="button">
                 <span class="hiw-step__num"><span class="sr-only">step </span>05</span>
@@ -331,7 +333,18 @@
             </div></div>
             <div class="hiw-step__media" aria-hidden="true"></div>
             <template class="hiw-step__animation">
-              <div class="hiw-placeholder">animation 5</div>
+              <!-- illustrative, not a real outcome. the card shortens and the pixel field
+                   (css/components/pixel-field.css, js/components/pixel-field.js) comes in, then the messages.
+                   timing (ms): data-first-delay = the pause before the first message; data-pause = the pause after it -->
+              <div class="msg-frame msg-frame--celebrate">
+                <div class="px-field" data-pixel-field aria-hidden="true"></div>
+                <div class="msg-card">
+                  <div class="msg-thread" data-message-thread data-first-delay="1000">
+                    <p class="msg msg--in" data-pause="900">good news - the founder of incident.io wants to meet with you.</p>
+                    <p class="msg msg--out">amazing, let's do it</p>
+                  </div>
+                </div>
+              </div>
             </template>
           </li>
         </ol>
@@ -490,7 +503,7 @@
 
           <div class="accordion__item">
             <button class="accordion__trigger" type="button">what's a partner role?</button>
-            <div class="accordion__panel"><p>a role at a startup that hires through uncooked. every shortlisted partner application gets an answer within 7 days. tracker roles are external, so you apply direct on the company's own site.</p></div>
+            <div class="accordion__panel"><p>a role at a startup that hires through uncooked. every partner application gets an answer within 7 days. tracker roles are external, so you apply direct on the company's own site.</p></div>
           </div>
 
           <div class="accordion__item">
@@ -600,6 +613,8 @@
   <!-- how it works: scroll opens each step and swaps the placeholder -->
   <!-- step 3 message thread: listens for the how it works events, so it loads first -->
   <script src="js/components/message-thread.js"></script>
+  <!-- step 5 pixel field: also listens for the how it works events -->
+  <script src="js/components/pixel-field.js"></script>
   <script src="js/sections/how-it-works.js"></script>
   <!-- our difference cards: the content, then the shared card component that renders it -->
   <script src="js/content/difference-cards.js"></script>

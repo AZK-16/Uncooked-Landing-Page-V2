@@ -12,7 +12,12 @@
    with reduced motion every message just shows.
    every child of the thread is revealed in order (bubbles, the recording
    bar…), except .msg--carried ones, which are on show from the start.
-   a thread can set its own pauses: data-pause-min / data-pause-max (ms).
+   a thread can set its own timing (ms): data-first-delay (before the first
+   message), data-pause-min / data-pause-max (the range for the automatic
+   pauses), and any item can set the exact pause after it with data-pause.
+   cards that share a how it works panel are kept the same height (the
+   tallest), so the card doesn't change size as one conversation becomes
+   the next; shorter conversations sit centred in it.
    must load before js/sections/how-it-works.js.
    ============================================================ */
 
@@ -51,17 +56,49 @@
     const min = +thread.dataset.pauseMin || PAUSE_MIN;
     const max = +thread.dataset.pauseMax || PAUSE_MAX;
     const pending = [];
-    let t = FIRST_DELAY;
+    let t = +thread.dataset.firstDelay || FIRST_DELAY;
     items(thread).forEach(m => {
       pending.push(setTimeout(() => m.classList.add('is-shown'), t));
-      const pause = Math.min(Math.max(PAUSE_BASE + m.textContent.trim().length * PAUSE_PER_CHAR, min), max);
+      const pause = m.dataset.pause ? +m.dataset.pause
+        : Math.min(Math.max(PAUSE_BASE + m.textContent.trim().length * PAUSE_PER_CHAR, min), max);
       t += enter + pause;
     });
     timers.set(thread, pending);
   }
 
+  /* one height for every card in a panel: the tallest one's natural height.
+     cards elsewhere (each phone frame holds one) just fit their messages.
+     a celebration card (step 05, css/components/pixel-field.css) keeps its own
+     short height: it only starts at the shared height, read from --msg-shared-h */
+  let queued = false;
+  function equalise() {
+    queued = false;
+    const cards = [...document.querySelectorAll('.msg-card')]
+      .filter(c => !c.closest('.msg-frame--celebrate'));
+    cards.forEach(c => { c.style.minHeight = ''; });
+    const groups = new Map();
+    cards.forEach(c => {
+      const panel = c.closest('.hiw-panel');
+      if (panel) groups.set(panel, [...(groups.get(panel) || []), c]);
+    });
+    document.querySelectorAll('.hiw-panel').forEach(p => { if (!groups.has(p)) p.style.removeProperty('--msg-shared-h'); });
+    groups.forEach((group, panel) => {
+      const h = Math.max(...group.map(c => c.offsetHeight));
+      group.forEach(c => { c.style.minHeight = `${h}px`; });
+      panel.style.setProperty('--msg-shared-h', `${h}px`);
+    });
+  }
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(equalise); } };
+  /* frames change size on resize and when the layout moves them between panel and phone frames */
+  const sizes = 'ResizeObserver' in window ? new ResizeObserver(queue) : null;
+  if (document.fonts) document.fonts.ready.then(queue);
+
   const threadsIn = e => e.target.querySelectorAll ? e.target.querySelectorAll('[data-message-thread]') : [];
-  document.addEventListener('hiw:mount', e => threadsIn(e).forEach(reset));
+  document.addEventListener('hiw:mount', e => {
+    threadsIn(e).forEach(reset);
+    e.target.querySelectorAll('.msg-frame').forEach(f => sizes && sizes.observe(f));
+    queue();
+  });
   document.addEventListener('hiw:play',  e => threadsIn(e).forEach(play));
   document.addEventListener('hiw:pause', e => threadsIn(e).forEach(reset));
 
