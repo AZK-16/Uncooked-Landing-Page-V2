@@ -289,8 +289,9 @@
               </div>
             </template>
           </li>
-          <!-- step 4 -->
-          <li class="hiw-step">
+          <!-- step 4 — continues step 3's conversation: the first question, then a voice note
+               (message thread component, css/components/message-thread.css); taller frame on phones -->
+          <li class="hiw-step" style="--hiw-media-ratio: 3 / 4">
             <h3 class="hiw-step__title">
               <button class="hiw-step__btn" type="button">
                 <span class="hiw-step__num"><span class="sr-only">step </span>04</span>
@@ -302,7 +303,19 @@
             </div></div>
             <div class="hiw-step__media" aria-hidden="true"></div>
             <template class="hiw-step__animation">
-              <div class="hiw-placeholder">animation 4</div>
+              <!-- illustrative, not a working recorder. the first message carries over from step 3 and is
+                   already showing; the rest appear one at a time (pauses: data-pause-min / -max) -->
+              <div class="msg-frame">
+                <div class="msg-card">
+                  <div class="msg-thread" data-message-thread data-pause-min="700" data-pause-max="1100">
+                    <p class="msg msg--out msg--carried">alright, cool. i want to apply</p>
+                    <p class="msg msg--in msg--tailless">great, i'll share the questions now - you'll answer 3-4 questions for this role.</p>
+                    <p class="msg msg--in">here's the first question: what's the most impressive thing you've done in production?</p>
+                    <p class="msg msg--out msg--voice"><span class="msg-voice__play"></span><span class="msg-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="msg-voice__time">01:28</span></p>
+                    <div class="msg-composer"><span class="msg-composer__add"></span><span class="msg-wave msg-wave--live"><i></i><i></i><i></i><i></i><i></i></span><span class="msg-composer__text">recording...</span><span class="msg-composer__stop"></span></div>
+                  </div>
+                </div>
+              </div>
             </template>
           </li>
           <!-- step 5 -->

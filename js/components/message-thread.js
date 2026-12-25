@@ -10,14 +10,17 @@
                   conversation replays next time its step comes round
    nothing loops; once the last message is in, everything stays.
    with reduced motion every message just shows.
+   every child of the thread is revealed in order (bubbles, the recording
+   bar…), except .msg--carried ones, which are on show from the start.
+   a thread can set its own pauses: data-pause-min / data-pause-max (ms).
    must load before js/sections/how-it-works.js.
    ============================================================ */
 
 (() => {
   /* ---- timings (ms) ---- */
-  const FIRST_DELAY   = 450;   // empty card on screen before the first message
+  const FIRST_DELAY   = 450;   // card on screen before the first message appears
   const PAUSE_MIN     = 800;   // pause after a message has finished appearing…
-  const PAUSE_MAX     = 1200;  // …longer for longer messages, within these limits
+  const PAUSE_MAX     = 1200;  // …longer for longer messages, within these limits (per thread: data-pause-min / -max)
   const PAUSE_BASE    = 400;
   const PAUSE_PER_CHAR = 6;
   /* the fade-in itself: --msg-enter-dur in the css */
@@ -26,7 +29,8 @@
   const timers = new WeakMap();
 
   const enterDur = thread =>
-    (parseFloat(getComputedStyle(thread.querySelector('.msg') || thread).getPropertyValue('--msg-enter-dur')) || 300);
+    (parseFloat(getComputedStyle(thread).getPropertyValue('--msg-enter-dur')) || 300);
+  const items = thread => [...thread.children].filter(el => !el.classList.contains('msg--carried'));
 
   function cancel(thread) {
     (timers.get(thread) || []).forEach(clearTimeout);
@@ -36,7 +40,7 @@
   /* hidden and ready (or, with reduced motion, simply all shown) */
   function reset(thread) {
     cancel(thread);
-    thread.querySelectorAll('.msg.is-shown').forEach(m => m.classList.remove('is-shown'));
+    items(thread).forEach(m => m.classList.remove('is-shown'));
     thread.classList.toggle('is-armed', !reduce.matches);
   }
 
@@ -44,11 +48,13 @@
     reset(thread);
     if (reduce.matches) return;
     const enter = enterDur(thread);
+    const min = +thread.dataset.pauseMin || PAUSE_MIN;
+    const max = +thread.dataset.pauseMax || PAUSE_MAX;
     const pending = [];
     let t = FIRST_DELAY;
-    thread.querySelectorAll('.msg').forEach(m => {
+    items(thread).forEach(m => {
       pending.push(setTimeout(() => m.classList.add('is-shown'), t));
-      const pause = Math.min(Math.max(PAUSE_BASE + m.textContent.trim().length * PAUSE_PER_CHAR, PAUSE_MIN), PAUSE_MAX);
+      const pause = Math.min(Math.max(PAUSE_BASE + m.textContent.trim().length * PAUSE_PER_CHAR, min), max);
       t += enter + pause;
     });
     timers.set(thread, pending);
