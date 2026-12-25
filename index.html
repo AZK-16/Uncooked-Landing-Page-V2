@@ -330,6 +330,8 @@
             </h3>
             <div class="hiw-step__detail"><div>
               <p>within 7 days on every partner role. a real answer, never silence. if it's a no, you'll know why.</p>
+              <!-- pauses the moving pixels (js/components/pixel-field.js shows it; hidden without the script and with reduced motion) -->
+              <button class="px-toggle" type="button" data-pixel-toggle hidden><span class="px-toggle__icon" aria-hidden="true"></span><span data-pixel-toggle-label>pause animation</span></button>
             </div></div>
             <div class="hiw-step__media" aria-hidden="true"></div>
             <template class="hiw-step__animation">
@@ -341,7 +343,7 @@
                 <div class="msg-card">
                   <div class="msg-thread" data-message-thread data-first-delay="1000">
                     <p class="msg msg--in" data-pause="900">good news - the founder of incident.io wants to meet with you.</p>
-                    <p class="msg msg--out">amazing, let's do it</p>
+                    <p class="msg msg--out">amazing, let's do it!</p>
                   </div>
                 </div>
               </div>

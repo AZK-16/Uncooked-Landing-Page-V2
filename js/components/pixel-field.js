@@ -5,11 +5,18 @@
 
    driven by the how it works events, like the message thread:
      hiw:mount  → build the pixels, start state
-     hiw:play   → after a beat, shorten the card and bring the pixels in
+     hiw:play   → after a beat, shorten the card and bring the pixels in;
+                  once they're in, the css keeps them gently moving
      hiw:pause  → cancel, back to the start state (replays next time)
-   with reduced motion it goes straight to the final state.
-   the pattern is seeded, so it's the same every time; it's rebuilt
-   whenever the frame changes size. must load before
+   with reduced motion it goes straight to the final state, held still.
+
+   the pattern is seeded, so it's the same every time; it's rebuilt only
+   when the frame changes size. each pixel's motion (drift direction and
+   distance, timings) is picked once here and handed to the css as
+   custom properties; nothing runs per animation frame.
+
+   the motion also stops while the frame is off screen, and a
+   [data-pixel-toggle] button pauses / resumes it. must load before
    js/sections/how-it-works.js.
    ============================================================ */
 
@@ -22,7 +29,10 @@
   const NEAR_DENSITY  = .92;   // chance of a pixel right at the card's edge…
   const FAR_DENSITY   = .05;   // …and at the frame's edge
   const FALLOFF       = 1.4;   // how quickly it thins out (higher = tighter round the card)
-  const TWINKLE_SHARE = .12;   // share of pixels that gently pulse
+  const DRIFT_MS      = [2600, 4800];   // one drift out (then back), per pixel: shortest–longest
+  const DIM_MS        = [2000, 4500];   // one dim down (then back up), per pixel
+  const OFFSET_MS     = 3000;           // the most a pixel's motion is held back, so they're out of step
+  /* how far they drift, how much they dim, how fast the colours flow: css/components/pixel-field.css */
   const SPREAD_MS     = 520;   // pixels appear from the card outwards over this long
   const SHRINK_DELAY  = 250;   // after the step starts, before the card shortens
   const SEED          = 7;
@@ -37,8 +47,8 @@
     t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
     return ((t ^ t >>> 14) >>> 0) / 4294967296;
   };
-  const hex = h => { h = h.trim().replace('#', ''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
-  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  const between = (r, [lo, hi]) => Math.round(lo + r * (hi - lo));
+  let paused = false;                              // the pause control's state, for frames mounted later
 
   /* the card's short size, measured without animating anything */
   function finalCard(frame, card) {
@@ -57,11 +67,10 @@
     const { W, H, cw, ch } = finalCard(frame, card);
     if (!W || !H) return;
 
-    const s = getComputedStyle(field);
-    const [tl, tr, bl, br] = ['--px-tl', '--px-tr', '--px-bl', '--px-br'].map(v => hex(s.getPropertyValue(v)));
     const cell = W / COLS, rows = Math.round(H / cell);
     const mx = Math.max((W - cw) / 2, 1), my = Math.max((H - ch) / 2, 1);
     const rand = rng(SEED);
+    const moves = rng(SEED + 1);                   // motion has its own sequence, so the layout never changes
     let html = '';
 
     for (let j = 0; j < rows; j++) {
@@ -76,13 +85,18 @@
         const dist = Math.min(Math.max(dx / mx, dy / my), 1);            // 0 at the card's edge → 1 at the frame's
         if (r[0] > FAR_DENSITY + (NEAR_DENSITY - FAR_DENSITY) * Math.pow(1 - dist, FALLOFF)) continue;
 
-        const u = x / W, v = y / H;
-        const [cr, cg, cb] = mix(mix(tl, tr, u), mix(bl, br, u), v).map(Math.round);
         const a = ((.5 + .5 * r[2]) * (1 - .5 * dist)).toFixed(2);
         const d = Math.round(dist * SPREAD_MS + r[3] * 160);
-        html += `<i${r[4] < TWINKLE_SHARE ? ' class="is-twinkle"' : ''} style="left:${(x - size / 2).toFixed(1)}px;top:${(y - size / 2).toFixed(1)}px;width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;background:rgb(${cr} ${cg} ${cb});--a:${a};--d:${d}ms"></i>`;
+        /* motion: a direction, a distance of .5–1.5× --px-drift, and its own timings */
+        const m = [moves(), moves(), moves(), moves(), moves(), moves()];
+        const angle = m[0] * Math.PI * 2, reach = .5 + m[1];
+        html += `<i style="--x:${(x - size / 2).toFixed(1)}px;--y:${(y - size / 2).toFixed(1)}px;width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;--a:${a};--d:${d}ms;`
+          + `--dx:${(Math.cos(angle) * reach).toFixed(2)};--dy:${(Math.sin(angle) * reach).toFixed(2)};`
+          + `--dd:${between(m[2], DRIFT_MS)}ms;--do:${Math.round(m[3] * OFFSET_MS)}ms;--fd:${between(m[4], DIM_MS)}ms;--fo:${Math.round(m[5] * OFFSET_MS)}ms"></i>`;
       }
     }
+    field.style.setProperty('--fw', `${W}px`);     // the size of the gradient each pixel shows a slice of
+    field.style.setProperty('--fh', `${H}px`);
     field.innerHTML = html;
   }
 
@@ -105,9 +119,32 @@
     ? new ResizeObserver(entries => { entries.forEach(e => pending.add(e.target)); if (!queued) { queued = true; requestAnimationFrame(flush); } })
     : null;
 
+  /* off screen: hold the motion still (step 05 not being the active step is handled by how-it-works.css) */
+  const onScreen = 'IntersectionObserver' in window
+    ? new IntersectionObserver(entries => entries.forEach(e => e.target.classList.toggle('is-offscreen', !e.isIntersecting)))
+    : null;
+
+  /* the pause control */
+  const toggles = [...document.querySelectorAll('[data-pixel-toggle]')];
+  function setPaused(on) {
+    paused = on;
+    document.querySelectorAll('.msg-frame--celebrate').forEach(f => f.classList.toggle('is-paused', on));
+    toggles.forEach(b => {
+      b.classList.toggle('is-paused', on);       // the label says what it does next, so no aria-pressed
+      const text = b.querySelector('[data-pixel-toggle-label]');
+      if (text) text.textContent = on ? 'play animation' : 'pause animation';
+    });
+  }
+  toggles.forEach(b => {
+    b.hidden = false;                              // it only works with the script, so it starts hidden
+    b.addEventListener('click', () => setPaused(!paused));
+  });
+
   const framesIn = e => e.target.querySelectorAll ? e.target.querySelectorAll('.msg-frame--celebrate') : [];
   document.addEventListener('hiw:mount', e => framesIn(e).forEach(f => {
     reset(f);
+    f.classList.toggle('is-paused', paused);
+    if (onScreen) onScreen.observe(f);
     if (sizes) sizes.observe(f); else build(f);
     if (document.fonts) document.fonts.ready.then(() => build(f));
   }));
