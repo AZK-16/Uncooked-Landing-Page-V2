@@ -330,6 +330,7 @@
   hyphens: none;
 }
 .belief-right p:last-child { margin-bottom: 0; }
+.belief-phase.is-light .belief-right p { text-align: left; }   /* light mode: not justified */
 
 /* highlighted paragraph — add class="belief-callout" to any <p> in the copy.
    bigger, bolder, white text with a red line down its left edge.
@@ -445,6 +446,7 @@
     text-align: justify;      /* justified, except… */
     text-align-last: center;  /* …the last line, which stays centred */
   }
+  .belief-phase.is-light .belief-right p { text-align: center; }   /* light mode: centred, not justified */
   .belief-cta { text-align: center; margin-top: 26px; }   /* was 24px */
   .belief-cta .btn { width: auto; max-width: none; }
 
