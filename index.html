@@ -21,10 +21,12 @@
 <link rel="stylesheet" href="css/components/message-thread.css" />
 <link rel="stylesheet" href="css/components/pixel-field.css" />
 <link rel="stylesheet" href="css/sections/stubs.css" />
+<link rel="stylesheet" href="css/sections/hero.css" />
 <link rel="stylesheet" href="css/sections/belief.css" />
 <link rel="stylesheet" href="css/sections/how-it-works.css" />
 <link rel="stylesheet" href="css/sections/difference.css" />
 <link rel="stylesheet" href="css/sections/mission.css" />
+<link rel="stylesheet" href="css/sections/testimonials.css" />
 <link rel="stylesheet" href="css/sections/faq.css" />
 <link rel="stylesheet" href="css/sections/closer.css" />
 <link rel="stylesheet" href="css/sections/footer.css" />
@@ -153,8 +155,26 @@
   </header>
 
   <main id="main" tabindex="-1">
-    <section class="stub stub--dark" id="hero" aria-label="hero"><span>hero</span></section>
-    <section class="stub stub--dark" id="proof-strip" aria-label="proof strip"><span>proof strip</span></section>
+    <!-- ===== hero — copy left, image placeholder right (stacked below 1100px), dark =====
+         styles: css/sections/hero.css -->
+    <section class="hero" id="hero" aria-label="hero">
+      <div class="hero-shell">
+        <div class="hero-copy">
+          <h1>never get ghosted</h1>
+          <p>
+            no CVs. no cover letters. no repeating yourself 140 times.
+            apply from your phone. a guaranteed answer in 7 days on every partner role through us.
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn--accent btn--inverse" href="https://tally.so/r/7RRlp9" target="_blank" rel="noopener">get seen</a>
+          </div>
+        </div>
+
+        <!-- hero image placeholder -->
+        <div class="hero-media" aria-hidden="true"></div>
+      </div>
+    </section>
+    <section class="stub stub--dark stub--strip" id="proof-strip" aria-label="proof strip"><span>proof strip</span></section>
 
     <!-- ===== our belief — sticky scroll, left-to-right text reveal ===== -->
     <section class="belief" id="our-belief" aria-label="our belief">
@@ -330,8 +350,6 @@
             </h3>
             <div class="hiw-step__detail"><div>
               <p>within 7 days on every partner role. a real answer, never silence. if it's a no, you'll know why.</p>
-              <!-- pauses the moving pixels (js/components/pixel-field.js shows it; hidden without the script and with reduced motion) -->
-              <button class="px-toggle" type="button" data-pixel-toggle hidden><span class="px-toggle__icon" aria-hidden="true"></span><span data-pixel-toggle-label>pause animation</span></button>
             </div></div>
             <div class="hiw-step__media" aria-hidden="true"></div>
             <template class="hiw-step__animation">
@@ -488,7 +506,103 @@
         </div>
       </div>
     </section>
-    <section class="stub" id="testimonials" aria-label="testimonials"><span>testimonials</span></section>
+    <!-- ===== testimonials — centred title, cards drifting along a rail =====
+         styles: css/sections/testimonials.css · js/sections/testimonials.js copies the run so it loops -->
+    <section class="tm" id="testimonials" aria-label="what our users are saying">
+      <header class="tm-head">
+        <h2>what our users are saying.</h2>
+      </header>
+
+      <div class="tm-rail">
+        <div class="tm-track" id="tm-track">
+        <article class="tm-card">
+          <header class="tm-card-top">
+            <span class="tm-avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="12" cy="8.6" r="3.9" />
+                <path d="M4.5 20.6a7.5 7.5 0 0 1 15 0z" />
+              </svg>
+            </span>
+          </header>
+          <span class="tm-mark" aria-hidden="true">&ldquo;</span>
+          <p class="tm-quote">didn't get the role. but I heard back in 5 days with an actual reason. first time that's ever happened. I'll be using it again.</p>
+          <footer class="tm-person">
+            <span class="tm-name">[first name]</span>
+            <span class="tm-role">applied for a [role type], [month]</span>
+          </footer>
+        </article>
+
+        <article class="tm-card">
+          <header class="tm-card-top">
+            <span class="tm-avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="12" cy="8.6" r="3.9" />
+                <path d="M4.5 20.6a7.5 7.5 0 0 1 15 0z" />
+              </svg>
+            </span>
+          </header>
+          <span class="tm-mark" aria-hidden="true">&ldquo;</span>
+          <p class="tm-quote">got the role. verified once, applied from my phone, had a call booked within the week.</p>
+          <footer class="tm-person">
+            <span class="tm-name">[first name]</span>
+            <span class="tm-role">now at [startup]</span>
+          </footer>
+        </article>
+
+        <article class="tm-card">
+          <header class="tm-card-top">
+            <span class="tm-avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="12" cy="8.6" r="3.9" />
+                <path d="M4.5 20.6a7.5 7.5 0 0 1 15 0z" />
+              </svg>
+            </span>
+          </header>
+          <span class="tm-mark" aria-hidden="true">&ldquo;</span>
+          <p class="tm-quote">recorded three voice notes on the bus home. that was the whole application.</p>
+          <footer class="tm-person">
+            <span class="tm-name">[first name]</span>
+            <span class="tm-role">applied for a [role type], [month]</span>
+          </footer>
+        </article>
+
+        <article class="tm-card">
+          <header class="tm-card-top">
+            <span class="tm-avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="12" cy="8.6" r="3.9" />
+                <path d="M4.5 20.6a7.5 7.5 0 0 1 15 0z" />
+              </svg>
+            </span>
+          </header>
+          <span class="tm-mark" aria-hidden="true">&ldquo;</span>
+          <p class="tm-quote">built the passport once. every role after that took minutes instead of an evening.</p>
+          <footer class="tm-person">
+            <span class="tm-name">[first name]</span>
+            <span class="tm-role">now at [startup]</span>
+          </footer>
+        </article>
+
+        <article class="tm-card">
+          <header class="tm-card-top">
+            <span class="tm-avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="12" cy="8.6" r="3.9" />
+                <path d="M4.5 20.6a7.5 7.5 0 0 1 15 0z" />
+              </svg>
+            </span>
+          </header>
+          <span class="tm-mark" aria-hidden="true">&ldquo;</span>
+          <p class="tm-quote">knowing a human reads it changes what you bother to say. I stopped writing for a robot.</p>
+          <footer class="tm-person">
+            <span class="tm-name">[first name]</span>
+            <span class="tm-role">applied for a [role type], [month]</span>
+          </footer>
+        </article>
+
+        </div>
+      </div>
+    </section>
     <!-- ===== faqs — centred title, accordion underneath ===== -->
     <section class="faq" id="faqs" aria-label="frequently asked questions">
       <div class="faq-inner">
@@ -625,6 +739,8 @@
   <script src="js/effects/pixel-dither.js"></script>
   <!-- mission: scroll-drawn wave + paragraph fade -->
   <script src="js/sections/mission.js"></script>
+  <!-- testimonials: copies the run of cards so the drift loops -->
+  <script src="js/sections/testimonials.js"></script>
   <!-- shared accordion (the faqs): one panel open at a time -->
   <script src="js/components/accordion.js"></script>
   <script src="js/components/navbar.js"></script>

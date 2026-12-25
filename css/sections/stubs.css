@@ -23,3 +23,6 @@
   border-bottom-color: var(--dark-line);
 }
 .stub--dark > span { color: var(--dark-mute); }
+
+/* strip stub — a thin band instead of a full screen (the proof strip) */
+.stub--strip { min-height: clamp(96px, 10vw, 140px); }

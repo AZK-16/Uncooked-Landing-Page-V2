@@ -1,0 +1,173 @@
+/* =========================================================================
+   testimonials — centred title, then a rail of cards drifting left on their
+   own (downwards when stacked on phones). from the testimonials in
+   wireframes.html. js/sections/testimonials.js copies the run of cards so
+   the drift loops seamlessly; hovering the rail pauses it.
+   ========================================================================= */
+
+.tm {
+  /* bottom + the faq's 96px top = 140px of white below the cards, the same as above the title */
+  padding: 140px 0 44px;
+}
+
+.tm-head {
+  max-width: 1240px;
+  margin: 0 auto 64px;
+  padding: 0 var(--gutter);
+  text-align: center;
+}
+
+.tm-head h2 {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: clamp(30px, 6.4vw, 78px);
+  line-height: 1.02;
+  letter-spacing: -.045em;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;       /* the title holds one line */
+}
+
+/* rail — cards drift left on their own, two identical runs for a seamless loop */
+.tm-rail {
+  --tm-gap: 24px;
+  --tm-speed: 70s;           /* one full run */
+  position: relative;
+  max-width: min(1180px, 86vw);   /* rail stops well short of the screen edges */
+  margin: 0 auto;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 1%, #000 99%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 1%, #000 99%, transparent);
+}
+
+.tm-track {
+  display: flex;
+  width: max-content;
+  gap: var(--tm-gap);
+  padding: 4px 0;
+  animation: tm-left var(--tm-speed) linear infinite;
+}
+.tm-rail:hover .tm-track { animation-play-state: paused; }
+
+@keyframes tm-left {
+  to { transform: translateX(calc(-50% - var(--tm-gap) / 2)); }
+}
+
+@keyframes tm-down {
+  from { transform: translateY(calc(-50% - var(--tm-gap) / 2)); }
+  to   { transform: translateY(0); }
+}
+
+.tm-card {
+  flex: 0 0 clamp(280px, 31vw, 390px);
+  display: flex;
+  flex-direction: column;
+  min-height: 340px;
+  padding: 26px 28px 28px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+
+/* top row — avatar placeholder left, track tag right */
+.tm-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.tm-avatar {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: #ececec;
+  border: 1px solid var(--line-soft);
+  color: #b4b4b4;
+}
+.tm-avatar svg { width: 24px; height: 24px; display: block; }
+
+.tm-tag {
+  flex: 0 0 auto;
+  padding: 9px 17px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.tm-mark {
+  display: block;
+  margin-top: 22px;
+  font-family: var(--serif);
+  font-size: 54px;
+  line-height: .5;
+  font-weight: 700;
+  color: var(--ink-3);
+}
+
+.tm-quote {
+  margin: 24px 0 0;
+  font-size: clamp(16px, 1.45vw, 20px);
+  line-height: 1.45;
+  letter-spacing: -.02em;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+/* person — name over the context line, no second avatar */
+.tm-person {
+  margin-top: auto;
+  padding-top: 30px;
+}
+
+.tm-name {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  color: var(--ink);
+}
+
+.tm-role {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+
+@media (max-width: 720px) {
+  .tm { padding: 88px 0 16px; }   /* + the faq's 72px top = 88px, matching the top */
+  .tm-head { margin-bottom: 40px; }
+  .tm-head h2 { white-space: normal; font-size: clamp(30px, 7.4vw, 42px); }
+  /* stacked: the rail flows downward instead of sideways */
+  .tm-rail {
+    --tm-gap: 16px;
+    --tm-speed: 48s;
+    max-width: 92vw;
+    height: 78svh;
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 9%, #000 91%, transparent);
+            mask-image: linear-gradient(180deg, transparent, #000 9%, #000 91%, transparent);
+  }
+  .tm-track {
+    flex-direction: column;
+    width: 100%;
+    padding: 0;
+    animation-name: tm-down;
+  }
+  .tm-card { flex: 0 0 auto; width: 100%; min-height: 0; padding: 22px; }
+  .tm-mark { margin-top: 18px; font-size: 46px; }
+  .tm-quote { margin-top: 20px; }
+  .tm-person { padding-top: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tm-track { animation: none; }
+}

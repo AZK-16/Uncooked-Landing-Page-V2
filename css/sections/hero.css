@@ -1,0 +1,105 @@
+/* =========================================================================
+   hero — copy left, big image placeholder right; stacked and centred below
+   1100px. dark, the same dark as belief's dark mode (css/sections/belief.css).
+   layout from the hero in wireframes.html.
+   the "get seen" CTA is the inverse .btn--accent (css/components/button.css).
+   ========================================================================= */
+
+.hero {
+  /* ---- settings ---- */
+  --hero-bg:        #171717;
+  --hero-title:     var(--dark-text);
+  --hero-copy:      color-mix(in srgb, var(--dark-text) 72%, transparent);
+  --hero-media-bg:  #232323;   /* image placeholder */
+  --hero-media-line: #343434;  /* its crossed diagonals */
+
+  background: var(--hero-bg);
+  padding-top: var(--nav-h);   /* clear the fixed navbar */
+}
+
+/* copy left, image placeholder right */
+.hero-shell {
+  max-width: 1240px;
+  min-height: calc(100svh - var(--nav-h));
+  margin: 0 auto;
+  padding: clamp(24px, 5vh, 56px) var(--gutter) 72px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: center;
+}
+
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.hero h1 {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: clamp(40px, 6vw, 80px);
+  line-height: 1.03;
+  letter-spacing: -.045em;
+  font-weight: 700;
+  color: var(--hero-title);
+  text-wrap: balance;
+}
+
+.hero-copy p {
+  margin: 24px 0 0;
+  max-width: 520px;
+  font-size: clamp(15px, 1.5vw, 18px);
+  line-height: 1.55;
+  font-weight: 500;
+  color: var(--hero-copy);
+  text-wrap: pretty;
+}
+
+.hero-cta {
+  margin-top: 36px;
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* big image placeholder — dark block with crossed diagonals */
+.hero-media {
+  width: 100%;
+  aspect-ratio: 1 / .9;
+  max-height: calc(100svh - var(--nav-h) - 96px);
+  border-radius: 28px;
+  background-color: var(--hero-media-bg);
+  background-image:
+    linear-gradient(to top right,
+      transparent calc(50% - .5px), var(--hero-media-line) 50%, transparent calc(50% + .5px)),
+    linear-gradient(to bottom right,
+      transparent calc(50% - .5px), var(--hero-media-line) 50%, transparent calc(50% + .5px));
+}
+
+/* smaller screens — stacked: copy (centred) on top, image underneath */
+@media (max-width: 1100px) {
+  .hero-shell {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    gap: 40px;
+    padding-top: 40px;
+  }
+  .hero-copy { align-items: center; text-align: center; }
+  .hero-copy p { margin-left: auto; margin-right: auto; text-wrap: balance; }
+  .hero-cta { justify-content: center; }
+  .hero-media {
+    max-width: 760px;
+    margin: 0 auto;
+    aspect-ratio: 16 / 10;
+    max-height: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .hero-shell { padding: 28px 16px 48px; gap: 28px; }
+  .hero-media { aspect-ratio: 4 / 3; border-radius: 20px; }
+  .hero-cta .btn { width: auto; max-width: none; }   /* "get seen" hugs its label, like the others */
+}

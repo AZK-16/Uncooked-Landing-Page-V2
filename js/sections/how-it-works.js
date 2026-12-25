@@ -31,7 +31,7 @@
   const PHONE_PRELOAD = '300px 0px';            // phone: load an animation this far before it scrolls into view
   const PHONE_PLAY_AT = .5;                     // phone: start an animation once this much of its frame is on screen
   const CTA_GAP       = { min: 64, vh: .11, max: 112 };   // space between the cta and the first step (tablet)
-  const CTA_GAP_DESKTOP = { min: 52, vh: .075, max: 80 }; // the same, on desktop (wider than DESKTOP)
+  const CTA_GAP_DESKTOP = { min: 68, vh: .075, max: 96 }; // the same, on desktop (wider than DESKTOP)
   const DESKTOP       = '(min-width: 1101px)';  // must match the tablet breakpoint in the css
   const CLICK_INTO    = .04;                    // clicking a step lands this far into its stretch (0–1)
 

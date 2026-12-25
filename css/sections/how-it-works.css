@@ -335,6 +335,5 @@
   .hiw-step__media .msg-frame:not(.msg-frame--celebrate) { container-type: inline-size; }
   .hiw-step__media .msg-frame .msg-thread { --msg-font-size: clamp(12px, 4.6cqi, 15px); }   /* every phone card, step 05 too */
 
-  .hiw-cta .btn { width: auto; max-width: none; }
-  .hiw .px-toggle { display: none; }               /* no "pause animation" control on phones (step 05) */   /* "get seen" hugs its label, like the belief and closer ones */
+  .hiw-cta .btn { width: auto; max-width: none; }   /* "get seen" hugs its label, like the belief and closer ones */
 }
