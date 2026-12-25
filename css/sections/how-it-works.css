@@ -292,6 +292,8 @@
 @media (max-width: 720px) {
   .hiw-track { margin-top: 44px; }
   .hiw-stage .hiw-wrap { grid-template-columns: 1fr; }
+  .hiw-stage .hiw-wrap { padding-inline: clamp(26px, 7vw, 32px); }   /* steps sit further in from the screen edge (was the 20px page gutter) */
+  .hiw-list { width: 100%; max-width: 450px; justify-self: center; }   /* on wider phones the steps form a centred column, as wide as their frames */
 
   .hiw-steps { gap: 44px; }
   .hiw-step { padding: 0; }
@@ -317,10 +319,22 @@
   .hiw-step__media {
     display: block;
     position: relative;
-    width: calc(100% * var(--frame-scale));
-    margin: 14px auto 0;       /* centred under the text */
+    width: 100%;               /* the same width as the text above, so their edges line up… */
+    max-width: 450px;          /* …and no wider than the description (.hiw-step__detail p) on big phones */
+    margin: 14px 0 0;
     aspect-ratio: var(--hiw-media-ratio, 4 / 3);   /* a step can ask for a taller frame: style="--hiw-media-ratio: …" on its <li> */
     border-radius: calc(18px * var(--frame-scale));
   }
   .hiw-step__media .hiw-placeholder { font-size: 14px; letter-spacing: normal; }
+
+  /* message cards (steps 03–04): the frame fits the card, so there's no empty band above or
+     below it. the cards keep the text size they had in the fixed-shape frames. step 05's
+     pixel field still needs its frame shape (--hiw-media-ratio on its <li>) */
+  .hiw-step__media:has(.msg-frame:not(.msg-frame--celebrate)) { aspect-ratio: auto; }
+  .hiw-step__media .hiw-anim:has(> .msg-frame:not(.msg-frame--celebrate)) { position: relative; inset: auto; }
+  .hiw-step__media .msg-frame:not(.msg-frame--celebrate) { container-type: inline-size; }
+  .hiw-step__media .msg-frame .msg-thread { --msg-font-size: clamp(12px, 4.6cqi, 15px); }   /* every phone card, step 05 too */
+
+  .hiw-cta .btn { width: auto; max-width: none; }
+  .hiw .px-toggle { display: none; }               /* no "pause animation" control on phones (step 05) */   /* "get seen" hugs its label, like the belief and closer ones */
 }

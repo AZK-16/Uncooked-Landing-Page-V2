@@ -30,7 +30,9 @@
   const PRELOAD       = 1;                      // side by side: load animations this many steps either side of the active one
   const PHONE_PRELOAD = '300px 0px';            // phone: load an animation this far before it scrolls into view
   const PHONE_PLAY_AT = .5;                     // phone: start an animation once this much of its frame is on screen
-  const CTA_GAP       = { min: 64, vh: .11, max: 112 };   // space between the cta and the first step
+  const CTA_GAP       = { min: 64, vh: .11, max: 112 };   // space between the cta and the first step (tablet)
+  const CTA_GAP_DESKTOP = { min: 52, vh: .075, max: 80 }; // the same, on desktop (wider than DESKTOP)
+  const DESKTOP       = '(min-width: 1101px)';  // must match the tablet breakpoint in the css
   const CLICK_INTO    = .04;                    // clicking a step lands this far into its stretch (0–1)
 
   const section = document.querySelector('.hiw');
@@ -41,6 +43,7 @@
   const panel = section.querySelector('.hiw-panel');
 
   const wide   = matchMedia(SIDE_BY_SIDE);
+  const desktop = matchMedia(DESKTOP);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const navH = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 0;
   const span = () => track.offsetHeight - stage.offsetHeight;
@@ -133,7 +136,8 @@
   function fitGap() {
     if (!wide.matches) { track.style.marginTop = track.style.marginBottom = ''; return; }
     const empty = Math.max((stage.clientHeight - wrap.offsetHeight) / 2, 0);
-    const gap = Math.min(Math.max(innerHeight * CTA_GAP.vh, CTA_GAP.min), CTA_GAP.max);
+    const g = desktop.matches ? CTA_GAP_DESKTOP : CTA_GAP;
+    const gap = Math.min(Math.max(innerHeight * g.vh, g.min), g.max);
     track.style.marginTop = `${Math.round(gap - empty)}px`;
     track.style.marginBottom = `${-Math.round(empty)}px`;
   }
