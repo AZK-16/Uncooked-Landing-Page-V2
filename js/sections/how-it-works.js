@@ -29,6 +29,7 @@
   const SIDE_BY_SIDE  = '(min-width: 721px)';   // must match css/sections/how-it-works.css
   const PRELOAD       = 1;                      // side by side: load animations this many steps either side of the active one
   const PHONE_PRELOAD = '300px 0px';            // phone: load an animation this far before it scrolls into view
+  const PHONE_PLAY_AT = .5;                     // phone: start an animation once this much of its frame is on screen
   const CTA_GAP       = { min: 64, vh: .11, max: 112 };   // space between the cta and the first step
   const CLICK_INTO    = .04;                    // clicking a step lands this far into its stretch (0–1)
 
@@ -170,12 +171,17 @@
 
   /* phone: watch each step's frame — one observer to load early, one for on screen */
   if ('IntersectionObserver' in window) {
-    const watch = (key, rootMargin) => new IntersectionObserver(entries => {
-      entries.forEach(e => { steps.find(s => s.host === e.target)[key] = e.isIntersecting; });
+    /* "on screen" = at least PHONE_PLAY_AT of the frame is visible, or it fills that much
+       of the screen (a frame taller than the screen can never be half visible) */
+    const enough = e => e.isIntersecting && (e.intersectionRatio >= PHONE_PLAY_AT ||
+      (e.rootBounds && e.intersectionRect.height >= e.rootBounds.height * PHONE_PLAY_AT));
+    const fine = [...Array(21)].map((_, k) => k / 20);   // re-check every 5% of visibility
+    const watch = (key, rootMargin, test, threshold) => new IntersectionObserver(entries => {
+      entries.forEach(e => { steps.find(s => s.host === e.target)[key] = test(e); });
       if (!wide.matches) syncAnimations();
-    }, { rootMargin });
-    const nearIO = watch('near', PHONE_PRELOAD);
-    const seenIO = watch('seen', '0px');
+    }, { rootMargin, threshold });
+    const nearIO = watch('near', PHONE_PRELOAD, e => e.isIntersecting, 0);
+    const seenIO = watch('seen', '0px', enough, fine);
     steps.forEach(s => { nearIO.observe(s.host); seenIO.observe(s.host); });
   } else {
     steps.forEach(s => { s.near = s.seen = true; });

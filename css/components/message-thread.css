@@ -1,0 +1,147 @@
+/* =========================================================================
+   message thread — an illustrative chat card (not a working messaging ui).
+   a white card with a slowly moving pastel gradient border, holding
+   incoming (grey, left) and outgoing (blue, right) message bubbles.
+
+   markup:
+     <div class="msg-frame">
+       <div class="msg-card">
+         <div class="msg-thread" data-message-thread>
+           <p class="msg msg--in">…</p>
+           <p class="msg msg--out">…</p>
+         </div>
+       </div>
+     </div>
+
+   the frame fills whatever box it's put in; the card is as wide as the frame,
+   as tall as its messages, and centred in it. the text scales with the frame,
+   so it fits the how it works panel at every size. the reveal (one message
+   at a time) is js/components/message-thread.js.
+   ========================================================================= */
+
+/* the border's angle, registered so it can animate smoothly */
+@property --msg-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 135deg;
+}
+
+/* fills the space it's given; its size is what the text scales with */
+.msg-frame {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  align-items: center;
+  container-type: size;
+}
+
+.msg-card {
+  /* ---- settings ---- */
+  --msg-border-1: #D5E2F6;          /* ice blue */
+  --msg-border-2: #DDD9EE;          /* soft lilac */
+  --msg-border-3: #DFE0E3;          /* mist grey */
+  --msg-border-4: #EBCFC8;          /* muted blush */
+  --msg-border-angle: 135deg;       /* starting direction of the gradient */
+  --msg-border-w: 6px;              /* border thickness (was 4px, first 3px) */
+  --msg-border-dur: 14s;            /* one slow turn of the gradient round the card */
+  --msg-radius: 24px;               /* card corners */
+  --msg-card-bg: #FFFFFF;
+  --msg-shadow: 0 22px 44px -22px rgba(23, 23, 24, .22), 0 4px 14px -6px rgba(23, 23, 24, .06);
+
+  --msg-in-bg: #EBEBED;             /* incoming bubble */
+  --msg-in-text: #171718;
+  --msg-out-bg: #0066D9;            /* outgoing bubble */
+  --msg-out-text: #FFFFFF;
+
+  /* text scales with the frame (cqi / cqh = % of its width / height), within limits */
+  --msg-font-size: clamp(11px, min(4.1cqi, 4.1cqh), 15px);
+  --msg-pad: 1.15em;                /* card edge ↔ bubbles, left and right */
+  --msg-pad-y: 1.15em;              /* card edge ↔ bubbles, top and bottom (same as the sides) */
+  --msg-gap: .6em;                  /* between bubbles */
+  --msg-max: 80%;                   /* widest a bubble can be */
+
+  --msg-enter-dur: 300ms;           /* each message fading in */
+  --msg-enter-rise: 7px;            /* …and rising this far */
+  /* pauses between messages: js/components/message-thread.js */
+
+  /* ---- card ---- */
+  --msg-angle: var(--msg-border-angle);
+  width: 100%;
+  max-height: 100%;
+  overflow: hidden;                 /* never spills out of the frame */
+  border: var(--msg-border-w) solid transparent;
+  border-radius: var(--msg-radius);
+  background:
+    linear-gradient(var(--msg-card-bg), var(--msg-card-bg)) padding-box,
+    linear-gradient(var(--msg-angle), var(--msg-border-1), var(--msg-border-2), var(--msg-border-3), var(--msg-border-4)) border-box;
+  box-shadow: var(--msg-shadow);
+  animation: msg-border var(--msg-border-dur) linear infinite;
+}
+
+@keyframes msg-border {
+  from { --msg-angle: var(--msg-border-angle); }
+  to   { --msg-angle: calc(var(--msg-border-angle) + 360deg); }
+}
+
+/* ---- the conversation ---- */
+.msg-thread {
+  display: flex;
+  flex-direction: column;
+  gap: var(--msg-gap);
+  padding: var(--msg-pad-y) var(--msg-pad);
+  font-family: var(--sans);
+  font-size: var(--msg-font-size);
+}
+
+/* small frames (tablet panel): wider bubbles and a little less padding, so it all still fits */
+@container (max-width: 340px) {
+  .msg-thread { --msg-max: 88%; --msg-pad: .95em; --msg-pad-y: .95em; }
+}
+/* tall frames (phones): there's height to spare, so the text can be larger */
+@container (orientation: portrait) {
+  .msg-thread { --msg-font-size: clamp(12px, 4.6cqi, 15px); }
+}
+
+/* ---- message bubble: .msg + .msg--in or .msg--out ---- */
+.msg {
+  position: relative;
+  isolation: isolate;               /* keeps the tail behind the text */
+  max-width: var(--msg-max);
+  margin: 0;
+  padding: .55em .85em .6em;
+  border-radius: 1.15em;
+  font-size: 1em;
+  line-height: 1.38;
+  font-weight: 500;
+  letter-spacing: -.005em;
+  transition: opacity var(--msg-enter-dur) ease-out, transform var(--msg-enter-dur) ease-out;
+}
+.msg--in  { align-self: flex-start; background: var(--msg-in-bg);  color: var(--msg-in-text); }
+.msg--out { align-self: flex-end;   background: var(--msg-out-bg); color: var(--msg-out-text); }
+
+/* tail: a bubble-coloured block at the bottom corner, carved into a curve
+   by a card-coloured block beside it */
+.msg::before,
+.msg::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  z-index: -1;
+  height: 1.25em;
+}
+.msg--in::before  { left: -.45em;  width: 1.25em; background: var(--msg-in-bg);  border-bottom-right-radius: 1em .875em; }
+.msg--in::after   { left: -.65em;  width: .65em;  background: var(--msg-card-bg); border-bottom-right-radius: .65em; }
+.msg--out::before { right: -.45em; width: 1.25em; background: var(--msg-out-bg); border-bottom-left-radius: 1em .875em; }
+.msg--out::after  { right: -.65em; width: .65em;  background: var(--msg-card-bg); border-bottom-left-radius: .65em; }
+
+/* reveal: the script "arms" the thread (all hidden, space still kept),
+   then shows the messages one by one */
+.msg-thread.is-armed .msg { opacity: 0; transform: translateY(var(--msg-enter-rise)); }
+.msg-thread.is-armed .msg.is-shown { opacity: 1; transform: none; }
+
+/* reduced motion: the whole conversation at once, still border */
+@media (prefers-reduced-motion: reduce) {
+  .msg-card { animation: none; }
+  .msg { transition: none; }
+  .msg-thread.is-armed .msg { opacity: 1; transform: none; }
+}

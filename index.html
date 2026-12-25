@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="css/components/sky.css" />
 <link rel="stylesheet" href="css/components/campfire.css" />
 <link rel="stylesheet" href="css/components/navbar.css" />
+<link rel="stylesheet" href="css/components/message-thread.css" />
 <link rel="stylesheet" href="css/sections/stubs.css" />
 <link rel="stylesheet" href="css/sections/belief.css" />
 <link rel="stylesheet" href="css/sections/how-it-works.css" />
@@ -48,7 +49,7 @@
       "name": "what's a partner role?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "a role at a startup that hires through uncooked. every partner application gets an answer within 7 days. tracker roles are external, so you apply direct on the company's own site."
+        "text": "a role at a startup that hires through uncooked. every shortlisted partner application gets an answer within 7 days. tracker roles are external, so you apply direct on the company's own site."
       }
     },
     {
@@ -261,8 +262,9 @@
               <div class="hiw-placeholder">animation 2</div>
             </template>
           </li>
-          <!-- step 3 -->
-          <li class="hiw-step">
+          <!-- step 3 — its animation is the message thread (css/components/message-thread.css);
+               on phones its frame is taller than the others so the whole conversation fits -->
+          <li class="hiw-step" style="--hiw-media-ratio: 3 / 4">
             <h3 class="hiw-step__title">
               <button class="hiw-step__btn" type="button">
                 <span class="hiw-step__num"><span class="sr-only">step </span>03</span>
@@ -274,7 +276,17 @@
             </div></div>
             <div class="hiw-step__media" aria-hidden="true"></div>
             <template class="hiw-step__animation">
-              <div class="hiw-placeholder">animation 3</div>
+              <!-- illustrative conversation, not a live listing. revealed one message at a time -->
+              <div class="msg-frame">
+                <div class="msg-card">
+                  <div class="msg-thread" data-message-thread>
+                    <p class="msg msg--in">hey there - you're a strong match for the forward-deployed engineer role at incident.io</p>
+                    <p class="msg msg--out">tell me more about it</p>
+                    <p class="msg msg--in">sure - it's an engineer role where you'd work closely with customers, solve technical problems fast, and ship in production. strong fit for full-stack builders.</p>
+                    <p class="msg msg--out">alright, cool. i want to apply</p>
+                  </div>
+                </div>
+              </div>
             </template>
           </li>
           <!-- step 4 -->
@@ -465,7 +477,7 @@
 
           <div class="accordion__item">
             <button class="accordion__trigger" type="button">what's a partner role?</button>
-            <div class="accordion__panel"><p>a role at a startup that hires through uncooked. every partner application gets an answer within 7 days. tracker roles are external, so you apply direct on the company's own site.</p></div>
+            <div class="accordion__panel"><p>a role at a startup that hires through uncooked. every shortlisted partner application gets an answer within 7 days. tracker roles are external, so you apply direct on the company's own site.</p></div>
           </div>
 
           <div class="accordion__item">
@@ -573,6 +585,8 @@
   <script src="assets/vendor/rough-notation.iife.js"></script>
   <script src="js/sections/belief.js"></script>
   <!-- how it works: scroll opens each step and swaps the placeholder -->
+  <!-- step 3 message thread: listens for the how it works events, so it loads first -->
+  <script src="js/components/message-thread.js"></script>
   <script src="js/sections/how-it-works.js"></script>
   <!-- our difference cards: the content, then the shared card component that renders it -->
   <script src="js/content/difference-cards.js"></script>

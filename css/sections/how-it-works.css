@@ -22,6 +22,8 @@
   --swap-dur: .4s;               /* panel cross-fade between animations */
   --colour-dur: .3s;             /* number + heading turning dark / grey */
   --frame-bg: #dcdcdc;           /* animation frame behind every animation */
+  --frame-scale: .9;             /* animation frame size: 1 = full size (now 10% smaller) */
+  --frame-gap: clamp(28px, 3.5vw, 52px);   /* steps ↔ animation frame (side by side) */
 
   /* gap above from the shared token; none below — our difference adds the gap there.
      the script pulls the space the pinned stage leaves under the last step out of the flow,
@@ -58,7 +60,7 @@
   width: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: clamp(36px, 5vw, 72px);
+  gap: var(--frame-gap);
   align-items: center;
 }
 
@@ -153,7 +155,7 @@
 
 .hiw-step__detail p {
   margin: 12px 0 0;
-  max-width: 520px;
+  max-width: 450px;          /* description line length, the same for every step (was 520px) */
   font-size: clamp(16px, 1.4vw, 18px);
   line-height: 1.55;
   font-weight: 500;
@@ -192,19 +194,18 @@
 .hiw-panel {
   display: none;             /* shown side by side once the script is running */
   position: relative;
-  width: 100%;
-  max-width: 540px;
-  max-height: calc(100svh - var(--nav-h) - 80px);
+  width: calc(100% * var(--frame-scale));
+  max-width: calc(540px * var(--frame-scale));
+  max-height: calc((100svh - var(--nav-h) - 80px) * var(--frame-scale));
   aspect-ratio: 1 / .95;
-  justify-self: end;
-  border-radius: 24px;
+  justify-self: start;       /* sits close to the steps rather than out at the right edge */
+  border-radius: calc(24px * var(--frame-scale));
 }
 
+/* the frames themselves are see-through: each animation draws its own surface
+   (the grey placeholder box, the step 3 message card…), so a card's shadow isn't clipped */
 .hiw-panel,
-.hiw-step__media {
-  background: var(--frame-bg);
-  overflow: hidden;
-}
+.hiw-step__media { overflow: visible; }
 
 /* one slot per step, filled from the step's <template> the first time it's needed */
 .hiw-anim {
@@ -212,6 +213,7 @@
   inset: 0;
   display: grid;
   place-items: center;
+  border-radius: inherit;
 }
 .hiw-anim > :is(img, video, svg, canvas) {
   display: block;
@@ -231,8 +233,14 @@
 /* css animations inside a slot only run while it's the one on screen (never with reduced motion) */
 .hiw-anim:not(.is-running) * { animation-play-state: paused !important; }
 
-/* placeholder label — swap the <template> contents for the real animation */
+/* placeholder — a grey box with a label. swap the <template> contents for the real animation */
 .hiw-placeholder {
+  align-self: stretch;
+  justify-self: stretch;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: var(--frame-bg);
   font-size: 16px;
   font-weight: 600;
   letter-spacing: -.01em;
@@ -306,9 +314,10 @@
   .hiw-step__media {
     display: block;
     position: relative;
-    margin-top: 20px;
-    aspect-ratio: 4 / 3;
-    border-radius: 18px;
+    width: calc(100% * var(--frame-scale));
+    margin: 14px auto 0;       /* centred under the text */
+    aspect-ratio: var(--hiw-media-ratio, 4 / 3);   /* a step can ask for a taller frame: style="--hiw-media-ratio: …" on its <li> */
+    border-radius: calc(18px * var(--frame-scale));
   }
   .hiw-step__media .hiw-placeholder { font-size: 14px; letter-spacing: normal; }
 }

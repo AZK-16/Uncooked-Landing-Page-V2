@@ -34,7 +34,7 @@ window.UNCOOKED_CONTENT.difference = [
   },
   {
     title: 'you always know where you stand.',
-    text:  'every partner application gets an answer within 7 days. if it\'s a no, you\'ll know why.',
+    text:  'every shortlisted partner application gets an answer within 7 days. if it\'s a no, you\'ll know why.',
     image: { src: 'assets/our difference/human reviews.webp', alt: 'a mentor talking with a small group of students',
              split: { position: '22% 50%' } },              /* tablet: people shifted right, clear of the dither */
     tone:  'dark',
