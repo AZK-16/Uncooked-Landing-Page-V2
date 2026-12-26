@@ -11,7 +11,7 @@
          <div class="cv-card__body">
            <div class="cv-card__profile">
              <span class="cv-card__photo"><img …></span>
-             <div class="cv-card__info"> .cv-bar.cv-bar--head.cv-bar--name, .cv-bar × 2 </div>
+             <div class="cv-card__info"> .cv-card__title ("CV"), .cv-bar × 2 </div>
            </div>
            <div class="cv-card__section"> .cv-bar.cv-bar--head, .cv-bar × 3 </div>
            <div class="cv-card__section"> .cv-bar.cv-bar--head.cv-bar--wide, .cv-bar × 3 </div>
@@ -65,7 +65,7 @@
   --cv-line: #D9D9D9;               /* supporting bars */
   --cv-bg: #FFFFFF;                 /* card */
 
-  --cv-name-w: 62%;                 /* the name bar, of the column beside the photo */
+  --cv-title-size: 7.6cqi;          /* the word "CV" beside the photo */
   --cv-head-w: 37%;                 /* first section's heading bar, of the card's content width */
   --cv-head-wide-w: 53%;            /* second section's (slightly longer) heading bar */
 
@@ -136,7 +136,17 @@
 }
 .cv-bar--head { width: var(--cv-head-w); background: var(--cv-head); }
 .cv-bar--wide { width: var(--cv-head-wide-w); }
-.cv-bar--name { width: var(--cv-name-w); }
+
+/* the word "CV", in the heading bars' colour */
+.cv-card__title {
+  display: block;
+  font-family: var(--sans);
+  font-size: var(--cv-title-size);
+  line-height: 1;
+  font-weight: 900;                 /* satoshi black (the heaviest weight the page loads) */
+  letter-spacing: -.01em;
+  color: var(--cv-head);
+}
 
 /* reduced motion: a still border */
 @media (prefers-reduced-motion: reduce) {

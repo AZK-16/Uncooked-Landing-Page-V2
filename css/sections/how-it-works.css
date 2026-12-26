@@ -68,6 +68,7 @@
 .hiw-list {
   --num-w: 54px;             /* number column, left of the line */
   --bar-gap: 22px;           /* line → heading */
+  --copy-w: 450px;           /* widest a line of text runs: the step descriptions and the muted line under them */
   min-width: 0;
 }
 
@@ -155,7 +156,7 @@
 
 .hiw-step__detail p {
   margin: 12px 0 0;
-  max-width: 450px;          /* description line length, the same for every step (was 520px) */
+  max-width: var(--copy-w);  /* description line length, the same for every step (was 520px) */
   font-size: clamp(16px, 1.4vw, 18px);
   line-height: 1.55;
   font-weight: 500;
@@ -167,7 +168,8 @@
 .hiw-more {
   margin: 28px 0 0;
   padding-left: calc(var(--num-w) + 2px + var(--bar-gap));
-  text-wrap: balance;        /* no single word left on its own line when it wraps */
+  max-width: calc(var(--num-w) + 2px + var(--bar-gap) + var(--copy-w));   /* its text runs as wide as the descriptions… */
+  text-wrap: pretty;         /* …wrapping only when the screen is narrower, and never leaving one word on its own line */
 }
 .hiw-more__link {
   display: inline;
@@ -327,7 +329,7 @@
     color: var(--ink-2);
   }
   .hiw-step__label { display: block; }
-  .hiw-more { margin-top: 40px; padding-left: 0; text-align: center; }
+  .hiw-more { margin-top: 40px; padding-left: 0; max-width: var(--copy-w); text-align: center; }
   .hiw-more__link { font-size: clamp(14.5px, 4vw, 16px); }
   .hiw-step__detail p { margin: 10px 0 0; }
 
