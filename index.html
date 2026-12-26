@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="css/components/campfire.css" />
 <link rel="stylesheet" href="css/components/navbar.css" />
 <link rel="stylesheet" href="css/components/message-thread.css" />
+<link rel="stylesheet" href="css/components/passport.css" />
 <link rel="stylesheet" href="css/components/pixel-field.css" />
 <link rel="stylesheet" href="css/sections/stubs.css" />
 <link rel="stylesheet" href="css/sections/hero.css" />
@@ -280,7 +281,39 @@
             </div></div>
             <div class="hiw-step__media" aria-hidden="true"></div>
             <template class="hiw-step__animation">
-              <div class="hiw-placeholder">animation 2</div>
+              <!-- illustrative passport, not a real profile, video or links (css/components/passport.css).
+                   on to step 03 its outline becomes the message card (js/components/passport.js).
+                   .passport__verify is left empty: room for the verified stamp -->
+              <div class="passport-frame">
+                <div class="passport" data-passport role="img" aria-label="example passport: a profile photo and a hardware track stamp on one page, an intro video and links on the other">
+                  <div class="passport__book">
+                    <div class="passport__page passport__page--left">
+                      <span class="passport__line"></span>
+                      <img class="passport__photo" src="assets/how%20it%20works/profile%20img.png" width="1536" height="1024" alt="" decoding="async" />
+                      <span class="passport__line"></span>
+                      <span class="passport__line"></span>
+                      <img class="passport__stamp" src="assets/how%20it%20works/Red%20Track%20Hardware%20Badge%20Logo.png" width="2172" height="724" alt="" decoding="async" />
+                    </div>
+                    <div class="passport__page passport__page--right">
+                      <span class="passport__line"></span>
+                      <img class="passport__video" src="assets/how%20it%20works/intro%20video%20thumbnail.svg" width="384" height="254" alt="" decoding="async" />
+                      <div class="passport__links">
+                        <p class="passport__links-title">links</p>
+                        <div class="passport__link">
+                          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+                          <span class="passport__line"></span>
+                        </div>
+                        <div class="passport__link">
+                          <svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M2.5 0h11A2.5 2.5 0 0 1 16 2.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 0 13.5v-11A2.5 2.5 0 0 1 2.5 0zm1.9 2.9a1.45 1.45 0 1 0 0 2.9 1.45 1.45 0 0 0 0-2.9zM3.2 6.6v6.6h2.4V6.6H3.2zm4 0v6.6h2.4V9.8c0-.9.25-1.7 1.3-1.7 1 0 1.1.95 1.1 1.75v3.35h2.4V9.4c0-2-.45-3-2.6-3-1.05 0-1.75.55-2.15 1.15h-.05V6.6H7.2z"/></svg>
+                          <span class="passport__line"></span>
+                        </div>
+                      </div>
+                      <div class="passport__verify" data-passport-verify></div>
+                    </div>
+                    <span class="passport__spine"></span>
+                  </div>
+                </div>
+              </div>
             </template>
           </li>
           <!-- step 3 — its animation is the message thread (css/components/message-thread.css);
@@ -729,6 +762,7 @@
   <!-- how it works: scroll opens each step and swaps the placeholder -->
   <!-- step 3 message thread: listens for the how it works events, so it loads first -->
   <script src="js/components/message-thread.js"></script>
+  <script src="js/components/passport.js"></script>
   <!-- step 5 pixel field: also listens for the how it works events -->
   <script src="js/components/pixel-field.js"></script>
   <script src="js/sections/how-it-works.js"></script>

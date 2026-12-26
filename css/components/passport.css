@@ -1,0 +1,281 @@
+/* =========================================================================
+   passport — an illustrative candidate passport (how it works, step 02).
+   an open booklet: two white pages inside the same slowly moving pastel
+   border as the message cards, so it reads as the same object as the
+   step 03 card it turns into. an illustration only: no real profile,
+   video or links, and nothing in it can be clicked or focused.
+
+   markup (inside a step's <template>):
+     <div class="passport-frame">
+       <div class="passport" data-passport role="img" aria-label="…">
+         <div class="passport__book">
+           <div class="passport__page passport__page--left">
+             line, .passport__photo, two lines, .passport__stamp
+           </div>
+           <div class="passport__page passport__page--right">
+             line, .passport__video, .passport__links, .passport__verify
+           </div>
+           <span class="passport__spine"></span>
+         </div>
+       </div>
+     </div>
+
+   size: the passport keeps one shape (--pp-ratio) and fills as much of its
+   frame as fits. everything inside is sized in cqi (% of the passport's
+   width), so it scales as one piece at every screen size and never reflows.
+
+   border: colours, thickness, speed, corners and shadow are the message
+   card's (the shared block at the top of message-thread.css): change them
+   there and both follow. the gradient is one booklet-wide image; each page
+   shows its half. the pages have no border along the spine, so the border
+   dips and thins out where they meet, top and bottom.
+
+   the photo, video, links card and track stamp are separate elements; the
+   stamp is placed absolutely (--pp-stamp-right / -bottom), and the empty
+   .passport__verify box holds space under the links card for a verified
+   stamp (a later step). .passport is position: relative, so anything can
+   be layered over the whole booklet.
+
+   hand-over into step 03 (side by side): js/components/passport.js. the
+   contents and spine fade, and the outline reshapes into the step 03 card
+   (.is-morphing + .is-merged, timings below), then the card replaces it.
+   ========================================================================= */
+
+/* fills the space it's given; its size is what the passport fits inside */
+.passport-frame {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+
+.passport {
+  /* ---- settings ---- */
+  --pp-ratio: 1.3;                  /* booklet width ÷ height */
+  --pp-pad-x: 5.2cqi;               /* page edge ↔ content, left and right (the spine side adds the border's width, so both pages' contents are centred) */
+  --pp-pad-top: 5.4cqi;             /* page top ↔ the top line */
+  --pp-pad-bottom: 4.6cqi;
+  --pp-gap: 3.8cqi;                 /* top line ↔ photo / video ↔ the links card */
+  --pp-row-gap: 4.8cqi;             /* photo ↔ first info line ↔ second info line (evenly spaced) */
+  --pp-spine-r: 3.2cqi;             /* page corners at the spine: how deep the dip is, top and bottom */
+  --pp-spine-w: 8cqi;               /* width of the soft shading down the spine */
+  --pp-spine-shade: rgba(23, 23, 24, .085);   /* its darkest point, right at the fold */
+
+  --pp-media-ratio: 3 / 2;          /* photo + video thumbnail (both landscape, the same size) */
+  --pp-media-r: 2.2cqi;             /* their corners */
+  --pp-media-bg: #F1F1F3;           /* behind them while they load */
+
+  --pp-ink: #171718;                /* "links" + the icons */
+  --pp-line: #DADADE;               /* placeholder information lines */
+  --pp-line-h: 2px;                 /* their thickness (a whole pixel count, so every line renders the same) */
+
+  --pp-links-line: #E6E6E9;         /* links card outline */
+  --pp-links-r: 2.4cqi;             /* links card corners */
+  --pp-links-pad: 2.6cqi 3cqi 3cqi; /* links card padding: top, sides, bottom */
+  --pp-links-size: 3.2cqi;          /* "links" text */
+  --pp-icon: 3.5cqi;                /* github + linkedin icons */
+
+  --pp-stamp-w: 44cqi;              /* the track stamp image, wavy lines included (it's 3 : 1) */
+  --pp-stamp-right: -1.8cqi;        /* the image has a little empty space round it, so these line the */
+  --pp-stamp-bottom: 3.6cqi;        /*   stamp's circle up with the page's padding */
+  --pp-verify-min: 9cqi;            /* the least space kept under the links card for the verified stamp */
+
+  /* hand-over into step 03 */
+  --pp-fade-dur: 240ms;             /* contents + spine fading out */
+  --pp-merge-delay: 120ms;          /* then, after this long… */
+  --pp-merge-dur: 620ms;            /* …the outline reshapes into the card over this long (js reads both: keep them in ms) */
+  --pp-merge-ease: cubic-bezier(.3, .7, .2, 1);
+
+  /* ---- booklet ---- */
+  position: relative;
+  width: min(100cqw, 100cqh * var(--pp-ratio));   /* as big as fits the frame (cq units here are the frame's) */
+  aspect-ratio: var(--pp-ratio);
+  container-type: inline-size;      /* …and cqi inside is the passport's own width */
+  font-family: var(--sans);
+}
+
+/* the two pages side by side, with the card shadow under them. centred, and sized
+   from --pp-w / --pp-h / --pp-dx / --pp-dy only while it turns into the step 03 card */
+.passport__book {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--pp-w, 100%);
+  height: var(--pp-h, 100%);
+  translate: calc(-50% + var(--pp-dx, 0px)) calc(-50% + var(--pp-dy, 0px));
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-radius: var(--msg-radius);
+  box-shadow: var(--msg-shadow);
+}
+
+/* ---- pages: white, with their half of the pastel border ---- */
+.passport__page {
+  --msg-angle: var(--msg-border-angle);
+  --pp-half: 0%;                    /* which half of the booklet-wide gradient this page shows */
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--pp-pad-top) var(--pp-pad-x) var(--pp-pad-bottom);
+  overflow: hidden;
+  border: var(--msg-border-w) solid transparent;
+  background:
+    linear-gradient(var(--msg-card-bg), var(--msg-card-bg)) padding-box,
+    linear-gradient(var(--msg-angle), var(--msg-border-1), var(--msg-border-2), var(--msg-border-3), var(--msg-border-4))
+      var(--pp-half) 0 / 200% 100% border-box;
+  animation: msg-border var(--msg-border-dur) linear infinite;   /* the card's keyframes (message-thread.css) */
+}
+.passport__page--left {
+  border-right-width: 0;
+  padding-right: calc(var(--pp-pad-x) + var(--msg-border-w));
+  border-radius: var(--msg-radius) var(--pp-spine-r) var(--pp-spine-r) var(--msg-radius);
+}
+.passport__page--right {
+  --pp-half: 100%;
+  margin-left: -1px;                /* overlap by a pixel so no hairline shows between the pages */
+  border-left-width: 0;
+  padding-left: calc(var(--pp-pad-x) + var(--msg-border-w));
+  border-radius: var(--pp-spine-r) var(--msg-radius) var(--msg-radius) var(--pp-spine-r);
+}
+
+/* the fold: a soft shadow down the middle, fading out before the dips */
+.passport__spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: var(--pp-spine-w);
+  translate: -50% 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--pp-spine-shade) 40%, transparent) 32%,
+    var(--pp-spine-shade) 50%, color-mix(in srgb, var(--pp-spine-shade) 40%, transparent) 68%, transparent);
+  --pp-spine-mask: linear-gradient(transparent, #000 calc(var(--pp-spine-r) * 3), #000 calc(100% - var(--pp-spine-r) * 3), transparent);
+  -webkit-mask: var(--pp-spine-mask);
+  mask: var(--pp-spine-mask);
+}
+
+/* a strip of white over the seam, only once the pages merge into one card: the pages'
+   antialiased edges let a hint of the border colour through, which shows as a hairline */
+.passport__book::after {
+  content: "";
+  position: absolute;
+  top: var(--msg-border-w);
+  bottom: var(--msg-border-w);
+  left: calc(50% - 2px);
+  width: 3px;
+  background: var(--msg-card-bg);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---- page contents ---- */
+.passport__line {                   /* a placeholder line of text */
+  display: block;
+  flex: none;
+  height: var(--pp-line-h);
+  border-radius: 1em;
+  background: var(--pp-line);
+}
+
+.passport__photo,
+.passport__video {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--pp-media-ratio);
+  margin-top: var(--pp-gap);
+  object-fit: cover;
+  border-radius: var(--pp-media-r);
+  background: var(--pp-media-bg);
+}
+.passport__video { object-position: 0 50%; }   /* the svg's picture stops 3px short of its right edge: crop from that side */
+
+.passport__page--left > .passport__line + .passport__line,
+.passport__photo + .passport__line { margin-top: var(--pp-row-gap); }
+
+.passport__stamp {
+  position: absolute;
+  right: var(--pp-stamp-right);
+  bottom: var(--pp-stamp-bottom);
+  width: var(--pp-stamp-w);
+  height: auto;
+}
+
+.passport__links {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2cqi;
+  margin-top: var(--pp-gap);
+  padding: var(--pp-links-pad);
+  border: 1px solid var(--pp-links-line);
+  border-radius: var(--pp-links-r);
+}
+.passport__links-title {
+  margin: 0 0 .3cqi;
+  font-size: var(--pp-links-size);
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  color: var(--pp-ink);
+}
+.passport__link {
+  display: flex;
+  align-items: center;
+  gap: 2.4cqi;
+}
+.passport__link svg {
+  flex: none;
+  width: var(--pp-icon);
+  height: var(--pp-icon);
+  fill: var(--pp-ink);
+}
+.passport__link .passport__line { flex: 1; }
+
+/* left empty on purpose: room for the verified stamp */
+.passport__verify {
+  position: relative;
+  flex: 1 0 var(--pp-verify-min);
+}
+
+/* ---- hand-over into step 03 (js/components/passport.js) ----
+   .is-morphing turns the transitions on; .is-merged is the end state: no contents,
+   no spine, square inner corners, and the book at the card's size (--pp-w …) */
+.passport.is-morphing .passport__book {
+  transition:
+    width var(--pp-merge-dur) var(--pp-merge-ease) var(--pp-merge-delay),
+    height var(--pp-merge-dur) var(--pp-merge-ease) var(--pp-merge-delay),
+    translate var(--pp-merge-dur) var(--pp-merge-ease) var(--pp-merge-delay);
+}
+.passport.is-morphing .passport__page {
+  transition: border-radius var(--pp-merge-dur) var(--pp-merge-ease) var(--pp-merge-delay);
+}
+.passport.is-morphing :is(.passport__page > *, .passport__spine),
+.passport.is-morphing .passport__book::after {
+  transition: opacity var(--pp-fade-dur) ease-out;
+}
+/* opening back out (scrolled back to step 02 mid-way): the shape first, then the contents */
+.passport.is-morphing:not(.is-merged) :is(.passport__book, .passport__page) { transition-delay: 0s; }
+.passport.is-morphing:not(.is-merged) :is(.passport__page > *, .passport__spine),
+.passport.is-morphing:not(.is-merged) .passport__book::after {
+  transition-delay: calc(var(--pp-merge-dur) * .5);
+}
+
+.passport.is-merged { --pp-spine-r: 0px; }
+.passport.is-merged :is(.passport__page > *, .passport__spine) { opacity: 0; }
+.passport.is-merged .passport__book::after { opacity: 1; }
+
+/* the how it works panel during the hand-over: the passport stays up (its border still
+   turning) while the step 03 card waits, hidden; then the two swap in a single frame */
+.hiw-panel .hiw-anim.is-handing-over { opacity: 1; transform: none; transition: none; }
+.hiw-panel .hiw-anim.is-handing-over .passport__page { animation-play-state: running !important; }
+.hiw-panel .hiw-anim.is-active.is-waiting { opacity: 0; transition: none; }
+.hiw-panel .hiw-anim.is-snap { transition: none; }
+
+/* reduced motion: a still border (and no hand-over: the script skips it) */
+@media (prefers-reduced-motion: reduce) {
+  .passport__page { animation: none; }
+}

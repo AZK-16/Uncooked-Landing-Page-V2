@@ -15,6 +15,9 @@
    a thread can set its own timing (ms): data-first-delay (before the first
    message), data-pause-min / data-pause-max (the range for the automatic
    pauses), and any item can set the exact pause after it with data-pause.
+   data-hold (ms) adds to the first delay once, then is removed: the step 02
+   passport (js/components/passport.js) sets it on the step 03 thread so its
+   messages wait until the card has taken over from the passport.
    cards that share a how it works panel are kept the same height (the
    tallest), so the card doesn't change size as one conversation becomes
    the next; shorter conversations sit centred in it.
@@ -56,7 +59,8 @@
     const min = +thread.dataset.pauseMin || PAUSE_MIN;
     const max = +thread.dataset.pauseMax || PAUSE_MAX;
     const pending = [];
-    let t = +thread.dataset.firstDelay || FIRST_DELAY;
+    let t = (+thread.dataset.firstDelay || FIRST_DELAY) + (+thread.dataset.hold || 0);
+    delete thread.dataset.hold;
     items(thread).forEach(m => {
       pending.push(setTimeout(() => m.classList.add('is-shown'), t));
       const pause = m.dataset.pause ? +m.dataset.pause

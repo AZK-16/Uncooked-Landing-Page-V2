@@ -335,5 +335,10 @@
   .hiw-step__media .msg-frame:not(.msg-frame--celebrate) { container-type: inline-size; }
   .hiw-step__media .msg-frame .msg-thread { --msg-font-size: clamp(12px, 4.6cqi, 15px); }   /* every phone card, step 05 too */
 
+  /* the passport (step 02): the frame fits it the same way, at the text's full width */
+  .hiw-step__media:has(.passport-frame) { aspect-ratio: auto; }
+  .hiw-step__media .hiw-anim:has(> .passport-frame) { position: relative; inset: auto; }
+  .hiw-step__media .passport-frame { container-type: inline-size; }
+
   .hiw-cta .btn { width: auto; max-width: none; }   /* "get seen" hugs its label, like the belief and closer ones */
 }
