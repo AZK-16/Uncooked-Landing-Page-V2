@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="css/components/message-thread.css" />
 <link rel="stylesheet" href="css/components/passport.css" />
 <link rel="stylesheet" href="css/components/cv-card.css" />
+<link rel="stylesheet" href="css/components/cv-morph.css" />
 <link rel="stylesheet" href="css/components/pixel-field.css" />
 <link rel="stylesheet" href="css/sections/stubs.css" />
 <link rel="stylesheet" href="css/sections/hero.css" />
@@ -266,9 +267,12 @@
             </div></div>
             <div class="hiw-step__media" aria-hidden="true"></div>
             <template class="hiw-step__animation">
-              <!-- illustrative cv, not a real profile (css/components/cv-card.css). the bars stand for information -->
+              <!-- illustrative cv, not a real profile (css/components/cv-card.css). the bars stand for information.
+                   after a moment it turns into the passport (css/components/cv-morph.css, js/components/cv-morph.js):
+                   the script copies the passport in from step 02's template, so its markup lives in one place -->
+              <div class="cv-morph" data-cv-morph role="img" aria-label="example cv, a profile photo and a few sections of details, turning into a passport with the photo, a hardware track stamp, an intro video and links">
               <div class="cv-frame">
-                <div class="cv-card" role="img" aria-label="example cv: a profile photo beside a few lines of profile details, then two short sections of details">
+                <div class="cv-card">
                   <div class="cv-card__body">
                   <div class="cv-card__profile">
                     <span class="cv-card__photo"><img src="assets/how%20it%20works/profile%20img.webp" width="900" height="600" alt="" decoding="async" /></span>
@@ -292,6 +296,7 @@
                   </div>
                   </div>
                 </div>
+              </div>
               </div>
             </template>
           </li>
@@ -790,6 +795,7 @@
   <!-- step 3 message thread: listens for the how it works events, so it loads first -->
   <script src="js/components/message-thread.js"></script>
   <script src="js/components/passport.js"></script>
+  <script src="js/components/cv-morph.js"></script>
   <!-- step 5 pixel field: also listens for the how it works events -->
   <script src="js/components/pixel-field.js"></script>
   <script src="js/sections/how-it-works.js"></script>

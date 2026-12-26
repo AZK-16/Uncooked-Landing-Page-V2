@@ -277,7 +277,7 @@
 .passport.is-morphing:not(.is-merged) :is(.passport__book, .passport__page) { transition-delay: 0s; }
 .passport.is-morphing:not(.is-merged) :is(.passport__page > *, .passport__spine),
 .passport.is-morphing:not(.is-merged) .passport__book::after {
-  transition-delay: calc(var(--pp-merge-dur) * .5);
+  transition-delay: var(--pp-reveal-delay, calc(var(--pp-merge-dur) * .5));   /* the step 01 cv sets its own (cv-morph.css) */
 }
 
 .passport.is-merged { --pp-spine-r: 0px; }

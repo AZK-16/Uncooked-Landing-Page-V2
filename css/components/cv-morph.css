@@ -1,0 +1,94 @@
+/* =========================================================================
+   cv → passport — step 01 of how it works: the cv card turns into the
+   open passport. behaviour: js/components/cv-morph.js
+
+   markup (inside step 01's <template>):
+     <div class="cv-morph" data-cv-morph role="img" aria-label="…">
+       <div class="cv-frame"> the cv card (css/components/cv-card.css) </div>
+     </div>
+   the script adds, from step 02's template (so the passport's markup lives
+   in one place):
+     <div class="passport-frame"> the passport (css/components/passport.css) </div>
+     <span class="cv-fly"><img></span>   the photo, on its way between the two
+
+   the two frames are stacked in the same box and both centred in it, so the
+   cv and the passport share a centre. the sequence:
+     .is-cv       the cv, with its turning border. the passport waits, hidden,
+                  in its "merged" shape: a plain card, exactly the cv's size
+     .is-morphing the cv's surface (white, border, shadow) switches off in the
+                  same frame as the identical passport outline switches on.
+                  the outline opens out into the booklet (passport.css's own
+                  hand-over transitions, timed by the settings below), the cv's
+                  bars fade, the photo flies from the circle into the passport's
+                  photo frame, then the passport's contents fade in
+     .is-done     the passport, exactly as in step 02
+   the border's gradient carries on from the cv's throughout.
+   ========================================================================= */
+
+.cv-morph {
+  /* ---- settings: timing (the script reads these: keep them in ms) ---- */
+  --cvm-hold: 1900ms;               /* the cv on screen before it changes */
+  --cvm-dur: 1050ms;                /* the outline opening out into the booklet */
+  --cvm-ease: cubic-bezier(.45, 0, .2, 1);   /* smooth in and out, no overshoot */
+  --cvm-bars-out: 300ms;            /* the cv's bars fading out (from the start) */
+  --cvm-fly-delay: 60ms;            /* the photo setting off… */
+  --cvm-fly-dur: 950ms;             /* …and getting to the passport's photo frame */
+  --cvm-reveal-delay: 540ms;        /* the passport's contents starting to fade in… */
+  --cvm-reveal-dur: 380ms;          /* …over this long */
+
+  position: relative;
+  place-self: stretch;              /* fills its slot (the slot centres its content) */
+  display: grid;
+}
+.cv-morph > :not(.cv-fly) { grid-area: 1 / 1; }
+
+/* the passport in here takes its hand-over timings from the settings above */
+.cv-morph .passport {
+  --pp-merge-dur: var(--cvm-dur);
+  --pp-merge-delay: 0ms;
+  --pp-merge-ease: var(--cvm-ease);
+  --pp-fade-dur: var(--cvm-reveal-dur);
+  --pp-reveal-delay: var(--cvm-reveal-delay);
+}
+
+/* ---- .is-cv: only the cv ---- */
+.cv-morph.is-cv .passport-frame { opacity: 0; }
+.cv-morph.is-cv .cv-fly { display: none; }
+
+/* ---- .is-morphing: the passport's outline has taken over from the cv's surface ---- */
+.cv-morph:not(.is-cv) .cv-card {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+.cv-morph.is-morphing :is(.cv-card__info, .cv-card__section) {
+  opacity: 0;
+  transition: opacity var(--cvm-bars-out) ease-out;
+}
+.cv-morph.is-morphing .cv-card__photo { visibility: hidden; }        /* the flying copy is in its place */
+.cv-morph.is-morphing .passport__photo { opacity: 0 !important; }   /* …until it lands here */
+
+/* the photo on its way: drawn above both; the script animates its box and the picture inside */
+.cv-fly {
+  position: absolute;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+.cv-fly img {
+  position: absolute;
+  display: block;
+  max-width: none;
+}
+
+/* ---- .is-done: only the passport ---- */
+.cv-morph.is-done .cv-frame,
+.cv-morph.is-done .cv-fly { visibility: hidden; }
+
+/* the script measures the passport's open layout without animating anything */
+.cv-morph .passport.is-measuring,
+.cv-morph .passport.is-measuring *,
+.cv-morph .passport.is-measuring .passport__book::after { transition: none !important; }
+
+/* the border stops turning while the cv is off screen (step 01 stays the active step above the section) */
+.cv-morph.is-offscreen * { animation-play-state: paused !important; }
