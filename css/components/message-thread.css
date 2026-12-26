@@ -36,7 +36,8 @@
 }
 
 /* the card's surface: pastel border, corners, white, shadow. shared with the step 02
-   passport (css/components/passport.css), so the passport and the card it turns into match */
+   passport (css/components/passport.css), so the passport and the card it turns into match
+   (the passport has no shadow of its own: it fades this one in as it becomes the card) */
 .msg-card,
 .passport {
   /* ---- settings ---- */

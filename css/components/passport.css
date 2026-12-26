@@ -10,7 +10,7 @@
        <div class="passport" data-passport role="img" aria-label="…">
          <div class="passport__book">
            <div class="passport__page passport__page--left">
-             line, .passport__photo, two lines, .passport__stamp
+             line, .passport__photo, three lines, .passport__stamp
            </div>
            <div class="passport__page passport__page--right">
              line, .passport__video, .passport__links, .passport__verify
@@ -27,8 +27,10 @@
    border: colours, thickness, speed, corners and shadow are the message
    card's (the shared block at the top of message-thread.css): change them
    there and both follow. the gradient is one booklet-wide image; each page
-   shows its half. the pages have no border along the spine, so the border
-   dips and thins out where they meet, top and bottom.
+   shows its half. where the pages meet, the border curves down into a dip
+   and tapers from full thickness into a thin line down the fold
+   (--pp-spine-line, the border on the pages' spine side): a curved v,
+   top and bottom.
 
    the photo, video, links card and track stamp are separate elements; the
    stamp is placed absolutely (--pp-stamp-right / -bottom), and the empty
@@ -53,12 +55,13 @@
 .passport {
   /* ---- settings ---- */
   --pp-ratio: 1.3;                  /* booklet width ÷ height */
-  --pp-pad-x: 5.2cqi;               /* page edge ↔ content, left and right (the spine side adds the border's width, so both pages' contents are centred) */
+  --pp-pad-x: 5.2cqi;               /* page border ↔ content, left and right */
   --pp-pad-top: 5.4cqi;             /* page top ↔ the top line */
   --pp-pad-bottom: 4.6cqi;
   --pp-gap: 3.8cqi;                 /* top line ↔ photo / video ↔ the links card */
-  --pp-row-gap: 4.8cqi;             /* photo ↔ first info line ↔ second info line (evenly spaced) */
-  --pp-spine-r: 3.2cqi;             /* page corners at the spine: how deep the dip is, top and bottom */
+  --pp-row-gap: 4.8cqi;             /* photo ↔ the three info lines under it (evenly spaced) */
+  --pp-spine-r: 4.4cqi;             /* page corners at the spine: how deep the dip is, top and bottom */
+  --pp-spine-line: 1px;             /* each page's border along the spine: the border tapers into this, forming the v (the pages overlap by 1px) */
   --pp-spine-w: 8cqi;               /* width of the soft shading down the spine */
   --pp-spine-shade: rgba(23, 23, 24, .085);   /* its darkest point, right at the fold */
 
@@ -67,10 +70,9 @@
   --pp-media-bg: #F1F1F3;           /* behind them while they load */
 
   --pp-ink: #171718;                /* "links" + the icons */
-  --pp-line: #DADADE;               /* placeholder information lines */
+  --pp-line: #706F7B;               /* placeholder information lines */
   --pp-line-h: 2px;                 /* their thickness (a whole pixel count, so every line renders the same) */
 
-  --pp-links-line: #E6E6E9;         /* links card outline */
   --pp-links-r: 2.4cqi;             /* links card corners */
   --pp-links-pad: 2.6cqi 3cqi 3cqi; /* links card padding: top, sides, bottom */
   --pp-links-size: 3.2cqi;          /* "links" text */
@@ -95,8 +97,15 @@
   font-family: var(--sans);
 }
 
-/* the two pages side by side, with the card shadow under them. centred, and sized
-   from --pp-w / --pp-h / --pp-dx / --pp-dy only while it turns into the step 03 card */
+/* side by side: as tall as the step 03 card (js/components/passport.js sets --pp-match-w),
+   left edge lined up with the card's, running past the panel to the right. the contents
+   are sized in cqi, so they all scale up with it */
+.passport-frame:has(> .passport.is-matched) { justify-items: start; }
+.passport.is-matched { width: var(--pp-match-w); }
+
+/* the two pages side by side, centred. no drop shadow at rest; the step 03 card's shadow
+   (--msg-shadow) fades in as it turns into that card. sized from --pp-w / --pp-h /
+   --pp-dx / --pp-dy only during that hand-over */
 .passport__book {
   position: absolute;
   left: 50%;
@@ -107,7 +116,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   border-radius: var(--msg-radius);
-  box-shadow: var(--msg-shadow);
+  box-shadow: 0 0 0 0 transparent, 0 0 0 0 transparent;   /* none, written as two shadows so it can fade into --msg-shadow */
 }
 
 /* ---- pages: white, with their half of the pastel border ---- */
@@ -118,6 +127,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
+  --pp-spine-pad: calc(var(--pp-pad-x) + var(--msg-border-w) - var(--pp-spine-line));   /* spine-side padding: keeps both pages' contents centred */
   padding: var(--pp-pad-top) var(--pp-pad-x) var(--pp-pad-bottom);
   overflow: hidden;
   border: var(--msg-border-w) solid transparent;
@@ -128,15 +138,15 @@
   animation: msg-border var(--msg-border-dur) linear infinite;   /* the card's keyframes (message-thread.css) */
 }
 .passport__page--left {
-  border-right-width: 0;
-  padding-right: calc(var(--pp-pad-x) + var(--msg-border-w));
+  border-right-width: var(--pp-spine-line);
+  padding-right: var(--pp-spine-pad);
   border-radius: var(--msg-radius) var(--pp-spine-r) var(--pp-spine-r) var(--msg-radius);
 }
 .passport__page--right {
   --pp-half: 100%;
-  margin-left: -1px;                /* overlap by a pixel so no hairline shows between the pages */
-  border-left-width: 0;
-  padding-left: calc(var(--pp-pad-x) + var(--msg-border-w));
+  border-left-width: var(--pp-spine-line);
+  padding-left: var(--pp-spine-pad);
+  margin-left: -1px;                /* overlap by a pixel so no hairline shows across the border where the pages meet */
   border-radius: var(--pp-spine-r) var(--msg-radius) var(--msg-radius) var(--pp-spine-r);
 }
 
@@ -191,8 +201,6 @@
   border-radius: var(--pp-media-r);
   background: var(--pp-media-bg);
 }
-.passport__video { object-position: 0 50%; }   /* the svg's picture stops 3px short of its right edge: crop from that side */
-
 .passport__page--left > .passport__line + .passport__line,
 .passport__photo + .passport__line { margin-top: var(--pp-row-gap); }
 
@@ -204,6 +212,7 @@
   height: auto;
 }
 
+/* outline: the pastel border's colours, still (no turning), as thick as the text lines */
 .passport__links {
   flex: none;
   display: flex;
@@ -211,8 +220,11 @@
   gap: 2cqi;
   margin-top: var(--pp-gap);
   padding: var(--pp-links-pad);
-  border: 1px solid var(--pp-links-line);
+  border: var(--pp-line-h) solid transparent;
   border-radius: var(--pp-links-r);
+  background:
+    linear-gradient(var(--msg-card-bg), var(--msg-card-bg)) padding-box,
+    linear-gradient(var(--msg-border-angle), var(--msg-border-1), var(--msg-border-2), var(--msg-border-3), var(--msg-border-4)) border-box;
 }
 .passport__links-title {
   margin: 0 0 .3cqi;
@@ -248,10 +260,13 @@
   transition:
     width var(--pp-merge-dur) var(--pp-merge-ease) var(--pp-merge-delay),
     height var(--pp-merge-dur) var(--pp-merge-ease) var(--pp-merge-delay),
-    translate var(--pp-merge-dur) var(--pp-merge-ease) var(--pp-merge-delay);
+    translate var(--pp-merge-dur) var(--pp-merge-ease) var(--pp-merge-delay),
+    box-shadow var(--pp-merge-dur) var(--pp-merge-ease) var(--pp-merge-delay);
 }
 .passport.is-morphing .passport__page {
-  transition: border-radius var(--pp-merge-dur) var(--pp-merge-ease) var(--pp-merge-delay);
+  transition:
+    border-radius var(--pp-merge-dur) var(--pp-merge-ease) var(--pp-merge-delay),
+    border-width var(--pp-merge-dur) var(--pp-merge-ease) var(--pp-merge-delay);
 }
 .passport.is-morphing :is(.passport__page > *, .passport__spine),
 .passport.is-morphing .passport__book::after {
@@ -265,6 +280,8 @@
 }
 
 .passport.is-merged { --pp-spine-r: 0px; }
+.passport.is-merged .passport__page { --pp-spine-line: 0px; }   /* no line down the fold: one card */
+.passport.is-merged .passport__book { box-shadow: var(--msg-shadow); }
 .passport.is-merged :is(.passport__page > *, .passport__spine) { opacity: 0; }
 .passport.is-merged .passport__book::after { opacity: 1; }
 
