@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="css/components/navbar.css" />
 <link rel="stylesheet" href="css/components/message-thread.css" />
 <link rel="stylesheet" href="css/components/passport.css" />
+<link rel="stylesheet" href="css/components/cv-card.css" />
 <link rel="stylesheet" href="css/components/pixel-field.css" />
 <link rel="stylesheet" href="css/sections/stubs.css" />
 <link rel="stylesheet" href="css/sections/hero.css" />
@@ -265,7 +266,33 @@
             </div></div>
             <div class="hiw-step__media" aria-hidden="true"></div>
             <template class="hiw-step__animation">
-              <div class="hiw-placeholder">animation 1</div>
+              <!-- illustrative cv, not a real profile (css/components/cv-card.css). the bars stand for information -->
+              <div class="cv-frame">
+                <div class="cv-card" role="img" aria-label="example cv: a profile photo beside a few lines of profile details, then two short sections of details">
+                  <div class="cv-card__body">
+                  <div class="cv-card__profile">
+                    <span class="cv-card__photo"><img src="assets/how%20it%20works/profile%20img.webp" width="900" height="600" alt="" decoding="async" /></span>
+                    <div class="cv-card__info" aria-hidden="true">
+                      <span class="cv-bar cv-bar--head cv-bar--name"></span>
+                      <span class="cv-bar"></span>
+                      <span class="cv-bar"></span>
+                    </div>
+                  </div>
+                  <div class="cv-card__section" aria-hidden="true">
+                    <span class="cv-bar cv-bar--head"></span>
+                    <span class="cv-bar"></span>
+                    <span class="cv-bar"></span>
+                    <span class="cv-bar"></span>
+                  </div>
+                  <div class="cv-card__section" aria-hidden="true">
+                    <span class="cv-bar cv-bar--head cv-bar--wide"></span>
+                    <span class="cv-bar"></span>
+                    <span class="cv-bar"></span>
+                    <span class="cv-bar"></span>
+                  </div>
+                  </div>
+                </div>
+              </div>
             </template>
           </li>
           <!-- step 2 -->
@@ -288,15 +315,14 @@
                 <div class="passport" data-passport role="img" aria-label="example passport: a profile photo and a hardware track stamp on one page, an intro video and links on the other">
                   <div class="passport__book">
                     <div class="passport__page passport__page--left">
-                      <span class="passport__line"></span>
+                      <span class="passport__line passport__line--head"></span>
                       <img class="passport__photo" src="assets/how%20it%20works/profile%20img.webp" width="900" height="600" alt="" decoding="async" />
-                      <span class="passport__line"></span>
                       <span class="passport__line"></span>
                       <span class="passport__line"></span>
                       <img class="passport__stamp" src="assets/how%20it%20works/Red%20Track%20Hardware%20Badge%20Logo.webp" width="1086" height="362" alt="" decoding="async" />
                     </div>
                     <div class="passport__page passport__page--right">
-                      <span class="passport__line"></span>
+                      <span class="passport__line passport__line--head"></span>
                       <img class="passport__video" src="assets/how%20it%20works/intro%20video%20thumbnail.webp" width="762" height="508" alt="" decoding="async" />
                       <div class="passport__links">
                         <p class="passport__links-title">links</p>

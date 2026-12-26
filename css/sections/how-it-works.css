@@ -340,5 +340,11 @@
   .hiw-step__media .hiw-anim:has(> .passport-frame) { position: relative; inset: auto; }
   .hiw-step__media .passport-frame { container-type: inline-size; }
 
+  /* the cv card (step 01): the frame fits it too; the card is a share of the text's width, centred */
+  .hiw-step__media:has(.cv-frame) { aspect-ratio: auto; }
+  .hiw-step__media .hiw-anim:has(> .cv-frame) { position: relative; inset: auto; }
+  .hiw-step__media .cv-frame { container-type: inline-size; }
+  .hiw-step__media .cv-card { width: var(--cv-phone-w); }
+
   .hiw-cta .btn { width: auto; max-width: none; }   /* "get seen" hugs its label, like the belief and closer ones */
 }

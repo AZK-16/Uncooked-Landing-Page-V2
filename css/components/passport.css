@@ -10,7 +10,7 @@
        <div class="passport" data-passport role="img" aria-label="…">
          <div class="passport__book">
            <div class="passport__page passport__page--left">
-             line, .passport__photo, three lines, .passport__stamp
+             line, .passport__photo, two lines, .passport__stamp
            </div>
            <div class="passport__page passport__page--right">
              line, .passport__video, .passport__links, .passport__verify
@@ -59,7 +59,8 @@
   --pp-pad-top: 5.4cqi;             /* page top ↔ the top line */
   --pp-pad-bottom: 4.6cqi;
   --pp-gap: 3.8cqi;                 /* top line ↔ photo / video ↔ the links card */
-  --pp-row-gap: 4.8cqi;             /* photo ↔ the three info lines under it (evenly spaced) */
+  --pp-row-gap: 4.2cqi;             /* photo ↔ the first info line under it (the same as between the lines) */
+  --pp-line-gap: 4.2cqi;            /* between the two info lines */
   --pp-spine-r: 4.4cqi;             /* page corners at the spine: how deep the dip is, top and bottom */
   --pp-spine-line: 1px;             /* each page's border along the spine: the border tapers into this, forming the v (the pages overlap by 1px) */
   --pp-spine-w: 8cqi;               /* width of the soft shading down the spine */
@@ -70,8 +71,10 @@
   --pp-media-bg: #F1F1F3;           /* behind them while they load */
 
   --pp-ink: #171718;                /* "links" + the icons */
-  --pp-line: #706F7B;               /* placeholder information lines */
-  --pp-line-h: 2px;                 /* their thickness (a whole pixel count, so every line renders the same) */
+  --pp-head: #686868;               /* dark lines: the top line of each page (the cv card's heading bars) */
+  --pp-line: #D9D9D9;               /* light lines: the two under the photo + the two link lines (the cv card's supporting bars) */
+  --pp-line-h: 2.6cqi;              /* every line's thickness: the same as the cv card's bars (step 01) at desktop size */
+  --pp-links-border: 2px;           /* links card outline */
 
   --pp-links-r: 2.4cqi;             /* links card corners */
   --pp-links-pad: 2.6cqi 3cqi 3cqi; /* links card padding: top, sides, bottom */
@@ -81,7 +84,7 @@
   --pp-stamp-w: 44cqi;              /* the track stamp image, wavy lines included (it's 3 : 1) */
   --pp-stamp-right: -1.8cqi;        /* the image has a little empty space round it, so these line the */
   --pp-stamp-bottom: 3.6cqi;        /*   stamp's circle up with the page's padding */
-  --pp-verify-min: 9cqi;            /* the least space kept under the links card for the verified stamp */
+  --pp-verify-min: 6cqi;            /* the least space kept under the links card for the verified stamp */
 
   /* hand-over into step 03 */
   --pp-fade-dur: 240ms;             /* contents + spine fading out */
@@ -185,7 +188,7 @@
   display: block;
   flex: none;
   height: var(--pp-line-h);
-  border-radius: 1em;
+  border-radius: 999px;
   background: var(--pp-line);
 }
 
@@ -201,8 +204,10 @@
   border-radius: var(--pp-media-r);
   background: var(--pp-media-bg);
 }
-.passport__page--left > .passport__line + .passport__line,
+.passport__line.passport__line--head { background: var(--pp-head); }
+
 .passport__photo + .passport__line { margin-top: var(--pp-row-gap); }
+.passport__page--left > .passport__line + .passport__line { margin-top: var(--pp-line-gap); }
 
 .passport__stamp {
   position: absolute;
@@ -212,7 +217,7 @@
   height: auto;
 }
 
-/* outline: the pastel border's colours, still (no turning), as thick as the text lines */
+/* outline: the pastel border's colours, still (no turning) */
 .passport__links {
   flex: none;
   display: flex;
@@ -220,7 +225,7 @@
   gap: 2cqi;
   margin-top: var(--pp-gap);
   padding: var(--pp-links-pad);
-  border: var(--pp-line-h) solid transparent;
+  border: var(--pp-links-border) solid transparent;
   border-radius: var(--pp-links-r);
   background:
     linear-gradient(var(--msg-card-bg), var(--msg-card-bg)) padding-box,

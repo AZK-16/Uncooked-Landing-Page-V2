@@ -1,0 +1,144 @@
+/* =========================================================================
+   cv card — an illustrative cv / profile (how it works, step 01).
+   a portrait white card in the same slowly moving pastel border as the
+   passport and message cards: a round profile photo with three lines of
+   profile details beside it, then two sections of detail lines. the bars
+   stand for information (not loading placeholders): no shimmer, no text.
+
+   markup (inside a step's <template>):
+     <div class="cv-frame">
+       <div class="cv-card" role="img" aria-label="…">
+         <div class="cv-card__body">
+           <div class="cv-card__profile">
+             <span class="cv-card__photo"><img …></span>
+             <div class="cv-card__info"> .cv-bar.cv-bar--head.cv-bar--name, .cv-bar × 2 </div>
+           </div>
+           <div class="cv-card__section"> .cv-bar.cv-bar--head, .cv-bar × 3 </div>
+           <div class="cv-card__section"> .cv-bar.cv-bar--head.cv-bar--wide, .cv-bar × 3 </div>
+         </div>
+       </div>
+     </div>
+
+   size: the card keeps one portrait shape (--cv-ratio), centred in its frame
+   at a share of the frame's height (--cv-fill); on phones it's a share of the
+   text's width (--cv-phone-w, how-it-works.css). everything inside is sized
+   in cqi (% of the card's width, inside its border), so it scales as one
+   piece. the padding lives on .cv-card__body: on the card itself it would
+   shrink what cqi measures.
+
+   border: colours, thickness, speed, corners and shadow are the message
+   card's (the shared block at the top of message-thread.css), with its
+   keyframes; it pauses with every other animation in the panel whenever
+   step 01 isn't on screen (how-it-works.css), and is still with reduced motion.
+
+   the card, photo, info column, sections and each bar are separate elements,
+   so a later animation (e.g. the cv turning into the step 02 passport) can
+   move or resize any of them without changing this markup.
+   ========================================================================= */
+
+/* fills the space it's given; its size is what the card fits inside */
+.cv-frame {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+
+.cv-card {
+  /* ---- settings ---- */
+  --cv-ratio: .736;                 /* card width ÷ height (portrait, as the figma frame) */
+  --cv-fill: .87;                   /* card height as a share of the frame's height (side by side) */
+  --cv-phone-w: 72%;                /* card width as a share of the text's width (phones) */
+  --cv-pad-x: 13cqi;                /* card border ↔ content, left and right (the content sits centred top to bottom) */
+  --cv-pad-y: 10cqi;                /* the least space above and below the content */
+
+  --cv-photo: 30cqi;                /* profile photo diameter */
+  --cv-photo-zoom: 1.2;             /* how far the illustration is zoomed in the circle… */
+  --cv-photo-focus: 50% 12%;        /* …and towards which point (x y): head and shoulders framed */
+  --cv-photo-gap: 5.5cqi;           /* photo ↔ the bars beside it */
+
+  --cv-bar-h: 4.8cqi;               /* every bar's thickness */
+  --cv-bar-gap: 3.2cqi;             /* between bars in a group */
+  --cv-group-gap: 10cqi;            /* profile row ↔ first section ↔ second section */
+  --cv-head: #686868;               /* heading bars */
+  --cv-line: #D9D9D9;               /* supporting bars */
+  --cv-bg: #FFFFFF;                 /* card */
+
+  --cv-name-w: 62%;                 /* the name bar, of the column beside the photo */
+  --cv-head-w: 37%;                 /* first section's heading bar, of the card's content width */
+  --cv-head-wide-w: 53%;            /* second section's (slightly longer) heading bar */
+
+  /* ---- card ---- */
+  --msg-angle: var(--msg-border-angle);
+  width: min(100cqw, 100cqh * var(--cv-fill) * var(--cv-ratio));   /* cq units here are the frame's… */
+  aspect-ratio: var(--cv-ratio);
+  container-type: inline-size;      /* …and cqi inside is the card's own width */
+  display: grid;
+  overflow: hidden;
+  border: var(--msg-border-w) solid transparent;
+  border-radius: var(--msg-radius);
+  background:
+    linear-gradient(var(--cv-bg), var(--cv-bg)) padding-box,
+    linear-gradient(var(--msg-angle), var(--msg-border-1), var(--msg-border-2), var(--msg-border-3), var(--msg-border-4)) border-box;
+  box-shadow: var(--msg-shadow);
+  animation: msg-border var(--msg-border-dur) linear infinite;   /* the card's keyframes (message-thread.css) */
+}
+
+/* ---- contents: centred top to bottom ---- */
+.cv-card__body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--cv-group-gap);
+  padding: var(--cv-pad-y) var(--cv-pad-x);
+}
+
+/* ---- profile row: round photo, three bars beside it ---- */
+.cv-card__profile {
+  display: flex;
+  align-items: center;
+  gap: var(--cv-photo-gap);
+}
+.cv-card__photo {                   /* the passport's illustration, cropped to a circle */
+  display: block;
+  flex: none;
+  width: var(--cv-photo);
+  height: var(--cv-photo);
+  border-radius: 50%;
+  overflow: hidden;
+  background: #F1F1F3;              /* behind it while it loads */
+}
+.cv-card__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  scale: var(--cv-photo-zoom);
+  transform-origin: var(--cv-photo-focus);
+}
+.cv-card__info,
+.cv-card__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cv-bar-gap);
+  min-width: 0;
+}
+.cv-card__info { flex: 1; }
+
+/* ---- bars: .cv-bar (supporting line) + .cv-bar--head (heading / name) ---- */
+.cv-bar {
+  display: block;
+  width: 100%;
+  height: var(--cv-bar-h);
+  border-radius: 999px;
+  background: var(--cv-line);
+}
+.cv-bar--head { width: var(--cv-head-w); background: var(--cv-head); }
+.cv-bar--wide { width: var(--cv-head-wide-w); }
+.cv-bar--name { width: var(--cv-name-w); }
+
+/* reduced motion: a still border */
+@media (prefers-reduced-motion: reduce) {
+  .cv-card { animation: none; }
+}
