@@ -207,6 +207,22 @@
 .hiw-panel,
 .hiw-step__media { overflow: visible; }
 
+/* one width for the cards in the panel: the passport (step 02) and the message cards
+   (steps 03–05) are all this wide, so one turns into the next without changing width,
+   and the cv (step 01) is centred in the same box. it's the whole right-hand column —
+   from the panel's left edge to the page's content edge (the panel itself is
+   --frame-scale of the column) — but never so wide that the passport (--pp-ratio,
+   passport.css: keep 1.3 in step) would be taller than the panel.
+   the frames start at the panel's left edge and run past it to the right */
+.hiw-panel {
+  container-type: size;      /* cq units below are the panel's */
+  --hiw-card-w: min(100cqw / var(--frame-scale), 100cqh * 1.3);
+}
+.hiw-panel :is(.passport-frame, .msg-frame, .cv-frame) {
+  width: var(--hiw-card-w);
+  justify-self: start;
+}
+
 /* one slot per step, filled from the step's <template> the first time it's needed */
 .hiw-anim {
   position: absolute;
@@ -275,7 +291,6 @@
 
   /* every step but the active one: grey and closed */
   .hiw.is-ready .hiw-step:not(.is-active) :is(.hiw-step__btn, .hiw-step__num) { color: var(--ink-3); }
-  .hiw.is-ready .hiw-step:not(.is-active) .hiw-step__btn:hover { color: var(--ink-2); }
   .hiw.is-ready .hiw-step:not(.is-active) .hiw-step__detail { grid-template-rows: 0fr; opacity: 0; }
 }
 

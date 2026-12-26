@@ -147,43 +147,6 @@
     else if (passport.classList.contains('is-merged')) unmerge(passport);
   });
 
-  /* ---- size: side by side, the passport is as tall as the step 03 card it turns into ----
-     its left edge lines up with the card's, so it's wider than the panel and runs past it
-     to the right — never past the page's content edge (on narrow tablets that can stop it
-     a little short of the card's height). phones: it just fills its frame (the css) */
-  let sizing = false;
-  function match() {
-    sizing = false;
-    document.querySelectorAll('[data-passport]').forEach(pp => {
-      const slot = pp.closest('.hiw-anim');
-      const panel = slot && slot.parentElement;
-      const card = panel && panel.classList.contains('hiw-panel') &&
-        panel.querySelector(`.hiw-anim[data-step="${+slot.dataset.step + 1}"] .msg-card`);
-      if (!card || !card.offsetHeight) {
-        pp.classList.remove('is-matched');
-        pp.style.removeProperty('--pp-match-w');
-        return;
-      }
-      const wrap = panel.parentElement;
-      const edge = wrap.getBoundingClientRect().right - parseFloat(getComputedStyle(wrap).paddingRight);
-      const room = edge - panel.getBoundingClientRect().left;
-      const ratio = parseFloat(getComputedStyle(pp).getPropertyValue('--pp-ratio')) || 1.3;
-      pp.style.setProperty('--pp-match-w', `${Math.min(card.offsetHeight * ratio, room)}px`);
-      pp.classList.add('is-matched');
-    });
-  }
-  const queueMatch = () => { if (!sizing) { sizing = true; requestAnimationFrame(match); } };
-  /* the card's height settles as steps load (message-thread.js evens out the cards), and
-     everything changes size on resize or when the layout moves the slots */
-  const watch = 'ResizeObserver' in window ? new ResizeObserver(queueMatch) : null;
-  document.addEventListener('hiw:mount', e => {
-    if (watch && e.target.querySelectorAll) {
-      e.target.querySelectorAll('.msg-card, .passport-frame').forEach(el => watch.observe(el));
-    }
-    queueMatch();
-  });
-  addEventListener('resize', queueMatch);
-
   /* switching reduced motion on mid-way: drop everything back to the open passport */
   reduce.addEventListener('change', () => {
     if (h) { const m = h; stop(m); m.slot.classList.remove('is-handing-over'); m.next.classList.remove('is-waiting'); }
