@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="css/components/cv-card.css" />
 <link rel="stylesheet" href="css/components/cv-morph.css" />
 <link rel="stylesheet" href="css/components/pixel-field.css" />
+<link rel="stylesheet" href="css/components/qr-card.css" />
 <link rel="stylesheet" href="css/sections/stubs.css" />
 <link rel="stylesheet" href="css/sections/hero.css" />
 <link rel="stylesheet" href="css/sections/belief.css" />
@@ -791,6 +792,17 @@
     <div class="foot-word" aria-hidden="true"></div>
   </footer>
 
+  <!-- ===== "see what's cooking" qr card, pinned bottom right (css/components/qr-card.css, js/components/qr-card.js).
+       desktop + tablet only. the code: assets/qr-code.png ===== -->
+  <aside class="qr-card" id="qr-card" aria-labelledby="qr-card-text">
+    <p class="qr-card__text" id="qr-card-text">see what's<br />cooking 🔥</p>
+    <div class="qr-code" aria-hidden="true"><img src="assets/qr-code.png" alt="" width="1148" height="1148" decoding="async" draggable="false" /></div>
+    <button class="qr-card__close" type="button" data-qr-close aria-label="hide the qr code">&times;</button>
+  </aside>
+  <button class="qr-reopen" id="qr-reopen" type="button" aria-label="show the qr code" hidden>
+    <span class="qr-code" aria-hidden="true"><img src="assets/qr-code.png" alt="" width="1148" height="1148" decoding="async" draggable="false" /></span>
+  </button>
+
   <!-- rough-notation 0.5.1 (MIT), vendored — see assets/vendor/README.md -->
   <script src="assets/vendor/rough-notation.iife.js"></script>
   <script src="js/sections/belief.js"></script>
@@ -816,6 +828,8 @@
   <!-- shared accordion (the faqs): one panel open at a time -->
   <script src="js/components/accordion.js"></script>
   <script src="js/components/navbar.js"></script>
+  <!-- "see what's cooking" qr card: close / reopen -->
+  <script src="js/components/qr-card.js"></script>
 
 </body>
 </html>

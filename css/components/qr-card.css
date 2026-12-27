@@ -1,0 +1,143 @@
+/* =========================================================================
+   qr card — the "see what's cooking" card pinned to the bottom right, with a
+   qr code to open the site on a phone. from wireframes.html.
+
+   markup (end of <body>):
+     <aside class="qr-card" id="qr-card" aria-labelledby="qr-card-text">
+       <p class="qr-card__text" id="qr-card-text">see what's cooking</p>
+       <div class="qr-code" aria-hidden="true"><img src="assets/qr-code.png" alt="" …></div>
+       <button class="qr-card__close" data-qr-close …>×</button>
+     </aside>
+     <button class="qr-reopen" … hidden><span class="qr-code" …><img …></span></button>
+
+   the close button tucks the card away and leaves a small round launcher in
+   its place, which brings it back (js/components/qr-card.js).
+
+   the code is assets/qr-code.png (dark dots on white, with its own white
+   margin; the card's white padding adds to that quiet zone for scanning).
+   to change it, swap the file or both <img> srcs.
+
+   phones (≤720px) don't get it: you're already on one.
+   ========================================================================= */
+
+.qr-card,
+.qr-reopen {
+  /* ---- settings (card + launcher) ---- */
+  --qr-size: 96px;                  /* the code, on the card (was 76px) */
+  --qr-edge: 24px;                  /* distance from the window's bottom right */
+  --qr-pad: 12px;                   /* the card's edge ↔ the code (was 16px top/bottom, 18px right) */
+  --qr-text-space: 28px;            /* (was 20px) the space either side of the text: the card's left edge ↔ text ↔ code,
+                                       equal, so the text sits centred in its half (was 18px + 16px + slack)
+  --qr-shadow: 0 2px 4px rgba(0, 0, 0, .04), 0 12px 32px rgba(0, 0, 0, .10);
+  --qr-z: 900;                      /* above the page, under the navbar (--nav-z: 1000) */
+  --qr-move: .28s cubic-bezier(.4, 0, .2, 1);
+}
+
+.qr-card {
+  position: fixed;
+  right: var(--qr-edge);
+  bottom: var(--qr-edge);
+  z-index: var(--qr-z);
+  display: flex;
+  align-items: center;
+  gap: var(--qr-text-space);
+  padding: var(--qr-pad) var(--qr-pad) var(--qr-pad) var(--qr-text-space);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--qr-shadow);
+  font-family: var(--sans);
+  transition: transform var(--qr-move), opacity .2s ease;
+}
+/* tucked away: slides off the corner and stops catching clicks */
+.qr-card[hidden] {
+  display: flex;
+  transform: translate(12px, 140%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.qr-card__text {
+  white-space: nowrap;              /* the line break is in the markup, so the box hugs the text and
+                                       the space round it is even (was max-width: 120px, which left
+                                       a gap to the right of the shorter lines) */
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -.01em;
+  color: var(--ink);
+}
+
+/* the code */
+.qr-code {
+  width: var(--qr-size, 76px);
+  height: var(--qr-size, 76px);
+  flex: none;
+  display: block;
+  background: var(--surface);       /* no border or inset (was a 1px #e8e8e8 border + 4px padding): the image's own white margin is enough */
+}
+.qr-code img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.qr-card__close {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+}
+.qr-card__close:hover { background: var(--ink); color: var(--surface); }
+
+/* the launcher that brings the card back */
+.qr-reopen {
+  position: fixed;
+  right: var(--qr-edge);
+  bottom: var(--qr-edge);
+  z-index: var(--qr-z);
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .04), 0 10px 24px rgba(0, 0, 0, .10);
+  cursor: pointer;
+  transition: transform var(--qr-move), opacity .2s ease;
+}
+.qr-reopen[hidden] {
+  display: grid;
+  transform: scale(.6);
+  opacity: 0;
+  pointer-events: none;
+}
+.qr-reopen:hover { transform: translateY(-2px); }
+.qr-reopen .qr-code { --qr-size: 24px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .qr-card, .qr-reopen { transition: opacity .2s ease; }
+  .qr-card[hidden], .qr-reopen[hidden], .qr-reopen:hover { transform: none; }
+}
+
+/* no qr card on phones — you're already on one */
+@media (max-width: 720px) {
+  .qr-card, .qr-card[hidden],
+  .qr-reopen, .qr-reopen[hidden] { display: none; }
+}
