@@ -23,11 +23,12 @@
 .qr-card,
 .qr-reopen {
   /* ---- settings (card + launcher) ---- */
-  --qr-size: 96px;                  /* the code, on the card (was 76px) */
+  --qr-scale: .9;                   /* the whole card, in proportion: code, spacing, text, corners, close button (was 1) */
+  --qr-size: calc(96px * var(--qr-scale));         /* the code, on the card */
+  --qr-pad: calc(12px * var(--qr-scale));          /* the card's edge ↔ the code */
+  --qr-text-space: calc(28px * var(--qr-scale));   /* the space either side of the text: the card's left edge ↔ text ↔ code,
+                                                      equal, so the text sits centred in its half */
   --qr-edge: 24px;                  /* distance from the window's bottom right */
-  --qr-pad: 12px;                   /* the card's edge ↔ the code (was 16px top/bottom, 18px right) */
-  --qr-text-space: 28px;            /* (was 20px) the space either side of the text: the card's left edge ↔ text ↔ code,
-                                       equal, so the text sits centred in its half (was 18px + 16px + slack)
   --qr-shadow: 0 2px 4px rgba(0, 0, 0, .04), 0 12px 32px rgba(0, 0, 0, .10);
   --qr-z: 900;                      /* above the page, under the navbar (--nav-z: 1000) */
   --qr-move: .28s cubic-bezier(.4, 0, .2, 1);
@@ -44,7 +45,7 @@
   padding: var(--qr-pad) var(--qr-pad) var(--qr-pad) var(--qr-text-space);
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: calc(16px * var(--qr-scale));
   box-shadow: var(--qr-shadow);
   font-family: var(--sans);
   transition: transform var(--qr-move), opacity .2s ease;
@@ -62,7 +63,7 @@
                                        the space round it is even (was max-width: 120px, which left
                                        a gap to the right of the shorter lines) */
   margin: 0;
-  font-size: 15px;
+  font-size: calc(15px * var(--qr-scale));
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: -.01em;
@@ -85,15 +86,15 @@
 
 .qr-card__close {
   position: absolute;
-  top: -9px;
-  right: -9px;
-  width: 24px;
-  height: 24px;
+  top: calc(-9px * var(--qr-scale));
+  right: calc(-9px * var(--qr-scale));
+  width: calc(24px * var(--qr-scale));
+  height: calc(24px * var(--qr-scale));
   display: grid;
   place-items: center;
   padding: 0;
   font-family: inherit;
-  font-size: 14px;
+  font-size: calc(14px * var(--qr-scale));
   line-height: 1;
   color: var(--ink);
   background: var(--surface);
