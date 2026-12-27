@@ -80,11 +80,59 @@
 .belief-trail {
   --sticker-size: clamp(80px, 7vw, 104px);   /* every sticker fits this square (art is 220px, 2× for sharp screens) */
   --sticker-life: 1.8s;                      /* each sticker's whole life: pop in, hold, fade away (was 1.1s) */
+
+  /* ---- exclusion zone: adjust here ----
+     stickers can't be seen over the light-phase heading, paragraph and CTA.
+     the zone is the box round all three (measured by js/sections/belief.js, block 2),
+     grown by --ex-pad where stickers are fully hidden, then --ex-feather where
+     they fade back in. outside it, stickers are exactly as before. */
+  --ex-pad: 8px;                             /* fully hidden, all round the text (was 20px) */
+  --ex-feather: 48px;                        /* soft fade from hidden to fully shown, beyond the padding (was 40px) */
+
   position: absolute;
   inset: 0;
   z-index: 2;
   overflow: hidden;                          /* never spills out of the section */
   pointer-events: none;
+}
+
+/* the feathered hole round the content (--ex-l/r/t/b are set by the script) */
+.belief-trail {
+  /* the zone's box in the stage's px (top-left origin); parked off screen until measured */
+  --ex-l: -9999px;  --ex-r: -9999px;  --ex-t: -9999px;  --ex-b: -9999px;
+
+  /* hidden band edges (box + padding) and outer fade edges (+ feather) */
+  --ex-x0: calc(var(--ex-l) - var(--ex-pad));   --ex-x1: calc(var(--ex-r) + var(--ex-pad));
+  --ex-y0: calc(var(--ex-t) - var(--ex-pad));   --ex-y1: calc(var(--ex-b) + var(--ex-pad));
+  /* one soft band across, one down (eased ramps); where both are solid is the hole */
+  --ex-band-x: linear-gradient(to right,
+    transparent        calc(var(--ex-x0) - var(--ex-feather)),
+    rgb(0 0 0 / .16)   calc(var(--ex-x0) - var(--ex-feather) * .75),
+    rgb(0 0 0 / .5)    calc(var(--ex-x0) - var(--ex-feather) * .5),
+    rgb(0 0 0 / .84)   calc(var(--ex-x0) - var(--ex-feather) * .25),
+    #000               var(--ex-x0),
+    #000               var(--ex-x1),
+    rgb(0 0 0 / .84)   calc(var(--ex-x1) + var(--ex-feather) * .25),
+    rgb(0 0 0 / .5)    calc(var(--ex-x1) + var(--ex-feather) * .5),
+    rgb(0 0 0 / .16)   calc(var(--ex-x1) + var(--ex-feather) * .75),
+    transparent        calc(var(--ex-x1) + var(--ex-feather)));
+  --ex-band-y: linear-gradient(to bottom,
+    transparent        calc(var(--ex-y0) - var(--ex-feather)),
+    rgb(0 0 0 / .16)   calc(var(--ex-y0) - var(--ex-feather) * .75),
+    rgb(0 0 0 / .5)    calc(var(--ex-y0) - var(--ex-feather) * .5),
+    rgb(0 0 0 / .84)   calc(var(--ex-y0) - var(--ex-feather) * .25),
+    #000               var(--ex-y0),
+    #000               var(--ex-y1),
+    rgb(0 0 0 / .84)   calc(var(--ex-y1) + var(--ex-feather) * .25),
+    rgb(0 0 0 / .5)    calc(var(--ex-y1) + var(--ex-feather) * .5),
+    rgb(0 0 0 / .16)   calc(var(--ex-y1) + var(--ex-feather) * .75),
+    transparent        calc(var(--ex-y1) + var(--ex-feather)));
+  /* mask = everything, minus (across band × down band): bands multiply to a
+     soft-cornered hole; sticker layers only, so the text and background are untouched */
+  -webkit-mask-image: linear-gradient(#000, #000), var(--ex-band-x), var(--ex-band-y);
+  -webkit-mask-composite: source-out, source-in;
+          mask-image: linear-gradient(#000, #000), var(--ex-band-x), var(--ex-band-y);
+          mask-composite: subtract, intersect;
 }
 
 .belief-sticker {

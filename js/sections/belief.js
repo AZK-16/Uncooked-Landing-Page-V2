@@ -130,6 +130,47 @@
   layer.setAttribute('aria-hidden', 'true');
   stage.prepend(layer);
 
+  /* exclusion zone: the box round the light-phase heading, paragraph and CTA,
+     handed to the layer's mask as px from the stage's top-left (padding + feather
+     are in css/sections/belief.css, .belief-trail). measured only when something
+     resizes — the viewport or zoom, the stage, the content; never per frame.
+     if it isn't on screen, it's parked far away. */
+  const q = sel => [...section.querySelectorAll(sel)];
+  const zones = [
+    { el: layer, parts: q('.belief-phase.is-light .belief-left h2, .belief-phase.is-light .belief-right p, .belief-phase.is-light .belief-cta .btn') },
+  ];
+  let fitFrame = 0;
+  const fitZone = () => {
+    if (fitFrame) return;
+    fitFrame = requestAnimationFrame(() => {
+      fitFrame = 0;
+      const s = stage.getBoundingClientRect();
+      const px = n => n.toFixed(1) + 'px';
+      for (const z of zones) {
+        let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
+        for (const el of z.parts) {
+          const g = el.getBoundingClientRect();
+          if (!g.width || !g.height) continue;      /* not laid out (e.g. hidden) */
+          l = Math.min(l, g.left); t = Math.min(t, g.top);
+          r = Math.max(r, g.right); b = Math.max(b, g.bottom);
+        }
+        const off = l === Infinity;                 /* nothing to protect: park the hole off screen */
+        z.el.style.setProperty('--ex-l', off ? '-9999px' : px(l - s.left));
+        z.el.style.setProperty('--ex-r', off ? '-9999px' : px(r - s.left));
+        z.el.style.setProperty('--ex-t', off ? '-9999px' : px(t - s.top));
+        z.el.style.setProperty('--ex-b', off ? '-9999px' : px(b - s.top));
+      }
+    });
+  };
+  if ('ResizeObserver' in window) {
+    const ro = new ResizeObserver(fitZone);
+    ro.observe(stage);
+    zones.forEach(z => z.parts.forEach(el => ro.observe(el)));
+  }
+  addEventListener('resize', fitZone, { passive: true });
+  if (document.fonts) document.fonts.ready.then(fitZone);
+  fitZone();
+
   let userOff = false;
   try { userOff = localStorage.getItem(STORE_KEY) === 'off'; } catch (e) { /* storage blocked: default on */ }
 
@@ -231,7 +272,7 @@
   /* back to dark: clear, and the next light phase starts a fresh trail */
   new MutationObserver(() => {
     if (!section.classList.contains('is-flipped')) { clear(); lx = ly = null; }
-    else if (active()) preload();
+    else { fitZone(); if (active()) preload(); }
   }).observe(section, { attributes: true, attributeFilter: ['class'] });
 
   if (toggle) toggle.addEventListener('click', () => {
