@@ -237,8 +237,10 @@
       </div>
     </section>
 
-    <!-- ===== how it works — header, then pinned: expanding steps left, animation panel right =====
+    <!-- ===== how it works — header, then a self-playing demo: steps left, animation panel right
+         (a one-step-at-a-time carousel on phones) =====
          one <li class="hiw-step"> per step: its number, heading, description and animation.
+         step lengths: STEPS at the top of js/sections/how-it-works.js.
          to add a step's animation, replace the placeholder inside its <template> with an
          <img>, <video>, inline <svg> or any markup — it isn't loaded until that step needs it.
          styles: css/sections/how-it-works.css · behaviour: js/sections/how-it-works.js -->
@@ -255,14 +257,31 @@
       <div class="hiw-wrap">
 
         <div class="hiw-list">
+        <!-- side by side: the one playback control, pauses / resumes the demo (js/sections/how-it-works.js).
+             icon only, with a tooltip; the script keeps its aria-label and tooltip saying what it will do next -->
+        <button class="hiw-play" type="button" aria-label="Pause How It Works animation" data-tip="pause" hidden>
+          <svg class="hiw-play__icon hiw-play__icon--pause" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg>
+          <svg class="hiw-play__icon hiw-play__icon--play" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path class="hiw-play__tri" d="M10.2 8.9v6.2l5-3.1z"/></svg>
+        </button>
+        <!-- phone carousel: previous / next step, looping round (01 ← back → 05, 05 → forward → 01) -->
+        <div class="hiw-nav" hidden>
+          <button class="hiw-nav__btn" type="button" data-hiw-prev aria-label="previous step">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          </button>
+          <button class="hiw-nav__btn" type="button" data-hiw-next aria-label="next step">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+        <!-- announces the step the arrows land on, for screen readers -->
+        <p class="sr-only" aria-live="polite" data-hiw-status></p>
         <ol class="hiw-steps" aria-label="how it works steps">
           <!-- step 1 -->
           <li class="hiw-step">
             <h3 class="hiw-step__title">
-              <button class="hiw-step__btn" type="button">
-                <span class="hiw-step__num"><span class="sr-only">step </span>01</span>
+              <span class="hiw-step__head">
+                <span class="hiw-step__num"><span class="sr-only">step 1 of 5: </span><span aria-hidden="true">01<span class="hiw-step__of">/05</span></span></span>
                 <span class="hiw-step__label">we build your passport</span>
-              </button>
+              </span>
             </h3>
             <div class="hiw-step__detail"><div>
               <p>add your LinkedIn, GitHub or CV. we build your profile. pick your track and record one short intro video.</p>
@@ -305,10 +324,10 @@
           <!-- step 2 -->
           <li class="hiw-step">
             <h3 class="hiw-step__title">
-              <button class="hiw-step__btn" type="button">
-                <span class="hiw-step__num"><span class="sr-only">step </span>02</span>
+              <span class="hiw-step__head">
+                <span class="hiw-step__num"><span class="sr-only">step 2 of 5: </span><span aria-hidden="true">02<span class="hiw-step__of">/05</span></span></span>
                 <span class="hiw-step__label">prove it once</span>
-              </button>
+              </span>
             </h3>
             <div class="hiw-step__detail"><div>
               <p>one practical test for your track. about 2 hours. meet the bar and you're in the pool.</p>
@@ -354,10 +373,10 @@
                on phones its frame is taller than the others so the whole conversation fits -->
           <li class="hiw-step" style="--hiw-media-ratio: 3 / 4">
             <h3 class="hiw-step__title">
-              <button class="hiw-step__btn" type="button">
-                <span class="hiw-step__num"><span class="sr-only">step </span>03</span>
+              <span class="hiw-step__head">
+                <span class="hiw-step__num"><span class="sr-only">step 3 of 5: </span><span aria-hidden="true">03<span class="hiw-step__of">/05</span></span></span>
                 <span class="hiw-step__label">roles come to you</span>
-              </button>
+              </span>
             </h3>
             <div class="hiw-step__detail"><div>
               <p>we match you to the roles that fit you best, and ping you by phone or email when one comes up.</p>
@@ -381,10 +400,10 @@
                (message thread component, css/components/message-thread.css); taller frame on phones -->
           <li class="hiw-step" style="--hiw-media-ratio: 3 / 4">
             <h3 class="hiw-step__title">
-              <button class="hiw-step__btn" type="button">
-                <span class="hiw-step__num"><span class="sr-only">step </span>04</span>
+              <span class="hiw-step__head">
+                <span class="hiw-step__num"><span class="sr-only">step 4 of 5: </span><span aria-hidden="true">04<span class="hiw-step__of">/05</span></span></span>
                 <span class="hiw-step__label">apply in minutes</span>
-              </button>
+              </span>
             </h3>
             <div class="hiw-step__detail"><div>
               <p>3 voice notes from your phone. under 5 minutes. from the bus if you want.</p>
@@ -410,10 +429,10 @@
                (message thread + pixel field components); a slightly wide frame on phones -->
           <li class="hiw-step" style="--hiw-media-ratio: 5 / 4">
             <h3 class="hiw-step__title">
-              <button class="hiw-step__btn" type="button">
-                <span class="hiw-step__num"><span class="sr-only">step </span>05</span>
+              <span class="hiw-step__head">
+                <span class="hiw-step__num"><span class="sr-only">step 5 of 5: </span><span aria-hidden="true">05<span class="hiw-step__of">/05</span></span></span>
                 <span class="hiw-step__label">hear back. always.</span>
-              </button>
+              </span>
             </h3>
             <div class="hiw-step__detail"><div>
               <p>within 7 days on every partner role. a real answer, never silence. if it's a no, you'll know why.</p>
@@ -441,7 +460,7 @@
         </div>
 
         <!-- animation panel — the script puts each step's animation in here when side by side,
-             and under its own step on phones -->
+             and under its own step in the phone carousel -->
         <div class="hiw-panel" aria-hidden="true"></div>
 
       </div>
@@ -806,7 +825,8 @@
   <!-- rough-notation 0.5.1 (MIT), vendored — see assets/vendor/README.md -->
   <script src="assets/vendor/rough-notation.iife.js"></script>
   <script src="js/sections/belief.js"></script>
-  <!-- how it works: scroll opens each step and swaps the placeholder -->
+  <!-- how it works: the shared playback clock (the animations below time themselves on it) -->
+  <script src="js/components/hiw-clock.js"></script>
   <!-- step 3 message thread: listens for the how it works events, so it loads first -->
   <script src="js/components/message-thread.js"></script>
   <script src="js/components/passport.js"></script>

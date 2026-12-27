@@ -49,7 +49,8 @@
   /* ---- settings ---- */
   --cv-ratio: .736;                 /* card width ÷ height (portrait, as the figma frame) */
   --cv-fill: .87;                   /* card height as a share of the frame's height (side by side) */
-  --cv-phone-w: 72%;                /* card width as a share of the text's width (phones) */
+  --cv-phone-w: calc(100% * var(--cv-ratio) / 1.3);   /* card width as a share of the text's width (phones): as tall as
+                                       the passport it turns into (--pp-ratio 1.3, passport.css), was 72% */
   --cv-pad-x: 13cqi;                /* card border ↔ content, left and right (the content sits centred top to bottom) */
   --cv-pad-y: 10cqi;                /* the least space above and below the content */
 

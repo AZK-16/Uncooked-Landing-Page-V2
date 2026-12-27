@@ -8,6 +8,8 @@
      hiw:play   → start from an empty card and reveal each message in turn
      hiw:pause  → stop: cancel pending messages and hide them again, so the
                   conversation replays next time its step comes round
+   the reveals are timed on the shared playback clock (js/components/hiw-clock.js),
+   so the pause button freezes them mid-conversation and play carries on.
    nothing loops; once the last message is in, everything stays.
    with reduced motion every message just shows.
    every child of the thread is revealed in order (bubbles, the recording
@@ -34,6 +36,7 @@
   /* the fade-in itself: --msg-enter-dur in the css */
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const clock = window.hiwClock;
   const timers = new WeakMap();
 
   const enterDur = thread =>
@@ -41,7 +44,7 @@
   const items = thread => [...thread.children].filter(el => !el.classList.contains('msg--carried'));
 
   function cancel(thread) {
-    (timers.get(thread) || []).forEach(clearTimeout);
+    (timers.get(thread) || []).forEach(id => clock.clearTimeout(id));
     timers.set(thread, []);
   }
 
@@ -62,7 +65,7 @@
     let t = (+thread.dataset.firstDelay || FIRST_DELAY) + (+thread.dataset.hold || 0);
     delete thread.dataset.hold;
     items(thread).forEach(m => {
-      pending.push(setTimeout(() => m.classList.add('is-shown'), t));
+      pending.push(clock.setTimeout(() => m.classList.add('is-shown'), t));
       const pause = m.dataset.pause ? +m.dataset.pause
         : Math.min(Math.max(PAUSE_BASE + m.textContent.trim().length * PAUSE_PER_CHAR, min), max);
       t += enter + pause;

@@ -14,8 +14,9 @@
         length (data-hold, js/components/message-thread.js)
    the card's border gradient is set to where the passport's had got to,
    so it carries on rather than restarting.
-   scroll back to step 02 mid-way and the passport opens out again; carry
-   on past step 03 and it fades out like any other step.
+   carry on past step 03 before the card takes over and it fades out like any
+   other step. its timings run on the shared playback clock
+   (js/components/hiw-clock.js), so the pause button freezes the hand-over.
    phones (each step has its own frame) and reduced motion: no hand-over.
 
    driven by the how it works controller (js/sections/how-it-works.js):
@@ -28,6 +29,7 @@
 
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const clock = window.hiwClock;   /* shared playback clock (js/components/hiw-clock.js): pauses with the section */
   const SIZE_VARS = ['--pp-w', '--pp-h', '--pp-dx', '--pp-dy'];
   const LEAVE_MS = 500;   // a little longer than the panel's cross-fade (--swap-dur in how-it-works.css)
 
@@ -50,22 +52,22 @@
 
   /* back to the open passport, instantly (it's hidden by now) */
   function reset(passport) {
-    clearTimeout(passport.ppTimer);
+    clock.clearTimeout(passport.ppTimer);
     passport.classList.remove('is-morphing', 'is-merged');
     SIZE_VARS.forEach(v => passport.style.removeProperty(v));
   }
 
   /* back to the open passport, animated: the shape opens out, then the contents return */
   function unmerge(passport) {
-    clearTimeout(passport.ppTimer);
+    clock.clearTimeout(passport.ppTimer);
     passport.classList.add('is-morphing');
     passport.classList.remove('is-merged');
     SIZE_VARS.forEach(v => passport.style.removeProperty(v));
-    passport.ppTimer = setTimeout(() => passport.classList.remove('is-morphing'), total(passport));
+    passport.ppTimer = clock.setTimeout(() => passport.classList.remove('is-morphing'), total(passport));
   }
 
   function stop(mine) {
-    clearTimeout(mine.timer);
+    clock.clearTimeout(mine.timer);
     if (mine.ro) mine.ro.disconnect();
     if (mine.thread) delete mine.thread.dataset.hold;
     if (h === mine) h = null;
@@ -79,7 +81,7 @@
     const length = total(passport);
     const mine = h = { slot, next, passport, card, thread, timer: 0, ro: null };
 
-    clearTimeout(passport.ppTimer);
+    clock.clearTimeout(passport.ppTimer);
     slot.classList.add('is-handing-over');
     next.classList.add('is-waiting');
     if (thread) thread.dataset.hold = length;   // read when the card plays, a moment from now
@@ -93,7 +95,7 @@
       const to = borderOf(card);
       if (from && to) to.currentTime = from.currentTime;   // the same keyframes and length, so the same angle
       if ('ResizeObserver' in window) { mine.ro = new ResizeObserver(() => fit(mine)); mine.ro.observe(card); }
-      mine.timer = setTimeout(() => swap(mine), length);
+      mine.timer = clock.setTimeout(() => swap(mine), length);
     });
   }
 
@@ -127,7 +129,7 @@
     const { slot, next, passport } = mine;
     next.classList.remove('is-waiting');
     slot.classList.remove('is-handing-over');
-    passport.ppTimer = setTimeout(() => { if (!slot.classList.contains('is-active')) reset(passport); }, LEAVE_MS);
+    passport.ppTimer = clock.setTimeout(() => { if (!slot.classList.contains('is-active')) reset(passport); }, LEAVE_MS);
   }
 
   document.addEventListener('hiw:pause', e => {

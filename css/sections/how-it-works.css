@@ -2,32 +2,33 @@
    how it works — one parent component (.hiw) made of:
      1. the step component (.hiw-step)    × 5 — number, heading, description, progress line
      2. the animation panel (.hiw-panel)  × 1 — shows the active step's animation
+     3. the pause / play button (.hiw-play, side by side), and the phone carousel's
+        previous / next arrows (.hiw-nav) and dots (.hiw-dots)
    content lives in index.html (one <li class="hiw-step"> per step, its animation
-   in a <template> inside it). behaviour: js/sections/how-it-works.js
+   in a <template> inside it). behaviour + step lengths: js/sections/how-it-works.js
 
-   side by side (≥721px, once the script is running): the stage pins while you
-   scroll, one step opens at a time and the panel swaps to match.
-   phone (≤720px) or no javascript: nothing pins, every step stays open.
-   on phones each step shows its own animation in a frame under its text.
+   side by side (≥721px, once the script is running): a self-playing demo. the steps
+   play in turn and loop; the active step is open, its progress line filling, and the
+   panel shows its animation. phone (≤720px): a carousel moved by previous / next
+   arrows, one whole step at a time, with dots. no javascript: every step stays open.
    ========================================================================= */
 
 /* ---------------------------------------------------------------------------
    settings — change these to tune the section
    --------------------------------------------------------------------------- */
 .hiw {
-  --step-scroll: 80svh;          /* scroll distance per step (side by side) */
   --step-gap: 22px;              /* space between steps (side by side) */
   --open-dur: .45s;              /* a step's description opening / closing */
   --open-ease: cubic-bezier(.3,.7,.2,1);
-  --swap-dur: .4s;               /* panel cross-fade between animations */
+  --swap-dur: .4s;               /* panel cross-fade between animations (side by side) */
+  --slide-dur: .5s;              /* one step fading into the next (phone carousel) */
+  --cta-gap: clamp(64px, 11vh, 112px);   /* "get seen" → the steps (tablet; desktop below) */
   --colour-dur: .3s;             /* number + heading turning dark / grey */
   --frame-bg: #dcdcdc;           /* animation frame behind every animation */
   --frame-scale: .9;             /* animation frame size: 1 = full size (now 10% smaller) */
   --frame-gap: clamp(28px, 3.5vw, 52px);   /* steps ↔ animation frame (side by side) */
 
-  /* gap above from the shared token; none below — our difference adds the gap there.
-     the script pulls the space the pinned stage leaves under the last step out of the flow,
-     so the gap is measured from the steps themselves */
+  /* gap above from the shared token; none below — our difference adds the gap there */
   padding: var(--section-gap) 0 0;
 }
 
@@ -54,7 +55,7 @@
 
 .hiw-cta { margin-top: 28px; }
 
-.hiw-track { position: relative; }
+.hiw-track { position: relative; margin-top: var(--cta-gap); }
 
 .hiw-stage .hiw-wrap {
   width: 100%;
@@ -116,18 +117,10 @@
   font-weight: 700;
 }
 
-/* the heading is a native button: it scrolls to its step */
-.hiw-step__btn {
+/* the heading: number + label (not clickable — the demo plays itself) */
+.hiw-step__head {
   display: block;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  letter-spacing: inherit;
-  text-align: left;
   color: var(--ink);
-  cursor: pointer;
   transition: color var(--colour-dur) ease;
 }
 
@@ -144,6 +137,7 @@
   color: var(--ink);
   transition: color var(--colour-dur) ease;
 }
+.hiw-step__of { display: none; }     /* "/05": the phone carousel's counter only (01/05) */
 
 /* description — 0fr ↔ 1fr, no hard-coded height */
 .hiw-step__detail {
@@ -251,8 +245,81 @@
    turning into the next reads as the same card */
 .hiw-panel .hiw-anim:has(> .msg-frame) { transform: none; }
 
-/* css animations inside a slot only run while it's the one on screen (never with reduced motion) */
+/* css animations inside a slot only run while its step is the active one… */
 .hiw-anim:not(.is-running) * { animation-play-state: paused !important; }
+/* …and the whole demo holds still while it's paused, off screen or in a hidden tab
+   (the id outranks the step 02 hand-over's own "keep running" rule, passport.css) */
+#how-it-works.is-held .hiw-anim,
+#how-it-works.is-held .hiw-anim * { animation-play-state: paused !important; }
+
+/* ---------------------------------------------------------------------------
+   pause / play — the playback control, side by side only (the phone carousel has
+   previous / next arrows instead, below). icon only, a 44px target round an 18px
+   icon, beside the muted line under the progress lines; the script keeps its
+   aria-label and tooltip saying what it will do
+   --------------------------------------------------------------------------- */
+.hiw-play {
+  --play-size: 44px;
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: var(--play-size);
+  height: var(--play-size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease;
+}
+.hiw-play[hidden] { display: none; }
+.hiw-play:hover { background: rgba(0, 0, 0, .05); color: var(--ink); }
+.hiw-play:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.hiw-play__icon {
+  display: block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hiw-play__tri { fill: currentColor; stroke-width: 1.4; }
+
+/* previous / next arrows — the phone carousel only (shown in the phone block below) */
+.hiw-nav { display: none; }
+.hiw-play__icon--play,
+.hiw-play.is-paused .hiw-play__icon--pause { display: none; }
+.hiw-play.is-paused .hiw-play__icon--play { display: block; }
+
+/* the tooltip: hover (with a mouse) and keyboard focus only; never takes the pointer */
+.hiw-play::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 50%;
+  translate: -50% 0;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .15s ease;
+}
+@media (hover: hover) { .hiw-play:hover::after { opacity: 1; transition-delay: .4s; } }
+.hiw-play:focus-visible::after { opacity: 1; }
+
+/* phone carousel dots — shown only there */
+.hiw-dots { display: none; }
 
 /* placeholder — a grey box with a label. swap the <template> contents for the real animation */
 .hiw-placeholder {
@@ -271,43 +338,48 @@
 /* ---------------------------------------------------------------------------
    side by side
    --------------------------------------------------------------------------- */
+@media (min-width: 1101px) {
+  .hiw { --cta-gap: clamp(68px, 7.5vh, 96px); }   /* desktop */
+}
+
 @media (min-width: 721px) {
   /* without the script: a plain open list, no panel */
-  .hiw:not(.is-ready) .hiw-track { margin-top: 64px; }
   .hiw:not(.is-ready) .hiw-stage .hiw-wrap { grid-template-columns: minmax(0, 1fr); }
 
-  /* with it: a tall track; the stage pins inside it while the 5 steps play out */
-  .hiw.is-ready .hiw-track {
-    height: calc((100svh - var(--nav-h)) + 4 * var(--step-scroll));
-  }
-  .hiw.is-ready .hiw-stage {
-    position: sticky;
-    top: var(--nav-h);
-    height: calc(100svh - var(--nav-h));
-    display: flex;
-    align-items: center;            /* centred on screen while pinned */
-    pointer-events: none;           /* its empty top overlaps the cta — let clicks through */
-  }
-  .hiw.is-ready .hiw-stage .hiw-wrap { pointer-events: auto; }
+  /* with it: the panel beside the steps */
   .hiw.is-ready .hiw-panel { display: block; }
 
   /* every step but the active one: grey and closed */
-  .hiw.is-ready .hiw-step:not(.is-active) :is(.hiw-step__btn, .hiw-step__num) { color: var(--ink-3); }
+  .hiw.is-ready .hiw-step:not(.is-active) :is(.hiw-step__head, .hiw-step__num) { color: var(--ink-3); }
   .hiw.is-ready .hiw-step:not(.is-active) .hiw-step__detail { grid-template-rows: 0fr; opacity: 0; }
+
+  /* a step's heading skips to it (the script makes it a button here) */
+  .hiw-step__head[role="button"] { cursor: pointer; border-radius: 6px; }
+  .hiw.is-ready .hiw-step:not(.is-active) .hiw-step__head[role="button"]:hover,
+  .hiw.is-ready .hiw-step:not(.is-active) .hiw-step__head[role="button"]:hover .hiw-step__num { color: var(--ink-2); }
+  .hiw-step__head[role="button"]:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+  /* pause / play: in the number column, level with the muted line under the steps
+     (its icon lines up with the step numbers above it; tooltip underneath) */
+  .hiw-list { position: relative; }
+  .hiw-play { left: -13px; bottom: calc((16.05px * 1.6 - var(--play-size)) / 2); }
 }
 
 /* the frame the script switches the layout on in: no transitions, so nothing visibly snaps shut */
 .hiw.is-settling * { transition: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
-  .hiw-step__detail, .hiw-panel .hiw-anim, .hiw-step__num, .hiw-step__btn { transition: none; }
+  .hiw-step__detail, .hiw-panel .hiw-anim, .hiw-step__num, .hiw-step__head,
+  .hiw-step, .hiw-dots > *, .hiw-play, .hiw-play::after, .hiw-nav__btn { transition: none; }
+  .hiw-panel .hiw-anim { transform: none; }   /* no slide up between steps */
 }
 
 /* ---------------------------------------------------------------------------
-   phone — a plain vertical list. each step: number, heading, description, animation
+   phone — a carousel moved by hand: one whole step at a time (counter + previous /
+   next arrows, heading, description, animation, dots). without the script: a plain list
    --------------------------------------------------------------------------- */
 @media (max-width: 720px) {
-  .hiw-track { margin-top: 44px; }
+  .hiw { --cta-gap: 44px; }
   .hiw-stage .hiw-wrap { grid-template-columns: 1fr; }
   .hiw-stage .hiw-wrap { padding-inline: clamp(26px, 7vw, 32px); }   /* steps sit further in from the screen edge (was the 20px page gutter) */
   .hiw-list { width: 100%; max-width: 450px; justify-self: center; }   /* on wider phones the steps form a centred column, as wide as their frames */
@@ -364,4 +436,82 @@
   .hiw-step__media .cv-card { width: var(--cv-phone-w); }
 
   .hiw-cta .btn { width: auto; max-width: none; }   /* "get seen" hugs its label, like the belief and closer ones */
+
+  /* ---- the carousel (with the script) ----
+     every step sits in the same grid cell, so the carousel is always as tall as its
+     tallest step: no jump in height as the steps change. the others are faded out but
+     still there for screen readers (they hold nothing focusable). in each step the
+     animation sits right under its text */
+  .hiw.is-ready .hiw-list { position: relative; }
+  .hiw.is-ready .hiw-steps { display: grid; gap: 0; touch-action: pan-y; }   /* sideways swipes change step (the script); up / down still scrolls */
+  .hiw.is-ready .hiw-step {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--slide-dur) ease;
+  }
+  .hiw.is-ready .hiw-step.is-active { opacity: 1; pointer-events: auto; }
+  .hiw.is-ready .hiw-step__num { display: block; width: fit-content; }   /* a block, so it starts at the very top, level with the pause button */
+  .hiw.is-ready .hiw-step__of { display: inline; }   /* 01/05 */
+  .hiw.is-ready .hiw-step__detail { padding-bottom: 14px; }   /* space between the text and the animation */
+  .hiw.is-ready .hiw-step__media { margin: 0; }               /* right under the text in every step (was centred in the space left) */
+
+  /* no autoplay here, so no pause button: previous / next arrows instead, at the right
+     of the counter row. each is a bordered pill the same height and border as the
+     counter badge (13px × 1.4 line + 4px padding + 1px border, top and bottom) */
+  .hiw-play { display: none; }
+  .hiw.is-ready .hiw-nav:not([hidden]) {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    right: 0;
+    display: flex;
+    gap: 8px;
+  }
+  .hiw-nav__btn {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: calc(13px * 1.4 + 10px);
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: border-color .15s ease, color .15s ease;
+  }
+  .hiw-nav__btn::before { content: ""; position: absolute; inset: -9px -4px; }   /* a 44px touch target round the 28px pill */
+  .hiw-nav__btn:hover { border-color: var(--ink-3); color: var(--ink); }
+  .hiw-nav__btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .hiw-nav__btn svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* five dots right under each step's animation (each step has its own row, built by
+     the script); the active one is black (was a longer pill) */
+  .hiw.is-ready .hiw-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 16px;          /* animation → dots (was 22px, under the tallest step only) */
+  }
+  .hiw-dots > span {
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--ink) 22%, transparent);
+    transition: background-color .3s ease;
+  }
+  .hiw-dots > span.is-active { background: var(--ink); }
 }

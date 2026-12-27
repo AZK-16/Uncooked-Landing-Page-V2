@@ -5,12 +5,13 @@
    driven by the how it works controller (js/sections/how-it-works.js):
      hiw:mount  → copy the passport in from step 02's template (one source
                   of markup) and show the cv
-     hiw:play   → start again from the cv; once it's on screen, hold, then
-                  turn it into the passport, which then stays
+     hiw:play   → start again from the cv; hold, then turn it into the
+                  passport, which then stays
      hiw:pause  → stop. once step 01 has faded out, go back to the cv, so
                   the sequence replays the next time step 01 comes round
-   it only runs while the cv is actually on screen (step 01 is the active
-   step even while the section is still below the fold).
+   its timings run on the shared playback clock (js/components/hiw-clock.js),
+   which only moves while the section is on screen and not paused, so the
+   pause button freezes the transformation and play carries on from there.
 
    going on to step 02 with the passport complete (side by side), the two
    passports are identical, so step 01 hands over in a single frame (no
@@ -21,11 +22,11 @@
    ============================================================ */
 
 (() => {
-  const VISIBLE_AT = .35;   // share of the cv's box on screen before it starts
   const LEAVE_MS   = 500;   // a little longer than the panel's cross-fade (--swap-dur in how-it-works.css)
   const SIZE_VARS  = ['--pp-w', '--pp-h', '--pp-dx', '--pp-dy'];
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const clock = window.hiwClock;
   const all = new Map();    // root element → its state
 
   const ms = (el, name) => parseFloat(getComputedStyle(el).getPropertyValue(name)) || 0;
@@ -41,7 +42,7 @@
 
   /* ---- states ---- */
   function clear(s) {
-    s.timers.forEach(clearTimeout);
+    s.timers.forEach(id => clock.clearTimeout(id));
     s.timers = [];
     s.flights.forEach(a => a.cancel());
     s.flights = [];
@@ -71,13 +72,13 @@
     setRoot(s, 'done');
   }
 
-  /* start (or keep waiting) — only while step 01 is playing and the cv is on screen */
+  /* start — once step 01 is playing (the clock holds it while the section is off screen or paused) */
   function update(s) {
     if (reduce.matches) { if (s.phase !== 'done') toDone(s); return; }
-    if (s.running && s.visible) {
+    if (s.running) {
       if (s.phase === 'idle') {
         s.phase = 'hold';
-        s.timers.push(setTimeout(() => morph(s), ms(s.root, '--cvm-hold')));
+        s.timers.push(clock.setTimeout(() => morph(s), ms(s.root, '--cvm-hold')));
       }
     } else if (s.phase === 'hold' || s.phase === 'morph') {
       toCv(s);   // interrupted: start again from the cv next time
@@ -154,7 +155,7 @@
       ms(root, '--cvm-fly-delay') + ms(root, '--cvm-fly-dur'),
       ms(root, '--cvm-reveal-delay') + ms(root, '--cvm-reveal-dur'),
     );
-    s.timers.push(setTimeout(() => toDone(s), end + 30));
+    s.timers.push(clock.setTimeout(() => toDone(s), end + 30));
   }
 
   /* ---- setup, once per cv ---- */
@@ -188,23 +189,13 @@
       root, passport, fly, flyImg, cvPhoto,
       cv: root.querySelector('.cv-card'),
       slot: root.closest('.hiw-anim'),
-      running: false, visible: false, phase: 'idle',
+      running: false, phase: 'idle',
       timers: [], flights: [], leave: 0,
     };
     all.set(root, s);
-    if (seen) seen.observe(root); else s.visible = true;
     if (reduce.matches) toDone(s); else toCv(s);
     return s;
   }
-
-  /* on screen? (and pause the border while it isn't) */
-  const seen = 'IntersectionObserver' in window ? new IntersectionObserver(entries => entries.forEach(e => {
-    const s = all.get(e.target);
-    if (!s) return;
-    s.visible = e.isIntersecting && e.intersectionRatio >= VISIBLE_AT;
-    s.root.classList.toggle('is-offscreen', !e.isIntersecting);
-    update(s);
-  }), { threshold: [0, VISIBLE_AT, 1] }) : null;
 
   const statesIn = e => (e.target.querySelectorAll ? [...e.target.querySelectorAll('[data-cv-morph]')] : [])
     .map(root => all.get(root) || setup(root)).filter(Boolean);
@@ -212,7 +203,7 @@
   document.addEventListener('hiw:mount', e => statesIn(e));
 
   document.addEventListener('hiw:play', e => statesIn(e).forEach(s => {
-    clearTimeout(s.leave);
+    clock.clearTimeout(s.leave);
     s.running = true;
     if (!reduce.matches) toCv(s);                  // every visit starts from the cv
     update(s);
@@ -220,7 +211,7 @@
 
   document.addEventListener('hiw:pause', e => statesIn(e).forEach(s => {
     s.running = false;
-    clearTimeout(s.leave);
+    clock.clearTimeout(s.leave);
     const slot = s.slot;
     const panel = slot && slot.parentElement;
     const next = panel && panel.classList.contains('hiw-panel') &&
@@ -241,7 +232,7 @@
     clear(s);
     if (s.phase === 'hold') s.phase = 'idle';
     /* let step 01 fade out as it is, then go back to the cv */
-    s.leave = setTimeout(() => { if (!s.running && !reduce.matches) toCv(s); }, LEAVE_MS);
+    s.leave = clock.setTimeout(() => { if (!s.running && !reduce.matches) toCv(s); }, LEAVE_MS);
   }));
 
   /* switching reduced motion on or off mid-way */

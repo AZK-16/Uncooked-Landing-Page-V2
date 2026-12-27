@@ -38,6 +38,7 @@
   const SEED          = 7;
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const clock = window.hiwClock;   /* shared playback clock (js/components/hiw-clock.js): pauses with the section */
   const timers = new WeakMap();
 
   /* small seeded random number generator (mulberry32) */
@@ -100,7 +101,7 @@
     field.innerHTML = html;
   }
 
-  function cancel(frame) { clearTimeout(timers.get(frame)); }
+  function cancel(frame) { clock.clearTimeout(timers.get(frame)); }
   function reset(frame) {
     cancel(frame);
     frame.classList.toggle('is-on', reduce.matches);
@@ -108,7 +109,7 @@
   function play(frame) {
     reset(frame);
     if (reduce.matches) return;
-    timers.set(frame, setTimeout(() => frame.classList.add('is-on'), SHRINK_DELAY));
+    timers.set(frame, clock.setTimeout(() => frame.classList.add('is-on'), SHRINK_DELAY));
   }
 
   /* rebuild when a frame changes size (resize, or moving between panel and phone frame) */
