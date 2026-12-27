@@ -3,7 +3,7 @@
    them out. the markup is built by js/components/feature-card.js from a
    content list (e.g. js/content/difference-cards.js): don't hand-write cards.
 
-   .feature-cards                the list: a row on desktop, a stack on tablet / phone
+   .feature-cards                the list: a row on desktop, a 2 × 2 grid on tablet, a stack on phone
    .feature-card                 one card: background, radius, shadow, hover
    .feature-card__copy           title + text (+ optional link); takes any spare
                                  height, so every image stays the same size
@@ -203,37 +203,26 @@
   .feature-card:hover { transform: none; }
 }
 
-/* ---------- tablet — four in a row no longer fit, so the cards stack:
-   wide cards, text left / image right ---------- */
+/* ---------- tablet — four in a row no longer fit, so a 2 × 2 grid of the same
+   vertical cards as desktop (text on top, image below). was one stacked column of
+   wide cards with text left / image right; that layout's image framing (the cards'
+   split: { … } in js/content/difference-cards.js) is no longer used. ---------- */
 @media (min-width: 721px) and (max-width: 1100px) {
-  .feature-card__img {
-    --fc-img-pos-now: var(--fc-img-pos-split, var(--fc-img-pos, 50% 50%));
-    --fc-img-zoom-now: var(--fc-img-zoom-split, var(--fc-img-zoom, 1));
-  }
   .feature-cards {
-    --fc-width: 100%;
-    --fc-row-max: 760px;
-    --fc-pad-x: 32px;
-    --fc-pad-y: 40px;
-    --fc-min-h: 320px;
+    --fc-gap: 24px;
+    --fc-max-w: 360px;                             /* widest a card gets */
+    --fc-row-max: calc(2 * var(--fc-max-w) + var(--fc-gap));
+    --fc-pad-x: 28px;
+    --fc-pad-y: 32px;
     --fc-lift: -8px;
-    --fc-title-size: clamp(21px, 2.7vw, 25px);
-    --fc-text-size: clamp(14.5px, 1.75vw, 16px);
-    --fc-media-ratio: auto;
-    --fc-media-min-h: 272px;
-    --fc-media-gap: 0px;
-    --fc-dither-edge: left;   /* text on the left, image on the right */
-    flex-direction: column;
-    align-items: center;
-  }
-  .feature-card {
+    --fc-title-size: clamp(20px, 2.4vw, 23px);
+    --fc-text-size: clamp(14px, 1.6vw, 15.5px);
     display: grid;
-    grid-template-columns: minmax(0, 1fr) var(--fc-split-media);
-    column-gap: var(--fc-split-gap);
-    padding-top: var(--fc-media-inset);
+    grid-template-columns: repeat(2, minmax(0, var(--fc-max-w)));
+    grid-auto-rows: 1fr;                           /* both rows the same height, so every image lines up */
+    justify-content: center;
   }
-  .feature-card__copy { padding-top: calc(var(--fc-pad-y) - var(--fc-media-inset)); }
-  .feature-card__media { margin: 0 calc(var(--fc-media-inset) - var(--fc-pad-x)) 0 0; }   /* image hugs the top, right and bottom edges */
+  .feature-card { width: auto; }                   /* fills its grid cell */
 }
 
 /* ---------- phone — single column, image as a wide band ---------- */
