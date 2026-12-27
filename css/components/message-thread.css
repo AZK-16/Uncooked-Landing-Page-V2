@@ -53,7 +53,7 @@
   --msg-border-5: #FCCBA9;          /* peach */
   --msg-border-angle: 135deg;       /* starting direction of the gradient */
   --msg-border-w: 6px;              /* border thickness (was 4px, first 3px) */
-  --msg-border-dur: 14s;            /* one slow turn of the gradient round the card */
+  --msg-border-dur: 18s;            /* one slow turn of the gradient round the card (was 14s) */
   --msg-radius: 24px;               /* card corners */
   --msg-card-bg: #FFFFFF;
   --msg-shadow: 0 22px 44px -22px rgba(23, 23, 24, .22), 0 4px 14px -6px rgba(23, 23, 24, .06);

@@ -58,8 +58,8 @@
   --px-3: #C8BCD5;                  /* lavender */
   --px-4: #E7B5B2;                  /* dusty rose */
   --px-5: #FCCBA9;                  /* peach */
-  --px-flow-dur: 10s;               /* one full turn of the colours round the card, border and pixels together
-                                       (the other cards' borders take 14s: --msg-border-dur) */
+  --px-flow-dur: 14s;               /* one full turn of the colours round the card, border and pixels together
+                                       (was 10s; the other cards' borders take 18s: --msg-border-dur) */
   --px-field-gradient: conic-gradient(from var(--px-angle) at 50% 50%,
     var(--px-1) 0%, var(--px-2) 12.5%, var(--px-3) 25%, var(--px-4) 37.5%, var(--px-5) 50%,
     var(--px-4) 62.5%, var(--px-3) 75%, var(--px-2) 87.5%, var(--px-1) 100%);
