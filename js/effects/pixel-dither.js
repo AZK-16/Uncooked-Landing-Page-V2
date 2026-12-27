@@ -16,13 +16,18 @@
 'use strict';
 
 /* ---------- settings: "uncooked pixel-dither edge" (from the playground) ---------- */
+/* shape 'rounded' = squares with slightly rounded corners (ROUNDED_CORNER below); it behaves like
+   'circle' everywhere (was 'circle'), each square holding the same area a circle would */
 const CARD_SETTINGS = Object.freeze({
-  shape: 'circle', pixelSize: 3.75, spacing: 2.75, sizeVar: 28,
+  shape: 'rounded', pixelSize: 2.8, spacing: 2.05, sizeVar: 28,   /* pixel size + gap, in px (was 3.75 / 2.75) */
   method: 'bayer', distribution: 'mixed', density: 50, clustering: 14, randomness: 27,
   detached: 6, scale: 200, seed: 2207,
   placement: 'inside', depth: 81, softness: 61, irregularity: 4, opacity: 100,
   fill: 'photo', dither: true,
 });
+
+/* corner radius of a 'rounded' pixel, as a share of its width (.12 = 12%) */
+const ROUNDED_CORNER = 0.12;
 
 /* ---------- hover motion ----------
    while a card is hovered, a slow, low-amplitude wave travels along the dither
@@ -242,12 +247,12 @@ function render(T, force) {
   const buckets = Array.from({ length: NB }, () => new Path2D()), holePath = new Path2D();
   const holeRects = [];
   let nPath = 0, nHolePath = 0;
-  // round = always draw circles / diamonds as shapes, even tiny ones (hover motion)
+  // round = always draw circles / rounded squares / diamonds as shapes, even tiny ones (hover motion)
   const addDot = (cu, ce, s, rr, a, hole, round) => {
     if (s < 0.35) return;
     const A255 = Math.round(a * 255);
     const put = (u0, u1, e0, e1) => hole ? holeRects.push([u0, u1, e0, e1]) : rect(u0, u1, e0, e1, A255);
-    if (shape === 'square' || (!round && (shape === 'circle' || shape === 'diamond') && s < 1.6)) {
+    if (shape === 'square' || (!round && (shape === 'circle' || shape === 'rounded' || shape === 'diamond') && s < 1.6)) {
       const si = Math.max(1, Math.floor(s + rr)), x = Math.round(cu - si / 2), y = Math.round(ce - si / 2);
       put(x, x + si, y, y + si);
     } else if (shape === 'cross') {
@@ -260,6 +265,14 @@ function render(T, force) {
       const p = hole ? holePath : buckets[clamp(Math.round(a * (NB - 1)), 0, NB - 1)];
       const [X, Y] = mapPt(cu, ce);
       if (shape === 'circle') { const r = s / 2; p.moveTo(X + r, Y); p.arc(X, Y, r, 0, TAU); }
+      else if (shape === 'rounded') {
+        // clockwise, like the circles, so overlapping pixels merge (nonzero fill)
+        const h = s / 2, r = s * ROUNDED_CORNER, x0 = X - h, y0 = Y - h, x1 = X + h, y1 = Y + h;
+        p.moveTo(x0 + r, y0);
+        p.arcTo(x1, y0, x1, y1, r); p.arcTo(x1, y1, x0, y1, r);
+        p.arcTo(x0, y1, x0, y0, r); p.arcTo(x0, y0, x1, y0, r);
+        p.closePath();
+      }
       else { const hh = s / 2; p.moveTo(X, Y - hh); p.lineTo(X + hh, Y); p.lineTo(X, Y + hh); p.lineTo(X - hh, Y); p.closePath(); }
       if (hole) nHolePath++; else nPath++;
     }
@@ -277,8 +290,12 @@ function render(T, force) {
     const gam = Math.pow(4, (0.5 - st.density / 100) * 2);
     const kGain = 1 + 9 * Math.pow(1 - st.softness / 100, 2);
     const gain = x => x < 0.5 ? 0.5 * Math.pow(2 * x, kGain) : 1 - 0.5 * Math.pow(2 - 2 * x, kGain);
-    const fullK = { square: 1, circle: 1.42, diamond: 2, cross: 1.25 }[shape];
-    const areaK = { square: 1, circle: 1.128, diamond: 1.414, cross: 1.342 }[shape];
+    // fullK: how wide a pixel must be to fill its cell; areaK: width for the same area as a square.
+    // a rounded square fills its cell once its corners meet (≈1.08 at 12% corners) and loses only its
+    // corners' area, so for a given tone it covers the same area a circle did
+    const rK = ROUNDED_CORNER;
+    const fullK = { square: 1, circle: 1.42, rounded: 1 / (1 - rK * (2 - Math.SQRT2)), diamond: 2, cross: 1.25 }[shape];
+    const areaK = { square: 1, circle: 1.128, rounded: 1 / Math.sqrt(1 - (4 - Math.PI) * rK * rK), diamond: 1.414, cross: 1.342 }[shape];
     const fBase = Math.min(1, Math.pow(sizeD / (pd * areaK), 2));
     const eN = new Float32Array(nI), ew = 90 * sc, wf = 1 / (28 * sc);
     for (let i = 0; i < nI; i++) eN[i] = fbm1(((i + 0.5) * Pe) / ew, seed + 101);
@@ -302,7 +319,7 @@ function render(T, force) {
     // overlapping circles instead of square tiles, and the first rows of the solid side are
     // overlapping circles too, so every gap is rounded and the dots merge into the photo without
     // a seam. k = 0 uses the still path below.
-    const animRound = mk > 0 && (shape === 'circle' || shape === 'diamond');
+    const animRound = mk > 0 && (shape === 'circle' || shape === 'rounded' || shape === 'diamond');
     const soft = Math.max(1e-3, 0.14 * Math.min(1, mk * 3));   // how gradually a dot appears
     const COVER = pd * fullK * 1.06;                              // a circle this wide fills its whole cell
     const rim = (2.2 * Pe) / depth;                               // solid-side rows drawn as circles
