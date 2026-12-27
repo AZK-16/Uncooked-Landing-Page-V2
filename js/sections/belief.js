@@ -44,10 +44,22 @@
   const stuckTop = () => parseFloat(getComputedStyle(stage).top) || 0;
   const travel   = () => Math.max(section.offsetHeight - stage.offsetHeight, 1);
 
-  /* the reveal finishes part-way down the section; the rest is the flip */
-  const REVEAL_END = 0.70;
-  const FLIP_AT    = 0.76;
-  const FLIP_BACK  = 0.72;   /* hysteresis, so the cross-fade can't flicker */
+  /* the reveal finishes part-way down the section; the rest is the flip.
+     the split comes from --reveal-scroll / --flip-scroll in css/sections/belief.css,
+     so shortening either one moves the flip with it (was fixed at .70 / .76 / .72,
+     tuned for 200svh + 90svh). the offsets are fractions of the whole scroll. */
+  let REVEAL_END = 0.70, FLIP_AT = 0.76, FLIP_BACK = 0.72;
+  function readSplit() {
+    const cs = getComputedStyle(section);
+    const r = parseFloat(cs.getPropertyValue('--reveal-scroll'));
+    const f = parseFloat(cs.getPropertyValue('--flip-scroll'));
+    if (!(r >= 0 && f > 0)) return;            /* both are svh: the units cancel */
+    const split = r / (r + f);
+    REVEAL_END = split + .01;
+    FLIP_AT    = split + .07;
+    FLIP_BACK  = split + .03;                  /* hysteresis, so the cross-fade can't flicker */
+  }
+  readSplit();
   let flipped = false;
 
   function update() {
@@ -73,7 +85,7 @@
   };
 
   addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', onScroll);
+  addEventListener('resize', () => { readSplit(); onScroll(); });   /* the split differs on phones */
   update();
 })();
 

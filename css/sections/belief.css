@@ -5,7 +5,7 @@
    ============================================================ */
 
 .belief {
-  --reveal-scroll: 200svh;   /* scroll spent darkening-in the copy */
+  --reveal-scroll: 80svh;    /* scroll spent on the dark phase before it flips (was 200svh, when the copy faded in) */
   --flip-scroll:    90svh;   /* scroll spent on the light-mode answer */
   --belief-bg:   #171717;    /* dark, but short of stark black (was #1f1f1f) */
   --belief-text: #d9d7d4;   /* soft off-white, easier on the eye (was #f2f0ed) */
@@ -380,10 +380,11 @@
 
 .belief-cta { margin-top: 34px; }   /* was 32px */
 
-.belief-right .w {
-  opacity: .07;              /* starting state: barely there — keep in step with DIM in js/sections/belief.js */
-  will-change: opacity;
-}
+/* no scroll-driven fade at any width (was desktop/tablet only: words started at .07 and lit up
+   left to right as you scrolled). the copy is fully shown straight away, as on phones; the
+   section still sticks and flips from dark to light. js/sections/belief.js still sets each
+   word's opacity while scrolling, which is what times the red circles/underline being drawn. */
+.belief-right .w { opacity: 1 !important; }
 @media (prefers-reduced-motion: reduce) {
   .belief-right .w { opacity: 1 !important; }
   .belief, .belief-phase, .belief-stage::before { transition: none; }

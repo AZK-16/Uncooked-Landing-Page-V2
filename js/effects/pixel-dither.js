@@ -19,7 +19,7 @@
 /* shape 'rounded' = squares with slightly rounded corners (ROUNDED_CORNER below); it behaves like
    'circle' everywhere (was 'circle'), each square holding the same area a circle would */
 const CARD_SETTINGS = Object.freeze({
-  shape: 'rounded', pixelSize: 2.8, spacing: 2.05, sizeVar: 28,   /* pixel size + gap, in px (was 3.75 / 2.75) */
+  shape: 'rounded', pixelSize: 3.1, spacing: 2.25, sizeVar: 28,   /* pixel size + gap, in px (was 2.8 / 2.05; before that 3.75 / 2.75) */
   method: 'bayer', distribution: 'mixed', density: 50, clustering: 14, randomness: 27,
   detached: 6, scale: 200, seed: 2207,
   placement: 'inside', depth: 81, softness: 61, irregularity: 4, opacity: 100,

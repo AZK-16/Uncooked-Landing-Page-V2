@@ -136,15 +136,27 @@ a.navbar__link:hover { color: var(--nav-text); background: var(--nav-hover); }
 span.navbar__link { cursor: default; }        /* a placeholder: no destination yet, so no hover or pointer */
 .navbar__ext { display: none; opacity: .7; }  /* labs' "opens elsewhere" icon: phone panel only */
 
+/* "for startups": red rounded rectangle + white rounded square with a red → (after the "get seen" button's look).
+   size: --nav-cta-icon, --nav-cta-inset, --nav-cta-pad-y and --nav-cta-pad-l; the button's height is the square + pad-y on each side.
+   set to keep the old black button's footprint: ~129.5 × 38px on desktop, × 40px on phones */
 .navbar__cta {
+  --nav-cta-icon: 28px;              /* the white square */
+  --nav-cta-inset: 5px;                /* square ↔ the button's right edge */
+  --nav-cta-pad-y: 5px;                /* space above and below the square */
+  --nav-cta-pad-l: 14px;               /* space before the label */
+  --nav-cta-radius: 10px;              /* the button's corners: rounded rectangle, nests inside the bar's 18px corners */
   flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 9px 16px;
-  border: 1px solid var(--ink);
-  border-radius: 10px;                 /* nests inside the bar's 18px corners */
-  background: var(--ink);
+  gap: 8px;
+  padding: var(--nav-cta-pad-y) var(--nav-cta-inset) var(--nav-cta-pad-y) var(--nav-cta-pad-l);
+  border: 0;
+  border-radius: var(--nav-cta-radius);
+  background: linear-gradient(180deg, var(--accent-light), var(--accent));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, .22),   /* thin light rim */
+    inset 0 1px 0 rgba(255, 255, 255, .18),     /* top edge highlight */
+    0 6px 16px -8px var(--accent-shadow);       /* soft red glow underneath */
   color: var(--surface);
   font-size: 14px;
   font-weight: 700;
@@ -153,10 +165,20 @@ span.navbar__link { cursor: default; }        /* a placeholder: no destination y
   transition: opacity .15s ease, transform .15s ease;
 }
 span.navbar__cta { cursor: default; }
-a.navbar__cta:hover { opacity: .88; }
+a.navbar__cta:hover { opacity: .92; }
 a.navbar__cta:active { transform: translateY(1px); }
-.navbar__arrow { transition: transform .15s ease; }
-a.navbar__cta:hover .navbar__arrow { transform: translateX(3px); }
+.navbar__arrow {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--nav-cta-icon);
+  height: var(--nav-cta-icon);
+  border-radius: calc(var(--nav-cta-radius) - var(--nav-cta-inset));   /* rounded square, its corners follow the button's (was a circle) */
+  background: var(--surface);
+  color: var(--accent);
+}
+.navbar__arrow svg { display: block; width: 50%; height: 50%; transition: transform .15s ease; }
+a.navbar__cta:hover .navbar__arrow svg { transform: translateX(2px); }
 
 /* hamburger: phones only */
 .navbar__toggle {
@@ -200,7 +222,7 @@ a.navbar__cta:hover .navbar__arrow { transform: translateX(3px); }
   }
   .navbar__divider { display: none; }
   .navbar__badge { align-self: flex-start; margin-top: 4px; }
-  .navbar__cta { order: 1; margin-left: auto; height: 40px; padding: 0 16px; box-sizing: border-box; }
+  .navbar__cta { --nav-cta-icon: 30px; --nav-cta-pad-l: 12px; order: 1; margin-left: auto; }   /* 40px tall */
   .navbar__toggle { order: 2; display: inline-grid; }
 
   /* the panel: collapsed = hidden from sight, focus and screen readers (visibility) */
@@ -249,7 +271,7 @@ a.navbar__cta:hover .navbar__arrow { transform: translateX(3px); }
   .navbar__mark { height: 22px; }
   .navbar__name { font-size: 14px; }
   .navbar__badge { font-size: 7.5px; padding: 2px 5px; margin-top: 3px; }
-  .navbar__cta { height: 34px; padding: 0 10px; font-size: 12px; gap: 4px; }
+  .navbar__cta { --nav-cta-icon: 24px; --nav-cta-inset: 4px; --nav-cta-pad-l: 6px; font-size: 12px; gap: 4px; }   /* 34px tall */
   .navbar__toggle { width: 34px; height: 34px; }
   .navbar__toggle svg { width: 18px; height: 18px; }
   .navbar__links { margin: 0 -6px 0 -11px; }
