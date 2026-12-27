@@ -132,7 +132,7 @@
   border: var(--msg-border-w) solid transparent;
   background:
     linear-gradient(var(--msg-card-bg), var(--msg-card-bg)) padding-box,
-    linear-gradient(var(--msg-angle), var(--msg-border-1), var(--msg-border-2), var(--msg-border-3), var(--msg-border-4))
+    linear-gradient(var(--msg-angle), var(--msg-border-1), var(--msg-border-2), var(--msg-border-3), var(--msg-border-4), var(--msg-border-5))
       var(--pp-half) 0 / 200% 100% border-box;
   animation: msg-border var(--msg-border-dur) linear infinite;   /* the card's keyframes (message-thread.css) */
 }
@@ -225,7 +225,7 @@
   border-radius: var(--pp-links-r);
   background:
     linear-gradient(var(--msg-card-bg), var(--msg-card-bg)) padding-box,
-    linear-gradient(var(--msg-border-angle), var(--msg-border-1), var(--msg-border-2), var(--msg-border-3), var(--msg-border-4)) border-box;
+    linear-gradient(var(--msg-border-angle), var(--msg-border-1), var(--msg-border-2), var(--msg-border-3), var(--msg-border-4), var(--msg-border-5)) border-box;
 }
 .passport__links-title {
   margin: 0 0 .3cqi;

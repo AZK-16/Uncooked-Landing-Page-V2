@@ -15,14 +15,20 @@
    frame's edge, so the field reads as a rectangle round the card. none sit
    under the card.
 
-   colour: every pixel is a window onto one conic gradient the size of the
-   field, centred on the card, through the four colours below. the gradient
-   turns slowly (the same trick as the card's animated border), so the colours
-   flow round the card. at rest it puts blue / lilac on the left, pink top
-   right, peach bottom right.
+   colour: one colour field for the whole frame. the card's border and every
+   pixel are windows onto the same conic gradient, centred on the frame (the
+   card sits dead centre, so on the card too), through the four colours below.
+   a conic gradient's colour depends only on the direction from its centre, so
+   a stretch of border and the pixels just outside it always show the same
+   colour, at any frame size. one animated angle (--px-angle, on the frame,
+   inherited by the card and the pixels) turns it, so the colours flow round
+   the border and the pixels together, in step. at rest: sky blue top left,
+   peach bottom right, the colours between running both ways round. this replaces the
+   card's usual border animation (message-thread.css) in step 05 only.
 
-   motion, once the pixels are in: the colour flow, plus each pixel drifting a
-   couple of px and softly dimming, every one on its own timing. it all pauses
+   motion: the colour flow (from the start, like the other cards' borders), and
+   once the pixels are in, each pixel drifting a couple of px and softly
+   dimming, every one on its own timing. it all pauses
    when step 05 isn't the active step (how-it-works.css), when the frame is off
    screen, and with the pause control; reduced motion keeps it still.
 
@@ -31,7 +37,7 @@
    messages while the pixels appear. phones show the final state.
    ========================================================================= */
 
-/* the angle the pixels' shared gradient starts from; animated on the field and inherited by every pixel */
+/* the angle the shared colour field starts from; animated on the frame and inherited by the card and every pixel */
 @property --px-angle {
   syntax: "<angle>";
   inherits: true;
@@ -43,24 +49,43 @@
   --msg-celebrate-w: 78%;           /* card width once shortened (of the frame) */
   --celebrate-dur: 650ms;           /* the card shrinking to its short size */
   --celebrate-ease: cubic-bezier(.3, .7, .2, 1);
+  /* the shared colour field (card border + pixels). dawn blue palette, same colours as the
+     other cards' borders (message-thread.css) */
+  /* dusk palette, same five colours as the other cards' borders (message-thread.css).
+     round the circle: 1 → 5 (top left → bottom right) and back again, so it loops without a seam */
+  --px-1: #83B1D8;                  /* sky blue */
+  --px-2: #A1B6D0;                  /* powder blue */
+  --px-3: #C8BCD5;                  /* lavender */
+  --px-4: #E7B5B2;                  /* dusty rose */
+  --px-5: #FCCBA9;                  /* peach */
+  --px-flow-dur: 10s;               /* one full turn of the colours round the card, border and pixels together
+                                       (the other cards' borders take 14s: --msg-border-dur) */
+  --px-field-gradient: conic-gradient(from var(--px-angle) at 50% 50%,
+    var(--px-1) 0%, var(--px-2) 12.5%, var(--px-3) 25%, var(--px-4) 37.5%, var(--px-5) 50%,
+    var(--px-4) 62.5%, var(--px-3) 75%, var(--px-2) 87.5%, var(--px-1) 100%);
 
+  --px-angle: 315deg;               /* the resting angle (matches @property above) */
   position: relative;
+  animation: px-flow var(--px-flow-dur) linear infinite;   /* the one clock for every colour in the frame */
+}
+
+/* the card's border: its slice of the colour field. the card is centred in the frame, so a
+   gradient centred on the card is centred on the frame, the same as the pixels' */
+.msg-frame--celebrate .msg-card {
+  background:
+    linear-gradient(var(--msg-card-bg), var(--msg-card-bg)) padding-box,
+    var(--px-field-gradient) border-box;
+  animation: none;                  /* the frame's flow drives it instead */
 }
 
 .px-field {
   /* ---- settings ---- */
-  --px-tl: #BCC8FF;                 /* top left: periwinkle blue */
-  --px-tr: #EEC2F0;                 /* top right: lilac pink */
-  --px-br: #FFDCAE;                 /* bottom right: peach / pale yellow */
-  --px-bl: #AFD5FF;                 /* bottom left: sky blue */
   --px-in-dur: 450ms;               /* each pixel fading in (staggered outwards from the card) */
-  --px-flow-dur: 10s;               /* one full turn of the colours round the card (was 14s; 12–16s reads calmer) */
   --px-drift: 3.5px;                /* how far pixels drift: each goes .5–1.5× this, so about 2–5px (was 2px) */
   --px-fade: .65;                   /* how much each pixel dims at its faintest (0 = never, 1 = fully; was .45) */
   /* each pixel's drift / dim timings vary between the min and max in js/components/pixel-field.js,
      as do density and size */
 
-  --px-angle: 315deg;               /* the resting angle (matches @property above) */
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -71,11 +96,8 @@
   left: var(--x);
   top: var(--y);
   border-radius: 1.5px;
-  /* this pixel's slice of the field-wide gradient (--fw / --fh: the field's size, set by the script) */
-  background:
-    conic-gradient(from var(--px-angle) at 50% 50%,
-      var(--px-tl) 0%, var(--px-tr) 25%, var(--px-br) 50%, var(--px-bl) 75%, var(--px-tl) 100%)
-    calc(-1 * var(--x)) calc(-1 * var(--y)) / var(--fw) var(--fh) no-repeat;
+  /* this pixel's slice of the frame-wide colour field (--fw / --fh: the field's size, set by the script) */
+  background: var(--px-field-gradient) calc(-1 * var(--x)) calc(-1 * var(--y)) / var(--fw) var(--fh) no-repeat;
   opacity: 0;
   transform: scale(.4);
   transition:
@@ -86,10 +108,7 @@
 
 /* the living texture. each animation starts once the pixel has faded in, from exactly where it
    rests, so nothing jumps. drift uses `translate` and the dimming `opacity`, which keeps them
-   apart from the entrance's `transform` */
-.msg-frame--celebrate.is-on .px-field {
-  animation: px-flow var(--px-flow-dur) linear calc(var(--px-in-dur) + 600ms) infinite;
-}
+   apart from the entrance's `transform`. (the colour flow is the frame's: see above) */
 .msg-frame--celebrate.is-on .px-field > i {
   --px-settled: calc(var(--d, 0ms) + var(--px-in-dur));
   animation:
@@ -107,10 +126,9 @@
   to { opacity: calc(var(--a) * (1 - var(--px-fade))); }
 }
 
-/* held still: off screen, or paused with the control (the card's border too) */
-.msg-frame--celebrate:is(.is-offscreen, .is-paused) .px-field,
-.msg-frame--celebrate:is(.is-offscreen, .is-paused) .px-field > i,
-.msg-frame--celebrate.is-paused .msg-card { animation-play-state: paused; }
+/* held still: off screen, or paused with the control (the colour flow, border and pixels, too) */
+.msg-frame--celebrate:is(.is-offscreen, .is-paused),
+.msg-frame--celebrate:is(.is-offscreen, .is-paused) .px-field > i { animation-play-state: paused; }
 
 /* the shortened card: centred, narrower, as tall as its messages */
 .msg-frame--celebrate .msg-card {
@@ -165,7 +183,7 @@
 @media (prefers-reduced-motion: reduce) {
   .msg-frame--celebrate .msg-card,
   .px-field > i { transition: none; }
-  .msg-frame--celebrate.is-on .px-field,
+  .msg-frame--celebrate,
   .msg-frame--celebrate.is-on .px-field > i { animation: none; }
   .px-toggle { display: none; }
 }

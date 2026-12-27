@@ -80,7 +80,7 @@
   border-radius: var(--msg-radius);
   background:
     linear-gradient(var(--cv-bg), var(--cv-bg)) padding-box,
-    linear-gradient(var(--msg-angle), var(--msg-border-1), var(--msg-border-2), var(--msg-border-3), var(--msg-border-4)) border-box;
+    linear-gradient(var(--msg-angle), var(--msg-border-1), var(--msg-border-2), var(--msg-border-3), var(--msg-border-4), var(--msg-border-5)) border-box;
   box-shadow: var(--msg-shadow);
   animation: msg-border var(--msg-border-dur) linear infinite;   /* the card's keyframes (message-thread.css) */
 }

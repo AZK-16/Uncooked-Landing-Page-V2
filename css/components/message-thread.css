@@ -43,10 +43,14 @@
 .passport,
 .cv-card {
   /* ---- settings ---- */
-  --msg-border-1: #D5E2F6;          /* ice blue */
-  --msg-border-2: #DDD9EE;          /* soft lilac */
-  --msg-border-3: #DFE0E3;          /* mist grey */
-  --msg-border-4: #EBCFC8;          /* muted blush */
+  /* dusk palette, spread evenly along the gradient (step 05's colour field uses the same five:
+     css/components/pixel-field.css). was #5F7F9D, #8897B0, #B6A5B8, #E7B5B2, #FCCBA9;
+     before that dawn blue #7AA5FF, #B6A1FF, #FFC58A */
+  --msg-border-1: #83B1D8;          /* sky blue */
+  --msg-border-2: #A1B6D0;          /* powder blue */
+  --msg-border-3: #C8BCD5;          /* lavender */
+  --msg-border-4: #E7B5B2;          /* dusty rose */
+  --msg-border-5: #FCCBA9;          /* peach */
   --msg-border-angle: 135deg;       /* starting direction of the gradient */
   --msg-border-w: 6px;              /* border thickness (was 4px, first 3px) */
   --msg-border-dur: 14s;            /* one slow turn of the gradient round the card */
@@ -92,7 +96,7 @@
   border-radius: var(--msg-radius);
   background:
     linear-gradient(var(--msg-card-bg), var(--msg-card-bg)) padding-box,
-    linear-gradient(var(--msg-angle), var(--msg-border-1), var(--msg-border-2), var(--msg-border-3), var(--msg-border-4)) border-box;
+    linear-gradient(var(--msg-angle), var(--msg-border-1), var(--msg-border-2), var(--msg-border-3), var(--msg-border-4), var(--msg-border-5)) border-box;
   box-shadow: var(--msg-shadow);
   animation: msg-border var(--msg-border-dur) linear infinite;
 }
