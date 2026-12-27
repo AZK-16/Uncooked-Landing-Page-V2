@@ -3,7 +3,7 @@
    them out. the markup is built by js/components/feature-card.js from a
    content list (e.g. js/content/difference-cards.js): don't hand-write cards.
 
-   .feature-cards                the list: a row on desktop, a 2 × 2 grid on tablet, a stack on phone
+   .feature-cards                the list: a row on desktop, a 2 × 2 grid on tablet, a stack of horizontal cards on phone
    .feature-card                 one card: background, radius, shadow, hover
    .feature-card__copy           title + text (+ optional link); takes any spare
                                  height, so every image stays the same size
@@ -205,8 +205,8 @@
 
 /* ---------- tablet — four in a row no longer fit, so a 2 × 2 grid of the same
    vertical cards as desktop (text on top, image below). was one stacked column of
-   wide cards with text left / image right; that layout's image framing (the cards'
-   split: { … } in js/content/difference-cards.js) is no longer used. ---------- */
+   wide cards with text left / image right — that layout is now the phone one, below,
+   and the cards' split: { … } framing applies there only. ---------- */
 @media (min-width: 721px) and (max-width: 1100px) {
   .feature-cards {
     --fc-gap: 24px;
@@ -225,19 +225,45 @@
   .feature-card { width: auto; }                   /* fills its grid cell */
 }
 
-/* ---------- phone — single column, image as a wide band ---------- */
+/* ---------- phone — single column of horizontal cards: text left, image right
+   (was vertical cards with the image as a wide band below the text). the image
+   hugs the card's top, right and bottom edges and dissolves on its left edge;
+   each card's split: { … } framing in js/content/difference-cards.js applies. ---------- */
 @media (max-width: 720px) {
+  .feature-card__img {
+    --fc-img-pos-now: var(--fc-img-pos-split, var(--fc-img-pos, 50% 50%));
+    --fc-img-zoom-now: var(--fc-img-zoom-split, var(--fc-img-zoom, 1));
+  }
   .feature-cards {
-    --fc-width: min(440px, 100%);
-    --fc-gap: 20px;
-    --fc-pad-x: 24px;
-    --fc-min-h: 220px;
+    --fc-width: min(560px, 100%);
+    --fc-gap: 16px;
+    --fc-pad-x: 20px;
+    --fc-pad-y: 24px;
+    --fc-min-h: 210px;
     --fc-lift: -6px;
+    --fc-title-size: 18px;
+    --fc-text-size: 13.5px;
+    --fc-text-gap: 10px;
     --fc-media-ratio: auto;
-    --fc-media-min-h: 280px;   /* taller image on phones (was 200px) */
-    --fc-media-gap: 36px;      /* more room between text and image (was 20px) */
-    --fc-dither-depth: 48px;   /* shorter transition on the short phone image (default 81px, js/effects/pixel-dither.js) */
+    --fc-media-min-h: 0px;
+    --fc-media-gap: 0px;
+    --fc-split-media: 50%;     /* image column — half the card (was 40%) */
+    --fc-split-gap: 12px;      /* text ↔ image (was 16px) */
+    --fc-dither-edge: left;    /* text on the left, image on the right */
+    --fc-dither-depth: 40px;   /* shorter transition on the narrow phone image (default 81px, js/effects/pixel-dither.js) */
     flex-direction: column;
     align-items: center;
   }
+  .feature-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--fc-split-media);
+    column-gap: var(--fc-split-gap);
+    padding-top: var(--fc-media-inset);
+  }
+  .feature-card__copy { padding-block: calc(var(--fc-pad-y) - var(--fc-media-inset)) var(--fc-pad-y); }
+  .feature-card__media { margin: 0 calc(var(--fc-media-inset) - var(--fc-pad-x)) 0 0; }   /* image hugs the top, right and bottom edges */
+}
+/* small phones: a little less image, so the text column stays readable */
+@media (max-width: 420px) {
+  .feature-cards { --fc-split-media: 44%; }
 }
