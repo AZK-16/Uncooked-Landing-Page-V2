@@ -20,9 +20,9 @@
 
 .scene-fireflies {
   /* ---- settings ---- */
-  --ff-core: #FFF4C8;               /* the bright centre: warm white */
-  --ff-mid: #FFD45E;                /* round it: firefly yellow */
-  --ff-halo: #FFA62B;               /* the outer bloom: yellow-orange */
+  --ff-core: #FDFCE2;               /* the bright centre: soft white (was #FBFFE6; first warm white #FFF4C8) */
+  --ff-mid: #F8E466;                /* round it: clear yellow (was lemon #F4EC6B; first firefly yellow #FFD45E) */
+  --ff-halo: #E6CB45;               /* the outer bloom: yellow (was cool yellow #D6D24E; first yellow-orange #FFA62B) */
   --ff-glow: 1;                     /* brightness of every firefly (multiplies each one's own; 1 = as set) */
   --ff-speed: 1;                    /* motion speed (2 = twice as fast, .5 = half) */
   --ff-drift: 1;                    /* how far they drift (multiplies each one's own distance) */
