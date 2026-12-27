@@ -1,0 +1,95 @@
+/* =========================================================================
+   fireflies — warm glowing points drifting round the laptop in a horizon
+   scene (css/components/horizon-scene.css). purely decorative.
+
+   markup (inside .horizon-scene, before the back grass):
+     <div class="scene-fireflies" data-fireflies></div>
+   js/components/fireflies.js fills it: how many, where, which size, and each
+   one's timings (settings at the top of that file). this file sets how they
+   look and how fast they move.
+
+   placement is in laptop units, so they stay round the laptop at every width:
+     --ff-x   distance from the scene's centre, in laptop widths (±.5 = its sides)
+     --ff-y   distance from the laptop's top, in laptop heights (1 = its base)
+     --ff-s   the glow's diameter, as a share of the laptop's width
+   they sit in front of everything, kept off the grass's edge (the script).
+
+   hidden on phones (≤720px, the stacked layout without clouds or stars);
+   held still with reduced motion.
+   ========================================================================= */
+
+.scene-fireflies {
+  /* ---- settings ---- */
+  --ff-core: #FFF4C8;               /* the bright centre: warm white */
+  --ff-mid: #FFD45E;                /* round it: firefly yellow */
+  --ff-halo: #FFA62B;               /* the outer bloom: yellow-orange */
+  --ff-glow: 1;                     /* brightness of every firefly (multiplies each one's own; 1 = as set) */
+  --ff-speed: 1;                    /* motion speed (2 = twice as fast, .5 = half) */
+  --ff-drift: 1;                    /* how far they drift (multiplies each one's own distance) */
+
+  position: absolute;
+  inset: 0;                         /* no z-index: each firefly joins the scene's own layers */
+  pointer-events: none;
+}
+
+.ff {
+  --ff-d: calc(var(--ff-s) * var(--scene-laptop-w));
+  position: absolute;
+  z-index: 4;                       /* in front of the front grass (3) */
+  left: calc(50% + var(--ff-x) * var(--scene-laptop-w));
+  top: calc(var(--scene-sky) + var(--ff-y) * var(--scene-laptop-h));
+  width: var(--ff-d);
+  height: var(--ff-d);
+  margin: calc(var(--ff-d) / -2) 0 0 calc(var(--ff-d) / -2);   /* centred on its point (translate is the drift) */
+  border-radius: 50%;
+  /* a bright core fading out through a soft halo: luminous without a blur filter */
+  background: radial-gradient(closest-side,
+    var(--ff-core) 0%,
+    var(--ff-core) var(--ff-c),
+    var(--ff-mid) calc(var(--ff-c) * 2),
+    color-mix(in srgb, var(--ff-halo) 55%, transparent) calc(var(--ff-c) * 3.2),
+    color-mix(in srgb, var(--ff-halo) 16%, transparent) 62%,
+    transparent 100%);
+  opacity: calc(var(--ff-a) * var(--ff-glow));
+  animation:
+    ff-drift calc(var(--ff-dur) / var(--ff-speed)) ease-in-out var(--ff-delay) infinite,
+    ff-pulse calc(var(--ff-pdur) / var(--ff-speed)) ease-in-out var(--ff-pdelay) infinite;
+}
+
+/* the three sizes: the core is a bigger share of the small points, so they still read as a light */
+.ff--sm { --ff-c: 17%; }
+.ff--md { --ff-c: 11%; }
+/* large ones are out-of-focus glows: a bright, soft-edged centre in a wide disc of light */
+.ff--lg {
+  background: radial-gradient(closest-side,
+    var(--ff-core) 0%,
+    var(--ff-core) 9%,                                       /* solid bright centre (was fading from 0%) */
+    color-mix(in srgb, var(--ff-core) 85%, transparent) 14%,
+    color-mix(in srgb, var(--ff-mid) 70%, transparent) 24%,
+    color-mix(in srgb, var(--ff-mid) 36%, transparent) 38%,  /* the outer glow a touch lighter, so with the higher */
+    color-mix(in srgb, var(--ff-halo) 15%, transparent) 64%, /* brightness below it stays about as it was */
+    transparent 100%);
+}
+
+/* a slow loop through three resting points, so the path isn't a straight line */
+@keyframes ff-drift {
+  0%, 100% { translate: 0 0; }
+  32%      { translate: calc(var(--ff-dx) * var(--ff-drift) * .6)  calc(var(--ff-dy) * var(--ff-drift) * -1); }
+  68%      { translate: calc(var(--ff-dx) * var(--ff-drift) * -1)  calc(var(--ff-dy) * var(--ff-drift) * -.4); }
+}
+/* breathing: down to --ff-low of its brightness and back */
+@keyframes ff-pulse {
+  0%, 100% { opacity: calc(var(--ff-a) * var(--ff-glow)); }
+  50%      { opacity: calc(var(--ff-a) * var(--ff-glow) * var(--ff-low)); }
+}
+
+/* off screen: held still (set by the script) */
+.scene-fireflies.is-offscreen .ff { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ff { animation: none; }
+}
+
+@media (max-width: 720px) {
+  .scene-fireflies { display: none; }
+}

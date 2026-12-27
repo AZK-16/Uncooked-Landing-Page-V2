@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="css/components/button.css" />
 <link rel="stylesheet" href="css/components/feature-card.css" />
 <link rel="stylesheet" href="css/components/horizon-scene.css" />
+<link rel="stylesheet" href="css/components/fireflies.css" />
 <link rel="stylesheet" href="css/components/accordion.css" />
 <link rel="stylesheet" href="css/components/sky.css" />
 <link rel="stylesheet" href="css/components/campfire.css" />
@@ -546,6 +547,8 @@
       <!-- decorative scene: laptop in the grass on the horizon (css/components/horizon-scene.css) -->
       <div class="horizon-scene mission-scene" aria-hidden="true">
         <div class="horizon-scene__ground"></div>
+        <!-- fireflies round the laptop, desktop + tablet only (css/components/fireflies.css, js/components/fireflies.js) -->
+        <div class="scene-fireflies" data-fireflies></div>
         <div class="horizon-scene__grass horizon-scene__grass--back"></div>
         <div class="horizon-scene__device">
           <div class="horizon-scene__screen">
@@ -806,6 +809,8 @@
   <script src="js/effects/pixel-dither.js"></script>
   <!-- mission: scroll-drawn wave + paragraph fade -->
   <script src="js/sections/mission.js"></script>
+  <!-- mission scene: fireflies round the laptop (settings at the top of the file) -->
+  <script src="js/components/fireflies.js"></script>
   <!-- testimonials: copies the run of cards so the drift loops -->
   <script src="js/sections/testimonials.js"></script>
   <!-- shared accordion (the faqs): one panel open at a time -->
