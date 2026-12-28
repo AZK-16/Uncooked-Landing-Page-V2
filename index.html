@@ -164,6 +164,15 @@
     <!-- ===== hero — copy left, image placeholder right (stacked below 1100px), dark =====
          styles: css/sections/hero.css -->
     <section class="hero" id="hero" aria-label="hero">
+      <!-- decorative space backdrop (css/sections/hero.css): the gradient, then the
+           galaxy wisps; stars, planets etc. go in here later, behind the content.
+           source svgs: design-source/hero/ -->
+      <div class="hero-sky" aria-hidden="true">
+        <img class="hero-galaxy hero-galaxy--pink" src="assets/hero/dark%20galaxy%20cluster%20pink-blue.webp" alt="" aria-hidden="true" width="2163" height="1653" decoding="async" fetchpriority="low" draggable="false" />
+        <img class="hero-galaxy hero-galaxy--purple" src="assets/hero/dark%20galaxy%20cluster%20purple.webp" alt="" aria-hidden="true" width="1470" height="1282" decoding="async" fetchpriority="low" draggable="false" />
+        <img class="hero-galaxy hero-galaxy--navy" src="assets/hero/dark%20galaxy%20cluster%20navy%20blue.webp" alt="" aria-hidden="true" width="2258" height="955" decoding="async" fetchpriority="low" draggable="false" />
+        <img class="hero-galaxy hero-galaxy--amber" src="assets/hero/dark%20galaxy%20cluster%20amber.webp" alt="" aria-hidden="true" width="1282" height="971" decoding="async" draggable="false" />
+      </div>
       <div class="hero-shell">
         <div class="hero-copy">
           <h1>never get ghosted</h1>
@@ -832,7 +841,8 @@
        desktop + tablet only. the code: assets/qr-code.png ===== -->
   <aside class="qr-card" id="qr-card" aria-labelledby="qr-card-text">
     <p class="qr-card__text" id="qr-card-text">see what's<br />cooking 🔥</p>
-    <div class="qr-code" aria-hidden="true"><img src="assets/qr-code.png" alt="" width="1148" height="1148" decoding="async" draggable="false" /></div>
+    <!-- clicking the code opens the instagram page (the same page the code points to) -->
+    <a class="qr-code qr-code--link" href="https://www.instagram.com/uncookedjobs/" target="_blank" rel="noopener noreferrer" aria-label="uncooked on instagram (opens in a new tab)"><img src="assets/qr-code.png" alt="" width="1148" height="1148" decoding="async" draggable="false" /></a>
     <button class="qr-card__close" type="button" data-qr-close aria-label="hide the qr code">&times;</button>
   </aside>
   <button class="qr-reopen" id="qr-reopen" type="button" aria-label="show the qr code" hidden>

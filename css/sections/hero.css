@@ -1,17 +1,104 @@
 /* =========================================================================
-   hero — title, body and the "get seen" CTA, centred on the screen.
-   dark, the same dark as belief's dark mode (css/sections/belief.css).
+   hero — title, body and the "get seen" CTA, centred on the screen, over a
+   dark space backdrop (.hero-sky: soft patches of colour round the edges, the
+   middle kept dark and calm behind the text).
    the "get seen" CTA is the inverse .btn--accent (css/components/button.css).
    ========================================================================= */
 
 .hero {
   /* ---- settings ---- */
-  --hero-bg:        #171717;
+  --hero-bg:        #080B16;   /* deep space: the base under the colour patches */
   --hero-title:     var(--dark-text);
   --hero-copy:      color-mix(in srgb, var(--dark-text) 72%, transparent);
 
+  position: relative;
+  isolation: isolate;          /* the backdrop's layers stay inside the hero */
   background: var(--hero-bg);
   padding-top: var(--nav-h);   /* clear the fixed navbar */
+}
+
+/* ---------------------------------------------------------------------------
+   the space backdrop — decorative only (aria-hidden, takes no clicks or taps).
+   it fills the whole hero, under the navbar too. later layers (stars, planets…)
+   go inside .hero-sky, so they never touch the content.
+
+   palette: the five colours below. each patch is one soft radial gradient:
+     --pN-c     its colour and strength (a % of one palette colour; lower = fainter)
+     --pN-at    where its centre sits (x y, % of the hero: 0 0 = top left)
+     --pN-size  how wide and tall it spreads (% of the hero's width and height)
+   --sky-calm is the dark at the centre that keeps the text area quiet; its
+   size is --sky-calm-size. phones get their own positions further down.
+   --------------------------------------------------------------------------- */
+.hero-sky {
+  /* palette */
+  --space-blue:       #182B46;   /* midnight blue */
+  --space-violet:     #30273D;   /* muted violet */
+  --space-terracotta: #59373A;   /* dusty terracotta */
+  --space-amber:      #704332;   /* warm amber */
+
+  /* the patches: colour + strength, position, spread */
+  --p1-c: color-mix(in oklab, var(--space-blue) 95%, transparent);         --p1-at: 6% 10%;    --p1-size: 44% 42%;   /* top left: the biggest, blue */
+  --p2-c: color-mix(in oklab, var(--space-violet) 82%, transparent);       --p2-at: 30% -4%;   --p2-size: 30% 26%;   /* top, left of centre */
+  --p3-c: color-mix(in oklab, var(--space-amber) 74%, transparent);        --p3-at: 82% 4%;    --p3-size: 30% 30%;   /* top right: warm */
+  --p4-c: color-mix(in oklab, var(--space-terracotta) 56%, transparent);   --p4-at: 97% 24%;   --p4-size: 20% 26%;   /* right, under the warm one */
+  --p5-c: color-mix(in oklab, var(--space-violet) 80%, transparent);       --p5-at: 102% 48%;  --p5-size: 22% 30%;   /* right edge, middle */
+  --p6-c: color-mix(in oklab, var(--space-blue) 92%, transparent);         --p6-at: 78% 78%;   --p6-size: 34% 30%;   /* bottom right: blue */
+  --p7-c: color-mix(in oklab, var(--space-terracotta) 74%, transparent);   --p7-at: 18% 96%;   --p7-size: 34% 28%;   /* bottom left: terracotta */
+  --p8-c: color-mix(in oklab, var(--space-amber) 58%, transparent);        --p8-at: -2% 64%;   --p8-size: 18% 24%;   /* left edge, a faint ember */
+  --p9-c: color-mix(in oklab, var(--space-amber) 50%, transparent);        --p9-at: 96% 100%;  --p9-size: 20% 18%;   /* bottom right corner, faint */
+
+  /* the calm centre: the base colour, feathered out to nothing */
+  --sky-calm: color-mix(in oklab, #080B16 70%, transparent);
+  --sky-calm-size: 46% 40%;
+
+  /* the galaxy wisps (assets/hero/dark galaxy cluster *.webp; source svgs: design-source/hero/).
+     each: width as a % of the hero's width (its height follows its own shape), then how
+     far it sits from the edges it's anchored to (negative = runs off that edge; vw keeps
+     the offset in step with the width), then opacity */
+
+  /* amber — top right */
+  --galaxy-w: 67.2%;
+  --galaxy-right: -28.4%;
+  --galaxy-top: -15.9vw;
+  --galaxy-opacity: 1;
+
+  /* pink-blue — top left, partly behind the navbar, its tail down the left edge */
+  --galaxy-pink-w: 71%;
+  --galaxy-pink-left: -9%;
+  --galaxy-pink-top: -20.5vw;
+  --galaxy-pink-opacity: 1;
+
+  /* navy blue — bottom right, rising off the right edge */
+  --galaxy-navy-w: 80%;
+  --galaxy-navy-right: -15%;
+  --galaxy-navy-bottom: -9.4vw;
+  --galaxy-navy-opacity: 1;
+
+  /* purple — bottom left, off the left and bottom edges */
+  --galaxy-purple-w: 52%;
+  --galaxy-purple-left: -8%;
+  --galaxy-purple-bottom: -16.5vw;
+  --galaxy-purple-opacity: 1;
+  --galaxy-purple-rotate: 0deg;  /* turns it about its centre (+ = clockwise) */
+  --galaxy-purple-z: 0;          /* stacking among the galaxies only: higher = in front of them */
+
+  position: absolute;
+  inset: 0;
+  z-index: -1;                 /* behind the content, in front of the hero's base colour */
+  overflow: hidden;            /* what runs off the hero is cut here, so the page never widens */
+  pointer-events: none;
+  /* each patch fades in steps (full → ~half → nothing) so there's no edge to see */
+  background:
+    radial-gradient(ellipse var(--sky-calm-size) at 50% 52%, var(--sky-calm), color-mix(in oklab, var(--sky-calm) 45%, transparent) 55%, transparent 100%),
+    radial-gradient(ellipse var(--p1-size) at var(--p1-at), var(--p1-c), color-mix(in oklab, var(--p1-c) 40%, transparent) 45%, transparent 100%),
+    radial-gradient(ellipse var(--p2-size) at var(--p2-at), var(--p2-c), color-mix(in oklab, var(--p2-c) 40%, transparent) 45%, transparent 100%),
+    radial-gradient(ellipse var(--p3-size) at var(--p3-at), var(--p3-c), color-mix(in oklab, var(--p3-c) 40%, transparent) 45%, transparent 100%),
+    radial-gradient(ellipse var(--p4-size) at var(--p4-at), var(--p4-c), color-mix(in oklab, var(--p4-c) 40%, transparent) 45%, transparent 100%),
+    radial-gradient(ellipse var(--p5-size) at var(--p5-at), var(--p5-c), color-mix(in oklab, var(--p5-c) 40%, transparent) 45%, transparent 100%),
+    radial-gradient(ellipse var(--p6-size) at var(--p6-at), var(--p6-c), color-mix(in oklab, var(--p6-c) 40%, transparent) 45%, transparent 100%),
+    radial-gradient(ellipse var(--p7-size) at var(--p7-at), var(--p7-c), color-mix(in oklab, var(--p7-c) 40%, transparent) 45%, transparent 100%),
+    radial-gradient(ellipse var(--p8-size) at var(--p8-at), var(--p8-c), color-mix(in oklab, var(--p8-c) 40%, transparent) 45%, transparent 100%),
+    radial-gradient(ellipse var(--p9-size) at var(--p9-at), var(--p9-c), color-mix(in oklab, var(--p9-c) 40%, transparent) 45%, transparent 100%);
 }
 
 /* fills the screen under the navbar; the copy sits in the middle */
@@ -58,6 +145,107 @@
   justify-content: center;
   flex-wrap: wrap;
   gap: 12px;
+}
+
+/* the galaxy wisps: over the gradient and under everything else, partly off the
+   edges. their own colours and soft edges, no filters. settings: .hero-sky above */
+.hero-galaxy {
+  position: absolute;
+  height: auto;                /* each image's own shape */
+  max-width: none;
+  user-select: none;
+}
+.hero-galaxy--amber { top: var(--galaxy-top);       right: var(--galaxy-right);      width: var(--galaxy-w);      opacity: var(--galaxy-opacity); }
+.hero-galaxy--pink  { top: var(--galaxy-pink-top);  left: var(--galaxy-pink-left);   width: var(--galaxy-pink-w); opacity: var(--galaxy-pink-opacity); }
+.hero-galaxy--navy  { bottom: var(--galaxy-navy-bottom); right: var(--galaxy-navy-right); width: var(--galaxy-navy-w); opacity: var(--galaxy-navy-opacity); }
+.hero-galaxy--purple {
+  bottom: var(--galaxy-purple-bottom); left: var(--galaxy-purple-left);
+  width: var(--galaxy-purple-w); opacity: var(--galaxy-purple-opacity);
+  transform: rotate(var(--galaxy-purple-rotate)); z-index: var(--galaxy-purple-z);
+}
+
+/* tablet: the screen is narrower, so the side patches tuck in a little and the calm centre widens */
+@media (max-width: 1100px) {
+  .hero-sky {
+    /* the navbar spans the top here, so the galaxy sits a little lower and larger, clear of it */
+    --galaxy-w: 74.4%;
+    --galaxy-right: -32.2%;
+    --galaxy-top: -10vw;
+    --galaxy-pink-left: -12%;     /* the pink-blue stays where it was before the desktop nudge */
+    --galaxy-pink-top: -23.5vw;
+    --p1-size: 52% 36%;
+    --p5-at: 104% 50%;
+    --p8-at: -4% 62%;
+    --sky-calm-size: 58% 38%;
+  }
+}
+
+/* portrait tablet: tall, so the pink-blue and navy galaxies grow to fill the space
+   above and below the content (instead of hiding under the navbar / in a corner) */
+@media (min-width: 721px) and (max-width: 1100px) and (orientation: portrait) {
+  .hero-sky {
+    --galaxy-pink-w: 110%;
+    --galaxy-pink-left: -40%;
+    --galaxy-pink-top: -14vw;
+    --galaxy-navy-w: 130%;
+    --galaxy-navy-right: -45%;
+    --galaxy-navy-bottom: -12vw;
+    --galaxy-purple-w: 80%;
+    --galaxy-purple-left: -22%;
+    --galaxy-purple-bottom: -24vw;
+  }
+}
+
+/* phone: tall and narrow, with the text across most of the width — the colour
+   gathers above the title and below the button instead of at the sides */
+@media (max-width: 720px) {
+  .hero-sky {
+    /* the galaxy: just under the navbar, the screen's width, off the right edge, a touch fainter */
+    --galaxy-w: 144%;
+    --galaxy-right: -66%;
+    --galaxy-top: -20vw;
+    --galaxy-opacity: .85;
+    /* pink-blue: larger, its cluster just under the navbar on the left, tail off the left edge */
+    --galaxy-pink-w: 160%;
+    --galaxy-pink-left: -80%;
+    --galaxy-pink-top: -24vw;
+    --galaxy-pink-opacity: .85;
+    /* navy blue: larger, below the button, off the right and bottom edges */
+    --galaxy-navy-w: 190%;
+    --galaxy-navy-right: -70%;
+    --galaxy-navy-bottom: -20vw;
+    --galaxy-navy-opacity: .85;
+    /* purple: larger, its band along the bottom-left corner, off the left and bottom edges */
+    --galaxy-purple-w: 130%;
+    --galaxy-purple-left: -48%;
+    --galaxy-purple-bottom: -44vw;
+    --galaxy-purple-opacity: .85;
+    --p1-at: -6% 6%;    --p1-size: 120% 30%;
+    --p2-at: 70% -2%;   --p2-size: 90% 18%;
+    --p3-at: 108% 14%;  --p3-size: 90% 24%;
+    --p4-at: 112% 34%;  --p4-size: 46% 14%;   /* faint, just off the right edge */
+    --p5-at: -12% 40%;  --p5-size: 46% 14%;   /* faint, just off the left edge */
+    --p6-at: 100% 88%;  --p6-size: 110% 26%;
+    --p7-at: 0% 100%;   --p7-size: 110% 24%;
+    --p8-at: -10% 72%;  --p8-size: 56% 16%;
+    --p9-at: 60% 106%;  --p9-size: 80% 14%;
+    --sky-calm-size: 80% 28%;
+  }
+}
+
+/* wide phones (and small tablets held upright): the galaxies grow with the width but the
+   text only sits as low as the screen is tall, so the top two rise further to stay clear of the title */
+@media (min-width: 481px) and (max-width: 720px) {
+  .hero-sky {
+    --galaxy-top: -30vw;
+    --galaxy-pink-top: -34vw;
+  }
+}
+
+/* short screens (phones on their side, small laptop windows): no room between the
+   navbar and the text, so no galaxies */
+@media (max-width: 720px) and (orientation: landscape), (max-height: 560px) {
+  .hero-galaxy { display: none; }
 }
 
 @media (max-width: 720px) {

@@ -5,7 +5,7 @@
    markup (end of <body>):
      <aside class="qr-card" id="qr-card" aria-labelledby="qr-card-text">
        <p class="qr-card__text" id="qr-card-text">see what's cooking</p>
-       <div class="qr-code" aria-hidden="true"><img src="assets/qr-code.png" alt="" …></div>
+       <a class="qr-code qr-code--link" href="(instagram)" …><img src="assets/qr-code.png" alt="" …></a>
        <button class="qr-card__close" data-qr-close …>×</button>
      </aside>
      <button class="qr-reopen" … hidden><span class="qr-code" …><img …></span></button>
@@ -83,6 +83,10 @@
   width: 100%;
   height: 100%;
 }
+/* on the card, the code is also a link to the instagram page */
+.qr-code--link { cursor: pointer; border-radius: 4px; transition: opacity .15s ease; }
+.qr-code--link:hover { opacity: .85; }
+.qr-code--link:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
 .qr-card__close {
   position: absolute;

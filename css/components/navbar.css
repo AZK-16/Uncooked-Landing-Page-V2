@@ -180,7 +180,7 @@ span.navbar__link { cursor: default; }        /* a placeholder: no destination y
   text-decoration: none;
   transition: background-size .55s var(--nav-cta-ease), transform .15s ease;
 }
-span.navbar__cta { cursor: default; }
+.navbar__cta { cursor: pointer; }   /* the hand, even before it has a link (a placeholder span for now) */
 .navbar__cta:hover { background-size: 100% 100%, 100% 100%; }
 a.navbar__cta:active { transform: translateY(1px); }
 .navbar__arrow {
