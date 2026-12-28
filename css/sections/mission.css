@@ -26,6 +26,8 @@
   --mission-terracotta: #873B2B;   /* reddish terracotta */
   --mission-orange:     #B36A45;   /* warm burnt orange */
   --mission-text:       #fff;
+  --mission-muted:      rgba(255, 255, 255, .65);   /* the founder link + sources, until hovered */
+  --mission-muted-line: rgba(255, 255, 255, .3);    /* the founder link's underline */
   --scene-ground:       #121212;   /* the laptop scene's ground + the strip under the closing lines */
 
   /* desktop + journey layout (above 720px) */
@@ -248,19 +250,20 @@
   font-size: clamp(16.05px, 1.6vw, 20.3px);    /* +7%, was clamp(15px, 1.5vw, 19px) */
   font-weight: 700;
   letter-spacing: -.02em;
-  color: var(--mission-text);
+  color: var(--mission-muted);                  /* muted, with a fainter underline */
   text-decoration: none;
-  border-bottom: 1px solid transparent;
-  transition: border-color .15s ease;
+  border-bottom: 1px solid var(--mission-muted-line);
+  padding-bottom: 2px;
+  transition: color .15s ease, border-color .15s ease;
 }
-.mission-founder:hover { border-color: var(--mission-text); }
+.mission-founder:hover { color: var(--mission-text); border-color: var(--mission-text); }   /* text and line turn white */
 
 .mission-outro .mission-sources {
   margin: 32px 0 0;                             /* was 30px */
   font-size: 13.4px;                            /* +7%, was 12.5px */
   line-height: 1.5;
   font-weight: 500;
-  color: var(--mission-text);
+  color: var(--mission-muted);
   text-wrap: balance;
 }
 

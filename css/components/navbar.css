@@ -147,8 +147,8 @@ html { scroll-padding-top: calc(var(--nav-h) + 16px); }
 @media (hover: hover) {
   .navbar__link:hover { color: var(--nav-text); background: var(--nav-hover); }
 }
-/* the current page: the same grey box, kept, plus darker, heavier text (more than colour alone) */
-.navbar__link[aria-current="page"] { color: var(--nav-text); background: var(--nav-hover); font-weight: 600; }
+/* the current page: darker text, same weight; the grey box only on hover, like the rest */
+.navbar__link[aria-current="page"] { color: var(--nav-text); }
 span.navbar__link { cursor: default; }        /* a placeholder: no destination yet */
 .navbar__ext { display: none; opacity: .7; }  /* labs' "opens elsewhere" icon: phone panel only */
 

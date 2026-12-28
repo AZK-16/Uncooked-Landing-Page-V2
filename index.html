@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="css/components/cv-morph.css" />
 <link rel="stylesheet" href="css/components/pixel-field.css" />
 <link rel="stylesheet" href="css/components/qr-card.css" />
+<link rel="stylesheet" href="css/components/info-tip.css" />
 <link rel="stylesheet" href="css/sections/stubs.css" />
 <link rel="stylesheet" href="css/sections/hero.css" />
 <link rel="stylesheet" href="css/sections/belief.css" />
@@ -166,15 +167,15 @@
           <h1>never get ghosted</h1>
           <p>
             no CVs. no cover letters. no repeating yourself 140 times.
-            apply from your phone. a guaranteed answer in 7 days on every partner role through us.
+            apply from your phone. a guaranteed answer in 7 days on every
+            <!-- "partner role" + (i), bold and underlined: one button; the box explains the guarantee (css/components/info-tip.css · js/components/info-tip.js) -->
+            <span class="info-tip"><button class="info-tip__trigger" type="button" aria-expanded="false" aria-controls="partner-tip" aria-label="partner role — about the seven-day response guarantee"><span class="info-tip__label">partner role<svg class="info-tip__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.3"/><path d="M12 11v5.5"/><path d="M12 7.5v.01" stroke-width="3.4"/></svg></span></button><span class="info-tip__pop" id="partner-tip"><span class="info-tip__title">what are partner roles?</span><span class="info-tip__body">the 7-day response guarantee applies only to roles from startups that are direct partners of uncooked. external roles listed on the tracker are not covered.</span></span></span>
+            through us.
           </p>
           <div class="hero-cta">
             <a class="btn btn--accent btn--inverse" href="https://tally.so/r/7RRlp9" target="_blank" rel="noopener">get seen</a>
           </div>
         </div>
-
-        <!-- hero image placeholder -->
-        <div class="hero-media" aria-hidden="true"></div>
       </div>
     </section>
     <section class="stub stub--dark stub--strip" id="proof-strip" aria-label="proof strip"><span>proof strip</span></section>
@@ -454,7 +455,7 @@
         </ol>
 
         <!-- muted line under the steps. not linked yet: add href="…" to make it a link -->
-        <p class="hiw-more"><a class="hiw-more__link">just browsing? the tracker is open to everyone today.</a></p>
+        <p class="hiw-more"><a class="hiw-more__link">just browsing? the tracker is open to everyone today →</a></p>
         </div>
 
         <!-- animation panel — the script puts each step's animation in here when side by side,
@@ -695,9 +696,10 @@
 
         <h2>frequently asked questions</h2>
 
-        <!-- each item: question in the button, answer in the panel. ids + aria are wired
-             by js/components/accordion.js. keep in step with the FAQ JSON-LD in <head>. -->
-        <div class="accordion faq-list" id="faq-list" data-accordion="single">
+        <!-- each item: question in the button, answer in the panel. ids + aria and the
+             01, 02… numbers are added by js/components/accordion.js (from each item's
+             position). keep in step with the FAQ JSON-LD in <head> (questions only, no numbers). -->
+        <div class="accordion faq-list" id="faq-list" data-accordion="single" data-accordion-numbered>
           <div class="accordion__item">
             <button class="accordion__trigger" type="button">what does the 7 day answer actually mean?</button>
             <div class="accordion__panel"><p>apply to any partner role and the startup replies within 7 days. a real answer, and a reason if it's a no. partner roles are the startups that hire through uncooked. the tracker's 6,000+ external jobs work differently: you apply to those direct on the company's own site, so the 7 days doesn't cover them.</p></div>
@@ -848,6 +850,8 @@
   <script src="js/components/navbar.js"></script>
   <!-- "see what's cooking" qr card: close / reopen -->
   <script src="js/components/qr-card.js"></script>
+  <!-- hero: the "partner role" explanation -->
+  <script src="js/components/info-tip.js"></script>
 
 </body>
 </html>

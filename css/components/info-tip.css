@@ -1,0 +1,153 @@
+/* =========================================================================
+   info tip — a bold, underlined phrase + a circled (i) inside running text,
+   which opens a small explanation underneath. used in the hero on "partner role".
+
+   markup (inside a paragraph; spans only, so it's valid inside <p>):
+     <span class="info-tip">
+       <button class="info-tip__trigger" type="button" aria-expanded="false"
+               aria-controls="ID" aria-label="…"><span class="info-tip__label">phrase<svg class="info-tip__icon" aria-hidden="true">…</svg></span></button>
+       <span class="info-tip__pop" id="ID">
+         <span class="info-tip__title">…</span>
+         <span class="info-tip__body">…</span>
+       </span>
+     </span>
+
+   behaviour + placement: js/components/info-tip.js (hover with a mouse, tap /
+   click / Enter / Space to keep it open, Escape or a tap outside to close; it
+   sits below-right of the (i), moving to fit the screen).
+   ========================================================================= */
+
+.info-tip {
+  /* ---- settings ---- */
+  --tip-gap: 8px;                 /* the (i) ↔ the box */
+  --tip-w: 300px;                 /* the box's width (less on narrow screens: --tip-edge each side) */
+  --tip-edge: 16px;               /* least space between the box and the screen's edges */
+  --tip-fade: .16s;               /* fade in / out */
+
+  /* colours: dark by default (the hero is dark). from the tokens; swap these for a light surface */
+  --tip-phrase: var(--dark-text);                                    /* the phrase + (i): the hero title's colour, brighter than the copy round it */
+  --tip-underline: color-mix(in srgb, var(--dark-text) 45%, transparent);   /* its underline at rest (full --tip-phrase on hover / open) */
+  --tip-line-gap: .2em;                                              /* extra space between the letters' bottoms and the underline */
+  --tip-bg: #262626;                                                 /* a step up from the hero's #171717 */
+  --tip-border: color-mix(in srgb, var(--dark-text) 14%, transparent);
+  --tip-title: var(--dark-text);
+  --tip-text: color-mix(in srgb, var(--dark-text) 74%, transparent); /* ~8:1 on the box */
+  --tip-shadow: 0 2px 4px rgba(0, 0, 0, .2), 0 12px 28px rgba(0, 0, 0, .32);
+  --tip-focus: var(--dark-text);
+
+  position: relative;             /* the box is placed from here (one line: the trigger never wraps inside) */
+}
+
+/* the light version, for use on a light surface: <span class="info-tip info-tip--light"> */
+.info-tip--light {
+  --tip-phrase: var(--ink);
+  --tip-underline: color-mix(in srgb, var(--ink) 40%, transparent);
+  --tip-bg: var(--surface);
+  --tip-border: var(--line);
+  --tip-title: var(--ink);
+  --tip-text: var(--ink-2);
+  --tip-shadow: 0 2px 4px rgba(0, 0, 0, .04), 0 12px 28px rgba(0, 0, 0, .10);
+  --tip-focus: var(--ink);
+}
+
+/* the phrase + (i): one button that reads as bold, underlined text. the padding widens the target
+   and the matching negative margin cancels it, so the line doesn't move */
+.info-tip__trigger {
+  display: inline-block;
+  margin: -4px -5px;
+  padding: 4px 5px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font: inherit;                  /* the copy's size… */
+  font-weight: 700;               /* …in bold (Satoshi's loaded weights are 400/500/700/900) */
+  line-height: inherit;
+  letter-spacing: inherit;
+  color: var(--tip-phrase);       /* the title's colour */
+  white-space: nowrap;            /* "partner role (i)" wraps with the paragraph as one piece */
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* the underline: one 1px line under the phrase and the (i) together (a text underline
+   can't run under the icon). drawn as a background on the inline label; the bottom
+   padding moves it down without changing the line height */
+.info-tip__label {
+  padding-bottom: var(--tip-line-gap);
+  background: linear-gradient(var(--tip-underline), var(--tip-underline)) left bottom / 100% 1px no-repeat;
+  transition: background-image var(--tip-fade) ease;
+}
+.info-tip__trigger:hover .info-tip__label,
+.info-tip__trigger[aria-expanded="true"] .info-tip__label {
+  background-image: linear-gradient(var(--tip-phrase), var(--tip-phrase));   /* hover / open: the line goes full colour */
+}
+.info-tip__trigger:focus { outline: none; }
+.info-tip__trigger:focus-visible { outline: 2px solid var(--tip-focus); outline-offset: 0; }
+
+.info-tip__icon {
+  display: inline-block;
+  width: .9em;
+  height: .9em;
+  margin-left: .28em;
+  vertical-align: -.12em;         /* sits on the text's x-height centre */
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;              /* bold, to match the phrase */
+  stroke-linecap: round;
+}
+
+/* ---- the box: hidden (and out of the accessibility tree) until opened ---- */
+.info-tip__pop {
+  position: absolute;
+  z-index: 50;                    /* over the page, under the qr card (900) and navbar (1000) */
+  top: calc(100% + var(--tip-gap));
+  left: 0;
+  box-sizing: border-box;
+  display: block;
+  width: min(var(--tip-w), calc(100vw - 2 * var(--tip-edge)));
+  padding: 12px 14px 13px;
+  border: 1px solid var(--tip-border);
+  border-radius: 12px;
+  background: var(--tip-bg);
+  box-shadow: var(--tip-shadow);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-align: left;
+  text-wrap: pretty;
+  white-space: normal;
+  color: var(--tip-text);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--tip-fade) ease, visibility 0s linear var(--tip-fade);
+}
+.info-tip__pop.is-open {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--tip-fade) ease, visibility 0s;
+}
+
+/* an invisible bridge over the gap, so the mouse can cross from the phrase to the box */
+.info-tip__pop::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: calc(var(--tip-gap) + 4px);
+}
+
+/* flipped above the phrase (not enough room underneath): the bridge on the other side */
+.info-tip__pop.is-above::before { bottom: auto; top: 100%; }
+
+.info-tip__title {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 700;
+  color: var(--tip-title);
+}
+.info-tip__body { display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  .info-tip__pop, .info-tip__pop.is-open, .info-tip__trigger { transition: none; }
+}

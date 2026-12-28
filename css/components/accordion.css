@@ -11,6 +11,8 @@
      </div>
 
    behaviour: js/components/accordion.js ("single" = one panel open at a time).
+   numbered (data-accordion-numbered on .accordion): the script adds 01, 02, 03…
+   in a column left of each question, from its position in the list.
    every visual knob is a custom property on .accordion below; override any of
    them on a section's own class to restyle just that accordion.
    ========================================================================= */
@@ -37,6 +39,12 @@
   --acc-chev-size: 10.7px;
   --acc-chev-stroke: 1.75px;              /* was 1.5px */
   --acc-chev-color: var(--ink-2);         /* was var(--ink-3) */
+
+  /* numbers (numbered accordions only) */
+  --acc-num-w: 44px;                      /* the number column: number + space before the question */
+  --acc-num-size: .72em;                  /* of the question size (~15.4px desktop, ~13.9px phone) */
+  --acc-num-weight: 500;
+  --acc-num-color: #6b6b6b;               /* muted, still ~5.2:1 on the page (--ink-3 is too light for AA text) */
 
   /* answer */
   --acc-a-size: 16.6px;
@@ -102,6 +110,21 @@
   transform: rotate(225deg);
 }
 
+/* ---- numbered: number column + question, the answer lined up under the question ---- */
+.accordion[data-accordion-numbered] .accordion__trigger { justify-content: flex-start; gap: 0; }   /* the column sets the number's spacing */
+.accordion__num,
+.accordion__text { align-self: baseline; }     /* the number sits on the question's first line, however it wraps */
+.accordion__num {
+  flex: 0 0 var(--acc-num-w);
+  font-size: var(--acc-num-size);
+  font-weight: var(--acc-num-weight);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--acc-num-color);
+}
+.accordion__text { flex: 1 1 auto; min-width: 0; margin-right: var(--acc-q-gap); }   /* wraps under itself, not under the number; then the usual gap to the chevron */
+.accordion[data-accordion-numbered] .accordion__panel p { margin-left: var(--acc-num-w); }
+
 /* 0fr -> 1fr animates the panel open without hard-coding a height */
 .accordion__panel {
   display: grid;
@@ -134,5 +157,6 @@
     --acc-q-gap: 16px;
     --acc-q-size: 19.3px;
     --acc-a-pad: 0 28px 21.4px 0;
+    --acc-num-w: 36px;
   }
 }

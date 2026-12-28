@@ -267,7 +267,7 @@
   width: var(--play-size);
   height: var(--play-size);
   padding: 0;
-  border: 1px solid var(--line);   /* thin grey ring */
+  border: 2px solid var(--line);   /* grey ring, as thick (and as grey) as the progress lines */
   border-radius: 50%;
   background: transparent;
   color: var(--ink-2);

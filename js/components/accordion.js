@@ -14,11 +14,20 @@
                 .accordion__body wrapper (needed for the open/close animation)
    data-accordion="single" keeps one panel open at a time; any other value
    lets several stay open. add class="is-open" to an item to start it open.
+   add data-accordion-numbered to number the questions 01, 02, 03… from their
+   position in the list (so adding, removing or reordering renumbers them):
+     <button class="accordion__trigger">
+       <span class="accordion__num" aria-hidden="true">01</span>
+       <span class="accordion__text"><span class="sr-only">1. </span>question</span>
+     </button>
+   the visible number is hidden from screen readers and the sr-only "1. " stands
+   in for it, so the number is in the button's name once.
    ============================================================ */
 (() => {
   document.querySelectorAll('[data-accordion]').forEach((root, r) => {
     const single = root.dataset.accordion === 'single';
     const base   = root.id || `accordion-${r + 1}`;
+    const numbered = root.hasAttribute('data-accordion-numbered');
     const items  = [...root.querySelectorAll(':scope > .accordion__item')];
 
     items.forEach((item, i) => {
@@ -33,6 +42,8 @@
         panel.append(body);
       }
 
+      if (numbered) number(trigger, i + 1);
+
       trigger.id = trigger.id || `${base}-q-${i + 1}`;
       panel.id   = panel.id   || `${base}-a-${i + 1}`;
       trigger.setAttribute('aria-controls', panel.id);
@@ -40,6 +51,31 @@
       panel.setAttribute('role', 'region');
       panel.setAttribute('aria-labelledby', trigger.id);
     });
+
+    function number(trigger, n) {
+      let num  = trigger.querySelector(':scope > .accordion__num');
+      let text = trigger.querySelector(':scope > .accordion__text');
+      if (!text) {                                   // first run: wrap the question
+        text = document.createElement('span');
+        text.className = 'accordion__text';
+        text.append(...trigger.childNodes);
+        trigger.append(text);
+      }
+      if (!num) {
+        num = document.createElement('span');
+        num.className = 'accordion__num';
+        num.setAttribute('aria-hidden', 'true');
+        trigger.prepend(num);
+      }
+      num.textContent = String(n).padStart(2, '0');
+      let sr = text.querySelector(':scope > .accordion__sr-num');
+      if (!sr) {
+        sr = document.createElement('span');
+        sr.className = 'sr-only accordion__sr-num';
+        text.prepend(sr);
+      }
+      sr.textContent = `${n}. `;
+    }
 
     const setOpen = (item, open) => {
       item.classList.toggle('is-open', open);
