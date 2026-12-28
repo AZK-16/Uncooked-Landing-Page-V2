@@ -346,7 +346,7 @@
 .belief-left h2 {
   margin: 0;
   font-family: var(--sans);
-  font-size: clamp(36.3px, 4.64vw, 66.5px);   /* -10%, was clamp(40.3px, 5.15vw, 73.9px) */
+  font-size: clamp(34.5px, 4.41vw, 63.2px);   /* -5% more, was clamp(36.3px, 4.64vw, 66.5px); phones set their own below */
   line-height: 1.04;
   letter-spacing: -.04em;
   font-weight: 700;
@@ -363,7 +363,7 @@
 
 /* right column — body copy that lights up as it scrolls */
 .belief-right {
-  --belief-copy-size: clamp(15.4px, 1.49vw, 20.3px);   /* body copy size (-10%, was clamp(17.1px, 1.66vw, 22.5px)) */
+  --belief-copy-size: clamp(14.6px, 1.42vw, 19.3px);   /* body copy size (-5% more, was clamp(15.4px, 1.49vw, 20.3px)); phones set their own below */
   max-width: 520px;          /* keep in step with the grid column above; was 482px */
 }
 

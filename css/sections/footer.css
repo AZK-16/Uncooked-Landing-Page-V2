@@ -4,6 +4,7 @@
    ============================================================ */
 
 .foot {
+  --foot-ring: rgba(255, 255, 255, .3);   /* thin grey outline: the uncooked mark and the linkedin / instagram circles */
   background: var(--dark-bg);
   color: var(--dark-text);
   overflow: hidden;
@@ -33,10 +34,24 @@
   text-decoration: none;
 }
 
-.foot-mark {
-  height: 28px;
-  width: auto;
+/* the mark (a black circle, near-invisible on the dark footer) gets a thin grey ring.
+   the png is 126 × 136 with the circle in its bottom-left 120 × 120, so the frame is
+   the circle's size and the image is shifted up to fill it exactly */
+.foot-mark-ring {
+  --mark-d: 26px;                      /* the circle's diameter */
   flex: none;
+  width: var(--mark-d);
+  height: var(--mark-d);
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--foot-ring);
+}
+.foot-mark {
+  display: block;
+  width: calc(var(--mark-d) * 126 / 120);
+  height: calc(var(--mark-d) * 136 / 120);
+  max-width: none;
+  margin-top: calc(var(--mark-d) * -16 / 120);   /* the 16px of empty space above the circle */
 }
 
 .foot-copyright {
@@ -84,7 +99,7 @@
   flex: none;
   display: grid;
   place-items: center;
-  border: 1px solid var(--dark-line);
+  border: 1px solid var(--foot-ring);
   border-radius: var(--radius-pill);
   color: var(--dark-text);
   text-decoration: none;
@@ -92,7 +107,7 @@
   font-weight: 700;
   transition: background .15s ease, border-color .15s ease;
 }
-.foot-icon:hover { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .3); }
+.foot-icon:hover { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .5); }
 .foot-icon svg { width: 17px; height: 17px; display: block; }
 
 /* bottom — wordmark image, full width, keeps its 2400×457 shape */

@@ -13,8 +13,9 @@
   --proof-bg: #171717;                               /* the hero's dark, so the two run together */
   --proof-text: color-mix(in srgb, var(--dark-text) 62%, transparent);   /* the muted line: ~7:1 on the bg */
   --proof-icon: var(--dark-text);                    /* pause / play icon */
+  --proof-ring: color-mix(in srgb, var(--dark-text) 28%, transparent);   /* its thin grey ring (full on hover) */
   --logo-card-size: clamp(100px, 11vw, 160px);       /* each card (width = height) */
-  --logo-card-bg: #222222;                           /* the cards: a step lighter than the bg */
+  --logo-card-bg: #262626;                           /* the cards: a shade lighter than the bg (was #222222) */
   --proof-gap: clamp(10px, 1.25vw, 18px);            /* space between cards */
   --proof-fade: clamp(40px, 9vw, 140px);             /* the soft fade at each side of the row */
   --proof-row-gap: clamp(18px, 2.2vw, 28px);         /* the text row ↔ the cards */
@@ -47,7 +48,7 @@
   color: var(--proof-text);
 }
 
-/* ---- pause / play: icon only, no circle; a 44px target round it ---- */
+/* ---- pause / play: icon in a thin grey ring, 44px ---- */
 .proof-play {
   grid-column: 3;
   justify-self: end;
@@ -55,22 +56,22 @@
   place-items: center;
   width: var(--proof-play);
   height: var(--proof-play);
-  margin-right: -12px;                     /* the icon, not the empty target, lines up with the page edge */
+  margin-right: calc(var(--gutter) / -2);  /* halfway into the page margin: further right (−24px desktop, −10px phone) */
   padding: 0;
-  border: 0;
-  border-radius: 10px;
+  border: 1.5px solid var(--proof-ring);   /* a thin grey ring, the whole 44px target */
+  border-radius: 50%;
   background: transparent;
   color: var(--proof-icon);
   cursor: pointer;
   opacity: .85;
-  transition: opacity .15s ease;
+  transition: opacity .15s ease, border-color .15s ease;
   -webkit-tap-highlight-color: transparent;
 }
 .proof-play[hidden] { display: none; }
-.proof-play:hover { opacity: 1; }
+.proof-play:hover { opacity: 1; border-color: color-mix(in srgb, var(--dark-text) 55%, transparent); }
 .proof-play:focus { outline: none; }
-.proof-play:focus-visible { outline: 2px solid var(--dark-text); outline-offset: -4px; opacity: 1; }
-.proof-play svg { display: block; width: 20px; height: 20px; }
+.proof-play:focus-visible { outline: 2px solid var(--dark-text); outline-offset: 3px; opacity: 1; }
+.proof-play svg { display: block; width: 18px; height: 18px; }
 .proof-play__pause { stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; fill: none; }
 .proof-play__play { fill: currentColor; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
 .proof-play .proof-play__play,
@@ -93,7 +94,6 @@
 
 @media (max-width: 720px) {
   .proof-head { column-gap: 8px; }
-  .proof-play { margin-right: -10px; }
 }
 
 /* reduced motion: a still row, no pause / play (the script leaves it in place) */
