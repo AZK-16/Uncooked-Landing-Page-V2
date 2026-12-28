@@ -70,6 +70,7 @@
   --num-w: 54px;             /* number column, left of the line */
   --bar-gap: 22px;           /* line → heading */
   --copy-w: 450px;           /* widest a line of text runs: the step descriptions and the muted line under them */
+  --title-size: clamp(22px, 2.3vw, 30px);   /* step headings + numbers (set here so the pause button can line up with the numbers) */
   min-width: 0;
 }
 
@@ -88,7 +89,6 @@
    --------------------------------------------------------------------------- */
 .hiw-step {
   --fill: 0;                 /* 0 → 1, set by script as you scroll through the step */
-  --title-size: clamp(22px, 2.3vw, 30px);
   position: relative;
   padding-left: calc(var(--num-w) + 2px + var(--bar-gap));
 }
@@ -254,7 +254,7 @@
 
 /* ---------------------------------------------------------------------------
    pause / play — the playback control, side by side only (the phone carousel has
-   previous / next arrows instead, below). icon only, a 44px target round an 18px
+   previous / next arrows instead, below). icon only, a 44px thin grey ring round a 20px
    icon, beside the muted line under the progress lines; the script keeps its
    aria-label and tooltip saying what it will do
    --------------------------------------------------------------------------- */
@@ -267,21 +267,21 @@
   width: var(--play-size);
   height: var(--play-size);
   padding: 0;
-  border: 0;
+  border: 1px solid var(--line);   /* thin grey ring */
   border-radius: 50%;
   background: transparent;
   color: var(--ink-2);
   cursor: pointer;
-  transition: background-color .15s ease, color .15s ease;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
 }
 .hiw-play[hidden] { display: none; }
-.hiw-play:hover { background: rgba(0, 0, 0, .05); color: var(--ink); }
+.hiw-play:hover { background: rgba(0, 0, 0, .04); border-color: var(--ink-3); color: var(--ink); }
 .hiw-play:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .hiw-play__icon {
   display: block;
   flex: none;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -359,10 +359,10 @@
   .hiw.is-ready .hiw-step:not(.is-active) .hiw-step__head[role="button"]:hover .hiw-step__num { color: var(--ink-2); }
   .hiw-step__head[role="button"]:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 
-  /* pause / play: in the number column, level with the muted line under the steps
-     (its icon lines up with the step numbers above it; tooltip underneath) */
+  /* pause / play: in the number column, level with the muted line under the steps,
+     centred under the step numbers above it ("05" is ~1.36× the heading size wide); tooltip underneath */
   .hiw-list { position: relative; }
-  .hiw-play { left: -13px; bottom: calc((16.05px * 1.6 - var(--play-size)) / 2); }
+  .hiw-play { left: calc(var(--title-size) * .68 - var(--play-size) / 2); bottom: calc((16.05px * 1.6 - var(--play-size)) / 2); }
 }
 
 /* the frame the script switches the layout on in: no transitions, so nothing visibly snaps shut */
