@@ -1,0 +1,51 @@
+/* =========================================================================
+   star field — fine pixel stars round a section's content (js/components/star-field.js
+   draws them: how many, their shapes, colours, glow and the clear space round the
+   content are all set at the top of that file).
+
+   markup, inside the section's decorative layer (in the hero: .hero-sky), after
+   anything the stars should sit in front of:
+     <div class="star-field" data-star-field aria-hidden="true"></div>
+
+   purely decorative: aria-hidden, no pointer, no focus. it fills its layer and
+   is absolutely positioned, so the layout never moves.
+   ========================================================================= */
+
+.star-field {
+  /* ---- settings ---- */
+  --star-field-opacity: 1;           /* the whole field: lower to quieten every star at once */
+  --twinkle-ease: ease-in-out;       /* slow in, slow out: no sudden flashes */
+
+  position: absolute;
+  inset: 0;
+  z-index: 1;                        /* in front of the galaxies in the same layer */
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  opacity: var(--star-field-opacity);
+}
+
+.star-field canvas {
+  position: absolute;
+  display: block;
+}
+.star-field__still { inset: 0 auto auto 0; }
+
+/* a twinkling star: still for most of its cycle, then a slow dim and back.
+   its length (--twinkle-dur, 4–9s), start (--twinkle-delay) and how dim it gets
+   (--twinkle-low) are set per star by the js (TWINKLE) */
+.star-field__twinkle {
+  animation: star-twinkle var(--twinkle-dur, 6s) var(--twinkle-ease) var(--twinkle-delay, 0s) infinite;
+}
+@keyframes star-twinkle {
+  0%, 55%, 100% { opacity: 1; }
+  78%           { opacity: var(--twinkle-low, .45); }
+}
+
+/* off screen or the tab hidden (the js sets .is-paused) */
+.star-field.is-paused .star-field__twinkle { animation-play-state: paused; }
+
+/* reduced motion: every star still */
+@media (prefers-reduced-motion: reduce) {
+  .star-field__twinkle { animation: none; }
+}

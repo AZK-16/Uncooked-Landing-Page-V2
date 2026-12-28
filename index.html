@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="css/components/qr-card.css" />
 <link rel="stylesheet" href="css/components/logo-card.css" />
 <link rel="stylesheet" href="css/components/info-tip.css" />
+<link rel="stylesheet" href="css/components/star-field.css" />
 <link rel="stylesheet" href="css/sections/stubs.css" />
 <link rel="stylesheet" href="css/sections/hero.css" />
 <link rel="stylesheet" href="css/sections/proof-strip.css" />
@@ -165,13 +166,15 @@
          styles: css/sections/hero.css -->
     <section class="hero" id="hero" aria-label="hero">
       <!-- decorative space backdrop (css/sections/hero.css): the gradient, then the
-           galaxy wisps; stars, planets etc. go in here later, behind the content.
+           galaxy wisps, then the pixel stars; planets etc. go in here later, behind the content.
            source svgs: design-source/hero/ -->
       <div class="hero-sky" aria-hidden="true">
         <img class="hero-galaxy hero-galaxy--pink" src="assets/hero/dark%20galaxy%20cluster%20pink-blue.webp" alt="" aria-hidden="true" width="2163" height="1653" decoding="async" fetchpriority="low" draggable="false" />
         <img class="hero-galaxy hero-galaxy--purple" src="assets/hero/dark%20galaxy%20cluster%20purple.webp" alt="" aria-hidden="true" width="1470" height="1282" decoding="async" fetchpriority="low" draggable="false" />
         <img class="hero-galaxy hero-galaxy--navy" src="assets/hero/dark%20galaxy%20cluster%20navy%20blue.webp" alt="" aria-hidden="true" width="2258" height="955" decoding="async" fetchpriority="low" draggable="false" />
         <img class="hero-galaxy hero-galaxy--amber" src="assets/hero/dark%20galaxy%20cluster%20amber.webp" alt="" aria-hidden="true" width="1282" height="971" decoding="async" draggable="false" />
+        <!-- pixel stars, in front of the galaxies: css/components/star-field.css · js/components/star-field.js (settings at its top) -->
+        <div class="star-field" data-star-field aria-hidden="true"></div>
       </div>
       <div class="hero-shell">
         <div class="hero-copy">
@@ -883,6 +886,7 @@
   <script src="js/components/qr-card.js"></script>
   <!-- hero: the "partner role" explanation -->
   <script src="js/components/info-tip.js"></script>
+  <script src="js/components/star-field.js"></script>
 
 </body>
 </html>
