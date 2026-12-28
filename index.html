@@ -25,9 +25,11 @@
 <link rel="stylesheet" href="css/components/cv-morph.css" />
 <link rel="stylesheet" href="css/components/pixel-field.css" />
 <link rel="stylesheet" href="css/components/qr-card.css" />
+<link rel="stylesheet" href="css/components/logo-card.css" />
 <link rel="stylesheet" href="css/components/info-tip.css" />
 <link rel="stylesheet" href="css/sections/stubs.css" />
 <link rel="stylesheet" href="css/sections/hero.css" />
+<link rel="stylesheet" href="css/sections/proof-strip.css" />
 <link rel="stylesheet" href="css/sections/belief.css" />
 <link rel="stylesheet" href="css/sections/how-it-works.css" />
 <link rel="stylesheet" href="css/sections/difference.css" />
@@ -169,7 +171,7 @@
             no CVs. no cover letters. no repeating yourself 140 times.
             apply from your phone. a guaranteed answer in 7 days on every
             <!-- "partner role" + (i), bold and underlined: one button; the box explains the guarantee (css/components/info-tip.css · js/components/info-tip.js) -->
-            <span class="info-tip"><button class="info-tip__trigger" type="button" aria-expanded="false" aria-controls="partner-tip" aria-label="partner role — about the seven-day response guarantee"><span class="info-tip__label">partner role<svg class="info-tip__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.3"/><path d="M12 11v5.5"/><path d="M12 7.5v.01" stroke-width="3.4"/></svg></span></button><span class="info-tip__pop" id="partner-tip"><span class="info-tip__title">what are partner roles?</span><span class="info-tip__body">the 7-day response guarantee applies only to roles from startups that are direct partners of uncooked. external roles listed on the tracker are not covered.</span></span></span>
+            <span class="info-tip"><button class="info-tip__trigger" type="button" aria-expanded="false" aria-controls="partner-tip" aria-label="partner role — about the seven-day response guarantee"><span class="info-tip__label">partner role<svg class="info-tip__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.3"/><path d="M12 11v5.5"/><path d="M12 7.5v.01" stroke-width="3.4"/></svg></span></button><span class="info-tip__pop" id="partner-tip" hidden><span class="info-tip__title">what are partner roles?</span><span class="info-tip__body">the 7-day response guarantee applies only to roles from startups that are direct partners of uncooked. external roles listed on the tracker are not covered.</span></span></span>
             through us.
           </p>
           <div class="hero-cta">
@@ -178,7 +180,22 @@
         </div>
       </div>
     </section>
-    <section class="stub stub--dark stub--strip" id="proof-strip" aria-label="proof strip"><span>proof strip</span></section>
+    <!-- ===== proof strip — university logos, moving slowly right to left =====
+         styles: css/sections/proof-strip.css (+ css/components/logo-card.css)
+         behaviour: js/sections/proof-strip.js · the logos: js/content/universities.js -->
+    <section class="proof" id="proof-strip" aria-labelledby="proof-title">
+      <div class="proof-head">
+        <p class="proof-title" id="proof-title">students &amp; grads from 70+ universities</p>
+        <button class="proof-play" type="button" aria-label="Pause university logo carousel" hidden>
+          <svg class="proof-play__pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5v14M15 5v14"/></svg>
+          <svg class="proof-play__play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.5 4.8v14.4l11.5-7.2z"/></svg>
+        </button>
+      </div>
+      <!-- the cards are built by the script; the moving row (and its copies) is hidden from
+           screen readers, and the names are listed once below instead -->
+      <div class="proof-marquee" aria-hidden="true"><div class="proof-track"></div></div>
+      <ul class="proof-names sr-only" hidden></ul>
+    </section>
 
     <!-- ===== our belief — sticky scroll, left-to-right text reveal ===== -->
     <section class="belief" id="our-belief" aria-label="our belief">
@@ -822,6 +839,10 @@
     <span class="qr-code" aria-hidden="true"><img src="assets/qr-code.png" alt="" width="1148" height="1148" decoding="async" draggable="false" /></span>
   </button>
 
+  <!-- proof strip: the university list, the card component, then the carousel -->
+  <script src="js/content/universities.js"></script>
+  <script src="js/components/logo-card.js"></script>
+  <script src="js/sections/proof-strip.js"></script>
   <!-- rough-notation 0.5.1 (MIT), vendored — see assets/vendor/README.md -->
   <script src="assets/vendor/rough-notation.iife.js"></script>
   <script src="js/sections/belief.js"></script>

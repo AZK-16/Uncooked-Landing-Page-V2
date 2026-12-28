@@ -1,0 +1,39 @@
+/* =========================================================================
+   logo card — a rounded charcoal square with a logo centred inside it
+   (the proof strip's university logos). built by js/components/logo-card.js:
+
+     <div class="logo-card" aria-hidden="true"><img class="logo-card__img" src="…" alt="" /></div>
+     <div class="logo-card logo-card--empty" aria-hidden="true"></div>   (no logo yet)
+
+   width = height = --logo-card-size, set by whatever uses it (the proof strip).
+   ========================================================================= */
+
+.logo-card {
+  /* ---- settings ----
+     size and background: set --logo-card-size / --logo-card-bg on a parent (the proof
+     strip does); the fallbacks here apply otherwise */
+  --logo-card-radius: calc(var(--logo-card-size, 160px) * .12);   /* soft corners, in proportion */
+  --logo-card-pad: calc(var(--logo-card-size, 160px) * .18);      /* card edge ↔ the logo, all round (18% of the card) */
+  --logo-scale: 1;                         /* per logo: set from the university list's `scale` */
+
+  flex: none;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: var(--logo-card-size, 160px);
+  aspect-ratio: 1;
+  padding: var(--logo-card-pad);
+  border-radius: var(--logo-card-radius);
+  background: var(--logo-card-bg, #222222);   /* a step lighter than the #171717 section */
+  overflow: hidden;
+}
+
+/* the logo fills the padded area at its own proportions, then the per-logo scale */
+.logo-card__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: scale(var(--logo-scale));
+  user-select: none;
+}

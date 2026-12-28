@@ -6,7 +6,7 @@
      <span class="info-tip">
        <button class="info-tip__trigger" type="button" aria-expanded="false"
                aria-controls="ID" aria-label="…"><span class="info-tip__label">phrase<svg class="info-tip__icon" aria-hidden="true">…</svg></span></button>
-       <span class="info-tip__pop" id="ID">
+       <span class="info-tip__pop" id="ID" hidden>
          <span class="info-tip__title">…</span>
          <span class="info-tip__body">…</span>
        </span>
@@ -121,6 +121,9 @@
   visibility: hidden;
   transition: opacity var(--tip-fade) ease, visibility 0s linear var(--tip-fade);
 }
+/* closed: out of the layout altogether (hidden), so it can never widen the page
+   on a narrow screen; the script un-hides it to fade in, and re-hides it after fading out */
+.info-tip__pop[hidden] { display: none; }
 .info-tip__pop.is-open {
   opacity: 1;
   visibility: visible;

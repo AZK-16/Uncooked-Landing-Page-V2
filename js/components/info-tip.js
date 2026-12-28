@@ -15,6 +15,7 @@
 (() => {
 'use strict';
 
+const FADE_MS = 200;       // a little over the fade (--tip-fade): when to take the closed box out of the layout
 const CLOSE_DELAY = 140;   // ms after the pointer leaves before it closes (time to cross onto the box)
 
 document.querySelectorAll('.info-tip').forEach(tip => {
@@ -27,6 +28,7 @@ document.querySelectorAll('.info-tip').forEach(tip => {
   let hovered = false;       // the pointer (mouse / pen) is on the phrase or the box
   let closeTimer = 0;
   let quietUntilLeave = false;   // Escape while hovering: stay shut until the pointer leaves
+  let hideTimer = 0;
 
   const isOpen = () => pop.classList.contains('is-open');
 
@@ -63,7 +65,10 @@ document.querySelectorAll('.info-tip').forEach(tip => {
   function open() {
     clearTimeout(closeTimer);
     if (isOpen()) return;
+    clearTimeout(hideTimer);
+    pop.hidden = false;        // back in the layout (it's display: none while closed)…
     place();
+    void pop.offsetWidth;      // …laid out at opacity 0 first, so it fades in
     pop.classList.add('is-open');
     trigger.setAttribute('aria-expanded', 'true');
   }
@@ -73,6 +78,9 @@ document.querySelectorAll('.info-tip').forEach(tip => {
     if (!isOpen()) return;
     pop.classList.remove('is-open');
     trigger.setAttribute('aria-expanded', 'false');
+    // once faded out, out of the layout again
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => { if (!isOpen()) pop.hidden = true; }, FADE_MS);
   }
 
   /* ---- mouse / pen hover (touch is left to the tap below) ---- */
