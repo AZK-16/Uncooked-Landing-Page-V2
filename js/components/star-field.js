@@ -32,19 +32,24 @@ const SEED = 7;              // change for a different scatter
    pixel   = the size of one star pixel, in css px
    pad     = px round the content with no stars at all
    fade    = px beyond that over which the stars thin out and dim
-   shares  = the mix of star shapes (see SHAPES); they're relative, so they needn't add to 1 */
+   shares  = the mix of star shapes (see SHAPES); they're relative, so they needn't add to 1
+   atLeast = the fewest of a shape, topped up if the mix alone lands fewer (small skies have few stars) */
 const SCREENS = [
-  { max: 720,      density: .75, pixel: 2, pad: 20, fade: 90,  shares: { dot: .66, glow: .24, cross: .085, big: .015 } },  // phone
-  { max: 1100,     density: .7,  pixel: 2, pad: 36, fade: 140, shares: { dot: .62, glow: .25, cross: .1,  big: .03 } },   // tablet
-  { max: Infinity, density: .8,  pixel: 2, pad: 48, fade: 180, shares: { dot: .60, glow: .25, cross: .12, big: .03 } },   // desktop
+  { max: 720,      density: .75, pixel: 2, pad: 20, fade: 90,  shares: { dot: .64, glow: .24, cross: .085, big: .015, sparkle: .03 }, atLeast: { sparkle: 2 } },  // phone
+  { max: 1100,     density: .7,  pixel: 2, pad: 36, fade: 140, shares: { dot: .58, glow: .25, cross: .1,  big: .03,  sparkle: .05 }, atLeast: { sparkle: 3 } },  // tablet
+  { max: Infinity, density: .8,  pixel: 2, pad: 48, fade: 180, shares: { dot: .55, glow: .25, cross: .12, big: .03,  sparkle: .06 }, atLeast: { sparkle: 4 } },  // desktop
 ];
 
 /* the star shapes. each is pixel art: one character per pixel, a digit is how bright that
-   pixel is (1 = faint … 9 = full), a dot is empty.
+   pixel is (1 = faint … 9 = full), a dot is empty. a letter (a = faint … i = full) is a
+   pixel in the shape's tint colour instead of the star's own.
+   tint    = optional: the colours its letter pixels can be (one picked per star, from COLOURS)
+   core    = optional: the colour of its digit pixels, whatever colour the star picked (from COLOURS)
    scale   = pixel size, × the screen's pixel (a range: each star picks one)
    opacity = how bright the whole star is (a range)
    halo    = the soft glow round it: radius in css px and its strength (0–1); 0 = none
-   spacing = optional: the least px from another star of the same shape, so the big ones spread out
+   spacing = optional: the least px from another star of the same shape (and, for the clear
+             ones, from any other clear one), so the big ones spread out
    clear   = only where the stars are at full density (well away from the content) */
 const SHAPES = {
   dot:   { art: ['9'], scale: [.75, 1.5], opacity: [.3, .75], halo: 0 },                 // tiny square
@@ -71,6 +76,22 @@ const SHAPES = {
     '......2......',
     '......1......',
   ], scale: [1, 1], opacity: [.9, 1], halo: { r: 19, a: .3 }, clear: true, spacing: 320 },   // was 11 pixels across, opacity .8–1, halo 16px at .24
+  sparkle: { art: [                                                                      // large four-point star: a small white
+    '......d......',                                                                     // core with a faint tinted step at its
+    '......f......',                                                                     // corners, long tapering arms
+    '......g......',
+    '......h......',
+    '.....b7b.....',
+    '....b696b....',
+    'dfgh79997hgfd',
+    '....b696b....',
+    '.....b7b.....',
+    '......h......',
+    '......g......',
+    '......f......',
+    '......d......',
+  ], tint: ['lavender', 'silver', 'blueGrey'], core: 'white',
+     scale: [1, 1.25], opacity: [.8, .95], halo: { r: 14, a: .16 }, clear: true, spacing: 220 },   // was a 5-wide diamond core, opacity .85–1, halo 16px at .24
 };
 
 const GLOW = 1;              // all halos: × their strength (0 = no halos, 1.5 = half as strong again)
@@ -134,6 +155,7 @@ for (const s of Object.values(SHAPES)) {
   s.cells = [];
   s.art.forEach((row, y) => [...row].forEach((ch, x) => {
     if (ch >= '1' && ch <= '9') s.cells.push({ x, y, a: +ch / 9 });
+    else if (ch >= 'a' && ch <= 'i') s.cells.push({ x, y, a: (ch.charCodeAt(0) - 96) / 9, tint: true });
   }));
 }
 
@@ -180,7 +202,7 @@ function drawStar(ctx, star, cx, cy, dpr, alpha = star.opacity) {
   const left = Math.round(cx - (shape.cols * px) / 2);
   const top  = Math.round(cy - (shape.rows * px) / 2);
   for (const c of shape.cells) {
-    ctx.fillStyle = `rgba(${star.rgb},${c.a * alpha})`;
+    ctx.fillStyle = `rgba(${c.tint ? star.tintRgb : star.rgb},${c.a * alpha})`;
     ctx.fillRect(left + c.x * px, top + c.y * px, px, px);
   }
 }
@@ -230,13 +252,15 @@ function setUp(field) {
       if (SHAPES[shapeName].clear && f < 1) shapeName = 'glow';
       if (tooClose(x, y, gap)) return false;
       const shape = SHAPES[shapeName];
-      if (shape.spacing && stars.some(s => s.shape === shapeName && (s.x - x) ** 2 + (s.y - y) ** 2 < shape.spacing ** 2)) return false;
+      if (shape.spacing && stars.some(s => (s.shape === shapeName || (shape.clear && SHAPES[s.shape].clear))
+        && (s.x - x) ** 2 + (s.y - y) ** 2 < shape.spacing ** 2)) return false;
       const scale = between(rnd, shape.scale);
       stars.push({
         x, y, shape: shapeName,
         px: Math.max(1, Math.round(screen.pixel * scale * dpr)),
         opacity: between(rnd, shape.opacity) * (NEAR_DIM + (1 - NEAR_DIM) * f),
-        rgb: colourAt(rnd, x / w, y / h),
+        rgb: shape.core ? COLOURS[shape.core].rgb : colourAt(rnd, x / w, y / h),
+        tintRgb: shape.tint ? COLOURS[shape.tint[Math.floor(rnd() * shape.tint.length)]].rgb : null,
         twinkle: rnd() < TWINKLE.share,
       });
       return true;
@@ -251,6 +275,16 @@ function setUp(field) {
           const ang = rnd() * Math.PI * 2, dist = 14 + rnd() * 28;
           place(x + Math.cos(ang) * dist, y + Math.sin(ang) * dist, rnd() < .8 ? 'dot' : 'glow', 9);
         }
+      }
+    }
+
+    /* top up any shape the mix left short (only where it's fully clear of the content) */
+    for (const [name, least] of Object.entries(screen.atLeast || {})) {
+      let have = stars.filter(st => st.shape === name).length;
+      for (let tries = 0; have < least && tries < 600; tries++) {
+        const x = rnd() * w, y = rnd() * h;
+        if (freedom(x, y) < 1) continue;
+        if (place(x, y, name, SPACING)) have++;
       }
     }
 
