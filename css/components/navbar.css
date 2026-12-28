@@ -7,22 +7,39 @@
    script:  js/components/navbar.js — the menu, and the link destinations
    ========================================================================= */
 
+/* ---- settings: adjust here ---- */
 :root {
-  /* ---- geometry: adjust here ---- */
+  /* geometry */
   --nav-top: 38px;                     /* gap between the bar and the top of the screen */
   --nav-width: max(46vw, 720px);       /* desktop width (the wireframe's 46vw, never too narrow for the links) */
   --nav-max-w: 960px;                  /* never wider than this */
   --nav-side: 16px;                    /* least space left and right of the bar */
   --nav-z: 1000;                       /* above every section and decorative layer */
   /* --nav-h (tokens.css) is this top offset + the bar's height: sticky
-     sections pin below it and anchors scroll clear of it */
+     sections pin below it and anchors scroll clear of it.
+     bar height = --nav-item-h + 2 × --nav-pad + 2px border (58px = 96 − 38 on desktop, 78 − 20 on phones) */
 
-  /* ---- colour ---- */
+  /* the bar's inside */
+  --nav-pad: 6px;                      /* bar edge → the links / button (top, bottom, right) */
+  --nav-pad-l: 8px;                    /* bar edge → the brand link (its own padding adds a little more) */
+  --nav-item-h: 44px;                  /* height of every link, the button and the menu toggle */
+  --nav-radius: 16px;                  /* the bar's corners */
+  --nav-item-radius: 10px;             /* links, button, toggle: the bar's corners minus its inset, so they nest */
+
+  /* brand: assets/brand/m-nav-mark.png (466 × 96: mark, wordmark and beta badge in one) */
+  --nav-mark-h: 32px;                  /* its height; width follows the image (≈155px at 32px) */
+
+  /* links */
+  --nav-link-size: 15px;
+  --nav-link-pad-x: 16px;
+  --nav-link-gap: 2px;                 /* between one link's grey box and the next */
+
+  /* colour */
   --nav-bg: var(--surface);
   --nav-border: var(--line);
   --nav-text: var(--ink);
-  --nav-muted: #6b6b6b;                /* inactive links: the wireframe's #8a8a8a darkened to pass 4.5:1 on white */
-  --nav-hover: #f8f8f8;                /* link hover on the white bar (was the page bg, now too close to white to show) */
+  --nav-muted: var(--ink-2);           /* inactive links: #4a4a4a, ~9:1 on white */
+  --nav-hover: #efefef;                /* the grey box behind a hovered link, and the current page's */
 }
 
 /* anchors and keyboard focus land clear of the fixed bar */
@@ -68,51 +85,44 @@ html { scroll-padding-top: calc(var(--nav-h) + 16px); }
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 11px 11px 11px 20px;
+  padding: var(--nav-pad) var(--nav-pad) var(--nav-pad) var(--nav-pad-l);
   background: var(--nav-bg);
   border: 1px solid var(--nav-border);
-  border-radius: 18px;                 /* rounded rectangle, not a pill */
+  border-radius: var(--nav-radius);    /* rounded rectangle, not a pill */
   box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.05);
   font-family: var(--sans);
   color: var(--nav-text);
 }
 
+/* brand: one image (mark + wordmark + beta badge); the link is as tall as the other targets */
 .navbar__brand {
   flex: none;
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 32px;                    /* comfortable target */
-  border-radius: 8px;
-  color: var(--nav-text);
+  height: var(--nav-item-h);
+  padding: 0 8px;
+  border-radius: var(--nav-item-radius);
   text-decoration: none;
 }
-.navbar__mark { display: block; width: auto; height: 24px; }
-.navbar__name { font-size: 16px; font-weight: 700; letter-spacing: -.02em; }
-
-.navbar__badge {
-  flex: none;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  border: 1px solid var(--nav-border);
-  border-radius: 999px;
-  padding: 3px 6px;
+.navbar__mark {
+  display: block;
+  height: var(--nav-mark-h);
+  width: auto;                         /* keeps the image's own proportions (width/height attributes reserve the space) */
+  max-width: none;
 }
 
 .navbar__divider {
   flex: none;
-  align-self: stretch;
+  align-self: center;
   width: 1px;
-  margin: 2px;
+  height: 28px;
   background: var(--line-soft);
 }
 
 .navbar__links {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--nav-link-gap);
   margin: 0 auto;                      /* the middle group */
   padding: 0;
   list-style: none;
@@ -122,37 +132,40 @@ html { scroll-padding-top: calc(var(--nav-h) + 16px); }
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 10px;
-  border-radius: 999px;
-  font-size: 18px;
+  height: var(--nav-item-h);
+  padding: 0 var(--nav-link-pad-x);
+  border-radius: var(--nav-item-radius);
+  font-size: var(--nav-link-size);
   font-weight: 500;
   color: var(--nav-muted);
   text-decoration: none;
   white-space: nowrap;
   transition: color .15s ease, background-color .15s ease;
 }
-a.navbar__link:hover { color: var(--nav-text); background: var(--nav-hover); }
-.navbar__link[aria-current="page"] { color: var(--nav-text); font-weight: 700; }
-span.navbar__link { cursor: default; }        /* a placeholder: no destination yet, so no hover or pointer */
+/* hover: a grey box behind the whole link (placeholders too, so the row behaves as one;
+   they keep the plain cursor). mouse / trackpad only, so taps don't leave it stuck on */
+@media (hover: hover) {
+  .navbar__link:hover { color: var(--nav-text); background: var(--nav-hover); }
+}
+/* the current page: the same grey box, kept, plus darker, heavier text (more than colour alone) */
+.navbar__link[aria-current="page"] { color: var(--nav-text); background: var(--nav-hover); font-weight: 600; }
+span.navbar__link { cursor: default; }        /* a placeholder: no destination yet */
 .navbar__ext { display: none; opacity: .7; }  /* labs' "opens elsewhere" icon: phone panel only */
 
-/* "for startups": dark rounded rectangle, white label, plain red → (no square behind it).
+/* "for startups": flat dark rounded rectangle, white label, plain red → (decorative, aria-hidden).
    on hover red sweeps in from the left (the "get seen" sweep, css/components/button.css) and the → turns white.
-   size: --nav-cta-h (height) and --nav-cta-pad-x (space either side); set to keep the old footprint:
-   ~130 × 38px on desktop, × 40px on phones */
+   same height and corners as the links: --nav-item-h, --nav-item-radius. side padding: --nav-cta-pad-x */
 .navbar__cta {
-  --nav-cta-h: 38px;                   /* the button's height */
-  --nav-cta-pad-x: 14px;               /* space before the label and after the → */
-  --nav-cta-radius: 10px;              /* the button's corners: rounded rectangle, nests inside the bar's 18px corners */
+  --nav-cta-pad-x: 16px;               /* space before the label and after the → */
   --nav-cta-ease: cubic-bezier(.65, 0, .35, 1);   /* the "get seen" sweep */
   flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: var(--nav-cta-h);
+  gap: 10px;
+  height: var(--nav-item-h);
   padding: 0 var(--nav-cta-pad-x);
   border: 0;
-  border-radius: var(--nav-cta-radius);
+  border-radius: var(--nav-item-radius);
   /* layer 1: red fill, grows left → right on hover. layer 2: the dark button */
   background-image:
     linear-gradient(180deg, var(--accent-light), var(--accent)),
@@ -160,25 +173,15 @@ span.navbar__link { cursor: default; }        /* a placeholder: no destination y
   background-repeat: no-repeat;
   background-position: left center, center;
   background-size: 0% 100%, 100% 100%;
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, .14),   /* thin light rim */
-    inset 0 1px 0 rgba(255, 255, 255, .10),     /* top edge highlight */
-    0 6px 16px -8px rgba(0, 0, 0, .45);         /* soft shadow underneath */
   color: var(--surface);
-  font-size: 14px;
+  font-size: var(--nav-link-size);
   font-weight: 700;
   white-space: nowrap;
   text-decoration: none;
-  transition: background-size .55s var(--nav-cta-ease), box-shadow .4s ease, transform .15s ease;
+  transition: background-size .55s var(--nav-cta-ease), transform .15s ease;
 }
 span.navbar__cta { cursor: default; }
-.navbar__cta:hover {
-  background-size: 100% 100%, 100% 100%;
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, .28),
-    inset 0 1px 0 rgba(255, 255, 255, .18),
-    0 6px 16px -8px var(--accent-shadow);       /* red glow */
-}
+.navbar__cta:hover { background-size: 100% 100%, 100% 100%; }
 a.navbar__cta:active { transform: translateY(1px); }
 .navbar__arrow {
   flex: none;
@@ -196,54 +199,51 @@ a.navbar__cta:active { transform: translateY(1px); }
   display: none;
   flex: none;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: var(--nav-item-h);
+  height: var(--nav-item-h);
   padding: 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--nav-item-radius);
   background: transparent;
   color: var(--nav-text);
   cursor: pointer;
   transition: background-color .15s ease;
 }
-.navbar__toggle:hover { background: var(--nav-hover); }
+@media (hover: hover) { .navbar__toggle:hover { background: var(--nav-hover); } }
 .navbar__toggle .icon-close { display: none; }
 .navbar.is-open .navbar__toggle .icon-open { display: none; }
 .navbar.is-open .navbar__toggle .icon-close { display: block; }
 
-.navbar :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+/* keyboard focus: a dark ring just outside the item, still inside the bar's inset */
+.navbar :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 /* ---- tablet: widen the bar so the links keep their place ---- */
 @media (max-width: 1100px) {
-  :root { --nav-width: 94vw; --nav-max-w: 900px; }
+  :root { --nav-width: 94vw; --nav-max-w: 900px; --nav-link-pad-x: 14px; }
   .navbar { gap: 10px; }
-  .navbar__links { gap: 4px; }
-  .navbar__link { font-size: 16px; padding: 6px 8px; }
 }
 
-/* ---- phone: logo + cta + hamburger; the same link list drops into a panel ---- */
+/* ---- phone: brand + cta + hamburger; the same link list drops into a panel ---- */
 @media (max-width: 720px) {
-  :root { --nav-top: 20px; --nav-side: 10px; --nav-width: 100%; }
+  :root { --nav-top: 20px; --nav-side: 10px; --nav-width: 100%; --nav-pad-l: 6px; }
   .navbar {
     flex-wrap: wrap;
     row-gap: 0;
-    column-gap: 8px;
-    padding: 8px 8px 8px 14px;
-    border-radius: 16px;
+    column-gap: 6px;
   }
+  .navbar__brand { padding: 0 6px; }
   .navbar__divider { display: none; }
-  .navbar__badge { align-self: flex-start; margin-top: 4px; }
-  .navbar__cta { --nav-cta-h: 40px; order: 1; margin-left: auto; }   /* 40px tall */
+  .navbar__cta { --nav-cta-pad-x: 14px; order: 1; margin-left: auto; font-size: 14px; gap: 8px; }
   .navbar__toggle { order: 2; display: inline-grid; }
 
   /* the panel: collapsed = hidden from sight, focus and screen readers (visibility) */
   .navbar__links {
     order: 3;
-    flex-basis: 100%;
+    flex-basis: calc(100% + var(--nav-pad) + var(--nav-pad-l));   /* full width, plus the bleed below */
     flex-direction: column;
     align-items: stretch;
     gap: 2px;
-    margin: 0 -8px 0 -14px;            /* bleed to the bar's edges */
+    margin: 0 calc(-1 * var(--nav-pad)) 0 calc(-1 * var(--nav-pad-l));   /* bleed to the bar's edges */
     padding: 0 8px;
     max-height: 0;
     overflow: hidden;
@@ -264,29 +264,21 @@ a.navbar__cta:active { transform: translateY(1px); }
   }
   .navbar__link {
     display: flex;
+    height: auto;
     padding: 14px 16px;                /* full-width, ~50px tall targets */
-    border-radius: 14px;
     font-size: 17px;
-    font-weight: 600;
     letter-spacing: -.01em;
   }
-  a.navbar__link:hover { background: #efefef; }
   .navbar__ext { display: block; }
 }
 
-/* small phones (down to 320px): everything shrinks so the bar stays on one line */
+/* small phones (down to 320px): the brand and button shrink a little so the bar stays on one line */
 @media (max-width: 400px) {
-  :root { --nav-side: 8px; }
-  .navbar { padding: 7px 6px 7px 11px; column-gap: 4px; border-radius: 14px; }
-  .navbar__brand { gap: 6px; }
-  .navbar__mark { height: 22px; }
-  .navbar__name { font-size: 14px; }
-  .navbar__badge { font-size: 7.5px; padding: 2px 5px; margin-top: 3px; }
-  .navbar__cta { --nav-cta-h: 34px; --nav-cta-pad-x: 10px; font-size: 12px; gap: 5px; }   /* 34px tall */
+  :root { --nav-side: 8px; --nav-pad: 5px; --nav-pad-l: 5px; --nav-mark-h: clamp(22px, 7vw, 28px); }
+  .navbar { column-gap: 4px; }
+  .navbar__brand { padding: 0 4px; }
+  .navbar__cta { --nav-cta-pad-x: 10px; font-size: 12.5px; gap: 6px; }
   .navbar__arrow svg { width: 14px; height: 14px; }
-  .navbar__toggle { width: 34px; height: 34px; }
-  .navbar__toggle svg { width: 18px; height: 18px; }
-  .navbar__links { margin: 0 -6px 0 -11px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
