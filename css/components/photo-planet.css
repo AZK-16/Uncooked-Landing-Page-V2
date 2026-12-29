@@ -1,15 +1,15 @@
 /* =========================================================================
    photo planet — a round photo floating in space, with an optional thin ring
    (its far half behind the photo, its near half across it) and an optional
-   small moon. pure css, no raster for the ring or moon. decorative only: put
+   small pixel moon (assets/hero/pixel moon.webp). decorative only: put
    it in an aria-hidden layer; it takes no clicks or taps and can't be focused.
 
-   markup (leave out the ring spans or the moon span to go without):
+   markup (leave out the ring spans or the moon to go without):
      <div class="photo-planet">
        <span class="photo-planet__ring photo-planet__ring--back"></span>
        <span class="photo-planet__body"><img class="photo-planet__photo" src="…" alt="" width="…" height="…" /></span>
        <span class="photo-planet__ring photo-planet__ring--front"></span>
-       <span class="photo-planet__moon"></span>
+       <img class="photo-planet__moon" src="assets/hero/pixel%20moon.webp" alt="" aria-hidden="true" width="96" height="96" />
      </div>
 
    each instance sets the settings below for itself (e.g. css/sections/hero.css).
@@ -62,12 +62,11 @@
   --glint-breathe: .6;          /* the highlights drift between full and this much brightness … */
   --glint-breathe-speed: 11s;   /* … this slowly (keep it out of step with --glint-speed) */
 
-  /* the moon (when its span is there) */
+  /* the moon (when it's there): the pixel moon image */
   --moon-d: .15;                /* diameter, × the planet's diameter */
   --moon-x: -.6;                /* its centre from the planet's centre, × the diameter: - = left */
   --moon-y: -.52;               /*                                                       - = up */
-  --moon-color: #CDD4DE;        /* cool off-white; lit from the top left, shading to grey */
-  --moon-opacity: .92;
+  --moon-opacity: 1;
 
   position: absolute;
   left: var(--planet-x);
@@ -172,19 +171,17 @@
   .photo-planet__glint-run { animation: none; }
 }
 
-/* the moon: a small lit sphere */
+/* the moon: the pixel moon, its own stepped edge (no round clip). it turns back
+   against --planet-tilt so its pixels stay square to the screen, like the stars */
 .photo-planet__moon {
   position: absolute;
   z-index: 3;
   left: calc(50% + var(--planet-d) * var(--moon-x));
   top: calc(50% + var(--planet-d) * var(--moon-y));
   width: calc(var(--planet-d) * var(--moon-d));
-  height: calc(var(--planet-d) * var(--moon-d));
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: radial-gradient(circle at 34% 30%,
-    color-mix(in srgb, var(--moon-color), #fff 55%) 0%,
-    var(--moon-color) 42%,
-    color-mix(in srgb, var(--moon-color), #1B2233 55%) 100%);
+  height: auto;                 /* the image's own shape (square) */
+  max-width: none;
+  transform: translate(-50%, -50%) rotate(calc(var(--planet-tilt) * -1));
   opacity: var(--moon-opacity);
+  -webkit-user-drag: none;
 }

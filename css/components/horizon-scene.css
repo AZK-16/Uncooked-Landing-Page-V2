@@ -9,8 +9,9 @@
      2  __device          the laptop: __screen (the pictures) under __frame (the art)
      3  __grass--front    shallow grass in front, just over the laptop's base
 
-   every layer is decorative: the wrapper carries aria-hidden="true" and
-   nothing in it takes pointer events.
+   every layer is decorative: each one carries aria-hidden="true" and nothing
+   in it takes pointer events, except the screen slideshow's pause / play
+   button (__play), which is the scene's one reachable control.
 
    colour: --scene-ground (default #121212, the grass silhouette's own black);
    set it on the scene or any ancestor.
@@ -151,8 +152,63 @@
   background: #111;
 }
 .horizon-scene__screen img {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: var(--slide-pos, 50% 50%);   /* each photo's crop: js/content/mission-slides.js */
+}
+
+/* the slideshow (js/components/screen-slideshow.js): the photos are stacked in the
+   screen. the one on show is on top; while the next fades in over it, the outgoing
+   one stays fully lit underneath, so the screen never dims between photos. */
+.horizon-scene__screen .screen-slide             { opacity: 0; z-index: 0; }
+.horizon-scene__screen .screen-slide.is-leaving  { opacity: 1; z-index: 1; }
+.horizon-scene__screen .screen-slide.is-current  { opacity: 1; z-index: 2; }
+
+/* pause / play: small, in the screen's bottom-right corner, over the photo.
+   the same icons and behaviour as the proof strip's control */
+.horizon-scene__device {
+  --scene-play: clamp(30px, calc(var(--scene-laptop-w) * .055), 38px);   /* the round button */
+  --scene-play-inset: calc(var(--scene-laptop-w) * .014);              /* its gap from the screen's corner */
+}
+.horizon-scene .horizon-scene__play {
+  pointer-events: auto;        /* the one thing in the scene that takes clicks */
+  position: absolute;
+  z-index: 3;
+  right: calc(var(--scene-screen-right) + var(--scene-play-inset));
+  bottom: calc(var(--scene-screen-bottom) + var(--scene-play-inset));
+  display: grid;
+  place-items: center;
+  width: var(--scene-play);
+  height: var(--scene-play);
+  padding: 0;
+  border: 1.5px solid color-mix(in srgb, var(--dark-text, #f2f0ed) 40%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, #0b0b0d 48%, transparent);
+  color: var(--dark-text, #f2f0ed);
+  cursor: pointer;
+  opacity: .78;
+  transition: opacity .15s ease, border-color .15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.horizon-scene .horizon-scene__play::after {   /* a 44px target, even when the button is drawn smaller */
+  content: "";
+  position: absolute;
+  inset: calc((44px - var(--scene-play)) / -2);
+}
+.horizon-scene__play[hidden] { display: none; }
+.horizon-scene__play:hover { opacity: 1; border-color: color-mix(in srgb, var(--dark-text, #f2f0ed) 65%, transparent); }
+.horizon-scene__play:focus { outline: none; }
+.horizon-scene__play:focus-visible { outline: 2px solid var(--dark-text, #f2f0ed); outline-offset: 2px; opacity: 1; }
+.horizon-scene__play svg { display: block; width: 46%; height: 46%; }
+.horizon-scene__pause  { stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; fill: none; }
+.horizon-scene__resume { fill: currentColor; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.horizon-scene__play .horizon-scene__resume,
+.horizon-scene__play.is-paused .horizon-scene__pause { display: none; }
+.horizon-scene__play.is-paused .horizon-scene__resume { display: block; }
+@media (prefers-reduced-motion: reduce) {
+  .horizon-scene__play { transition: none; }
 }

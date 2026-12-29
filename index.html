@@ -182,11 +182,11 @@
         <div class="hero-planets" aria-hidden="true">
           <div class="photo-planet hero-planet hero-planet--1">
             <span class="photo-planet__body"><img class="photo-planet__photo" src="assets/hero/event%20imgs/hero%20img%201.webp" alt="" width="813" height="832" decoding="async" fetchpriority="low" draggable="false" /></span>
-            <span class="photo-planet__moon"></span>
+            <img class="photo-planet__moon" src="assets/hero/pixel%20moon.webp" alt="" aria-hidden="true" width="96" height="96" decoding="async" fetchpriority="low" draggable="false" />
           </div>
           <div class="photo-planet hero-planet hero-planet--2">
             <span class="photo-planet__body"><img class="photo-planet__photo" src="assets/hero/event%20imgs/hero%20img%202.webp" alt="" width="452" height="452" decoding="async" fetchpriority="low" draggable="false" /></span>
-            <span class="photo-planet__moon"></span>
+            <img class="photo-planet__moon" src="assets/hero/pixel%20moon.webp" alt="" aria-hidden="true" width="96" height="96" decoding="async" fetchpriority="low" draggable="false" />
           </div>
           <div class="photo-planet photo-planet--glow hero-planet hero-planet--3">
             <span class="photo-planet__ring photo-planet__ring--back"></span>
@@ -616,19 +616,27 @@
         </p>
       </div>
 
-      <!-- decorative scene: laptop in the grass on the horizon (css/components/horizon-scene.css) -->
-      <div class="horizon-scene mission-scene" aria-hidden="true">
-        <div class="horizon-scene__ground"></div>
+      <!-- decorative scene: laptop in the grass on the horizon (css/components/horizon-scene.css).
+           every layer is aria-hidden; only the slideshow's pause / play button is reachable. -->
+      <div class="horizon-scene mission-scene">
+        <div class="horizon-scene__ground" aria-hidden="true"></div>
         <!-- fireflies round the laptop, desktop + tablet only (css/components/fireflies.css, js/components/fireflies.js) -->
-        <div class="scene-fireflies" data-fireflies></div>
-        <div class="horizon-scene__grass horizon-scene__grass--back"></div>
+        <div class="scene-fireflies" data-fireflies aria-hidden="true"></div>
+        <div class="horizon-scene__grass horizon-scene__grass--back" aria-hidden="true"></div>
         <div class="horizon-scene__device">
-          <div class="horizon-scene__screen">
-            <img src="assets/mission/team%20pic.webp" alt="" width="1200" height="729" loading="lazy" decoding="async" />
+          <!-- the screen: a slideshow of event photos (js/components/screen-slideshow.js).
+               the photos, their order, crops and timing: js/content/mission-slides.js.
+               this first one shows straight away (and stays, still, with reduced motion). -->
+          <div class="horizon-scene__screen" id="mission-screen" data-slideshow="missionSlides" aria-hidden="true">
+            <img src="assets/mission/team%20pic.webp" alt="" width="1200" height="729" loading="lazy" decoding="async" draggable="false" />
           </div>
-          <img class="horizon-scene__frame" src="assets/mission/laptop.webp" alt="" width="1214" height="863" loading="lazy" decoding="async" />
+          <img class="horizon-scene__frame" src="assets/mission/laptop.webp" alt="" width="1214" height="863" loading="lazy" decoding="async" aria-hidden="true" />
+          <button class="horizon-scene__play" type="button" data-slideshow-for="mission-screen" aria-label="Pause the photo slideshow" hidden>
+            <svg class="horizon-scene__pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5v14M15 5v14"/></svg>
+            <svg class="horizon-scene__resume" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.5 4.8v14.4l11.5-7.2z"/></svg>
+          </button>
         </div>
-        <div class="horizon-scene__grass horizon-scene__grass--front"></div>
+        <div class="horizon-scene__grass horizon-scene__grass--front" aria-hidden="true"></div>
       </div>
 
       <!-- the ground carries on under the closing lines -->
@@ -901,6 +909,9 @@
   <script src="js/sections/mission.js"></script>
   <!-- mission scene: fireflies round the laptop (settings at the top of the file) -->
   <script src="js/components/fireflies.js"></script>
+  <!-- mission scene: the photos on the laptop screen (the list + timing, then the slideshow) -->
+  <script src="js/content/mission-slides.js"></script>
+  <script src="js/components/screen-slideshow.js"></script>
   <!-- testimonials: copies the run of cards so the drift loops -->
   <script src="js/sections/testimonials.js"></script>
   <!-- shared accordion (the faqs): one panel open at a time -->
