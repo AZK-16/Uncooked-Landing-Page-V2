@@ -9,8 +9,8 @@
         area being drawn on (the frame plus its bleed), fitted exactly to the
         edge's length
      2. builds the pattern as plain data, one value per cell (1 = photo, 0 =
-        background): the stepped edge, detached pixels, cutouts, then the
-        hand-placed cells. it's seeded, so the same settings and grid always
+        background): the stepped edge (random, or drawn), detached pixels,
+        cutouts, drawn marks, then the hand-placed cells. it's seeded, so the same settings and grid always
         give the same pattern
      3. leaves out cells near the protected elements, and cells the photo
         doesn't fully cover
@@ -49,10 +49,10 @@ const PORTRAIT = window.matchMedia('(orientation: portrait)');
 const DEFAULTS = {
   edge: 'vertical', relativeTo: 'container',
   cell: { min: 16, size: 2, max: 32 },
-  position: 0.6, diagonal: 0.2, maxAngle: null, depth: 2, irregularity: 0.6, cluster: [2, 4],
+  position: 0.6, diagonal: 0.2, maxAngle: null, steps: null, depth: 2, irregularity: 0.6, cluster: [2, 4],
   detached: { count: 0, distance: [2, 3], pairs: 0, along: [0, 1] },
   cutouts: { count: 0, inset: [1, 2], along: [0, 1] },
-  protect: 1, seed: 1, add: [], remove: [],
+  marks: [], protect: 1, seed: 1, add: [], remove: [],
 };
 
 const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
@@ -88,8 +88,10 @@ const between = (rand, [lo, hi]) => lo + Math.floor(rand() * (hi - lo + 1));
 /* ---- the pattern, as data ----
    worked out along the edge (i: 0 → N-1) and across it (j: 0 → M-1, towards
    the photo). lineAt(t) = where the straight line crosses, in cells across,
-   t of the way along. returns the cells (1 = photo) and the edge itself. */
-function buildPattern(s, N, M, lineAt) {
+   t of the way along. vertical: whether the edge runs top to bottom (for the
+   marks' shapes, which are drawn as they look on screen).
+   returns the cells (1 = photo) and the edge itself. */
+function buildPattern(s, N, M, lineAt, vertical) {
   const rand = seeded(s.seed);
   const cells = new Uint8Array(N * M);
   const inGrid = (i, j) => i >= 0 && i < N && j >= 0 && j < M;
@@ -97,16 +99,29 @@ function buildPattern(s, N, M, lineAt) {
   const put = (i, j, v) => { if (inGrid(i, j)) cells[i * M + j] = v; };
   const around = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
 
-  // 1. the edge: steps of `cluster` cells, each set off the line by up to depth × irregularity
+  // 1. the edge. drawn (`steps`): each step's share of the length, set its own number
+  //    of cells off the line. otherwise random: steps of `cluster` cells, each set off
+  //    the line by up to depth × irregularity
   const edge = new Int32Array(N);
-  let last = NaN;
-  for (let i = 0; i < N;) {
-    const len = Math.min(N - i, between(rand, s.cluster));
-    let e = Math.round(lineAt((i + len / 2) / N) + (rand() * 2 - 1) * s.depth * s.irregularity);
-    if (e === last) e += rand() < 0.5 ? -1 : 1;          // every step is a real step
-    edge.fill(e, i, i + len);
-    last = e;
-    i += len;
+  if (Array.isArray(s.steps) && s.steps.length) {
+    const total = s.steps.reduce((sum, [len]) => sum + len, 0);
+    let done = 0, i = 0;
+    for (const [len, off] of s.steps) {
+      const end = Math.round(((done + len) / total) * N);
+      if (end > i) edge.fill(Math.round(lineAt((done + len / 2) / total) + off), i, end);
+      i = Math.max(i, end);
+      done += len;
+    }
+  } else {
+    let last = NaN;
+    for (let i = 0; i < N;) {
+      const len = Math.min(N - i, between(rand, s.cluster));
+      let e = Math.round(lineAt((i + len / 2) / N) + (rand() * 2 - 1) * s.depth * s.irregularity);
+      if (e === last) e += rand() < 0.5 ? -1 : 1;          // every step is a real step
+      edge.fill(e, i, i + len);
+      last = e;
+      i += len;
+    }
   }
   for (let i = 0; i < N; i++) for (let j = Math.max(0, edge[i]); j < M; j++) cells[i * M + j] = 1;
 
@@ -139,7 +154,20 @@ function buildPattern(s, N, M, lineAt) {
     made++;
   }
 
-  // 4. hand-placed cells, relative to the edge
+  // 4. marks: small drawn shapes, set against the edge ('#' photo, '.' background,
+  //    anything else left as it is). drawn as they look on screen: rows go down,
+  //    columns go right, whichever way the edge runs
+  for (const { at = 0, offset = 0, shape = ['#'] } of s.marks || []) {
+    const i0 = Math.min(N - 1, Math.max(0, Math.round(at * N)));
+    const j0 = edge[i0] + offset;
+    shape.forEach((line, row) => [...line].forEach((ch, col) => {
+      if (ch !== '#' && ch !== '.') return;
+      const [di, dj] = vertical ? [row, col] : [col, row];
+      put(i0 + di, j0 + dj, ch === '#' ? 1 : 0);
+    }));
+  }
+
+  // 5. hand-placed cells, relative to the edge
   const place = (list, v) => (list || []).forEach(([along, offset]) => {
     const i = along < 0 ? N + along : along;
     if (i >= 0 && i < N) put(i, edge[i] + offset, v);
@@ -214,7 +242,7 @@ function setUp(host) {
     if (Number.isFinite(s.maxAngle)) lean = Math.sign(lean) * Math.min(Math.abs(lean), Math.tan(s.maxAngle * Math.PI / 180) * alongLen);
     const lineAt = t => (refStart + s.position * refLen + lean * (0.5 - t)) / cell;
 
-    const { cells, edge } = buildPattern(s, N, M, lineAt);
+    const { cells, edge } = buildPattern(s, N, M, lineAt, vertical);
     const rows = vertical ? N : M, cols = vertical ? M : N;
     const at = (r, c) => (vertical ? cells[r * M + c] : cells[c * M + r]);
 

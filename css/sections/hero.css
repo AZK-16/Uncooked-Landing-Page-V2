@@ -18,7 +18,7 @@
    is the photo's frame; its pixels may step out past it into the background,
    by --hero-pixel-bleed (desktop / tablet: to the left; phones: upwards).
      which photo + where it's cropped:   js/content/hero-photos.js
-     the pixel pattern's shape:          js/content/pixel-patterns.js ("hero-rise")
+     the pixel pattern (A, B or C):       js/content/pixel-patterns.js
    the pixels never come near the heading, paragraph or button (data-pixel-protect).
    the "get seen" CTA is the inverse .btn--accent (css/components/button.css).
 
