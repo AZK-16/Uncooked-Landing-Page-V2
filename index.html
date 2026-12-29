@@ -27,8 +27,8 @@
 <link rel="stylesheet" href="css/components/qr-card.css" />
 <link rel="stylesheet" href="css/components/logo-card.css" />
 <link rel="stylesheet" href="css/components/info-tip.css" />
-<link rel="stylesheet" href="css/components/star-field.css" />
-<link rel="stylesheet" href="css/components/photo-planet.css" />
+<!-- the hero's star field and photo planets (css/components/star-field.css, photo-planet.css)
+     are not used by the split hero on this branch; their files are kept -->
 <link rel="stylesheet" href="css/sections/stubs.css" />
 <link rel="stylesheet" href="css/sections/hero.css" />
 <link rel="stylesheet" href="css/sections/proof-strip.css" />
@@ -171,58 +171,38 @@
   <script>(function (h) { if (h && window.scrollY < 24) { h.dataset.navState = 'expanded'; h.dataset.navTheme = 'dark'; } })(document.querySelector('.site-header'));</script>
 
   <main id="main" tabindex="-1">
-    <!-- ===== hero — copy left, image placeholder right (stacked below 1100px), dark =====
-         styles: css/sections/hero.css -->
+    <!-- ===== hero — split layout, dark (midnight slate) =====
+         left: the text, vertically centred, in line with the page content.
+         right: the photo region, from under the navbar to the hero's right and
+         bottom edges (on phones: below the text, full width, landscape).
+         styles: css/sections/hero.css (every size, split and colour at its top).
+         the earlier galaxy + planet hero is on main (tag: planet-hero-checkpoint). -->
     <section class="hero" id="hero" aria-label="hero" data-nav-theme="dark">
-      <!-- decorative space backdrop (css/sections/hero.css): the gradient, then the
-           galaxy wisps, then the pixel stars, then the photo planets; all behind the content.
-           source svgs: design-source/hero/ -->
-      <div class="hero-sky" aria-hidden="true">
-        <img class="hero-galaxy hero-galaxy--pink" src="assets/hero/dark%20galaxy%20cluster%20pink-blue.webp" alt="" aria-hidden="true" width="2163" height="1653" decoding="async" fetchpriority="low" draggable="false" />
-        <img class="hero-galaxy hero-galaxy--purple" src="assets/hero/dark%20galaxy%20cluster%20purple.webp" alt="" aria-hidden="true" width="1470" height="1282" decoding="async" fetchpriority="low" draggable="false" />
-        <img class="hero-galaxy hero-galaxy--navy" src="assets/hero/dark%20galaxy%20cluster%20navy%20blue.webp" alt="" aria-hidden="true" width="2258" height="955" decoding="async" fetchpriority="low" draggable="false" />
-        <img class="hero-galaxy hero-galaxy--amber" src="assets/hero/dark%20galaxy%20cluster%20amber.webp" alt="" aria-hidden="true" width="1282" height="971" decoding="async" draggable="false" />
-        <!-- pixel stars, in front of the galaxies: css/components/star-field.css · js/components/star-field.js (settings at its top) -->
-        <div class="star-field" data-star-field aria-hidden="true"></div>
-        <!-- event photos as planets, in front of the stars: css/components/photo-planet.css (the component) ·
-             css/sections/hero.css (each planet's place, size, crop, ring, moon, float) · js/components/photo-planet.js (the rings' travelling glow).
-             each floats gently (photo-planet--float), photo, ring and moon together.
-             source svgs: design-source/hero/event imgs/ -->
-        <div class="hero-planets" aria-hidden="true">
-          <div class="photo-planet photo-planet--float hero-planet hero-planet--1">
-            <span class="photo-planet__body"><img class="photo-planet__photo" src="assets/hero/event%20imgs/hero%20img%201.webp" alt="" width="813" height="832" decoding="async" fetchpriority="low" draggable="false" /></span>
-            <img class="photo-planet__moon" src="assets/hero/pixel%20moon.webp" alt="" aria-hidden="true" width="96" height="96" decoding="async" fetchpriority="low" draggable="false" />
-          </div>
-          <div class="photo-planet photo-planet--float hero-planet hero-planet--2">
-            <span class="photo-planet__body"><img class="photo-planet__photo" src="assets/hero/event%20imgs/hero%20img%202.webp" alt="" width="452" height="452" decoding="async" fetchpriority="low" draggable="false" /></span>
-            <img class="photo-planet__moon" src="assets/hero/pixel%20moon.webp" alt="" aria-hidden="true" width="96" height="96" decoding="async" fetchpriority="low" draggable="false" />
-          </div>
-          <div class="photo-planet photo-planet--glow photo-planet--float hero-planet hero-planet--3">
-            <span class="photo-planet__ring photo-planet__ring--back"></span>
-            <span class="photo-planet__body"><img class="photo-planet__photo" src="assets/hero/event%20imgs/hero%20img%203.webp" alt="" width="560" height="560" decoding="async" fetchpriority="low" draggable="false" /></span>
-            <span class="photo-planet__ring photo-planet__ring--front"></span>
-          </div>
-          <div class="photo-planet photo-planet--glow photo-planet--float hero-planet hero-planet--4">
-            <span class="photo-planet__ring photo-planet__ring--back"></span>
-            <span class="photo-planet__body"><img class="photo-planet__photo" src="assets/hero/event%20imgs/hero%20img%204.webp" alt="" width="832" height="832" decoding="async" fetchpriority="low" draggable="false" /></span>
-            <span class="photo-planet__ring photo-planet__ring--front"></span>
-          </div>
+      <div class="hero-copy">
+        <h1>never get ghosted</h1>
+        <p>
+          no CVs. no cover letters. no repeating yourself 140 times.
+          apply from your phone. a guaranteed answer in 7 days on every
+          <!-- "partner role" + (i), bold and underlined: one button; the box explains the guarantee (css/components/info-tip.css · js/components/info-tip.js) -->
+          <span class="info-tip"><button class="info-tip__trigger" type="button" aria-expanded="false" aria-controls="partner-tip" aria-label="partner role — about the seven-day response guarantee"><span class="info-tip__label">partner role<svg class="info-tip__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.3"/><path d="M12 11v5.5"/><path d="M12 7.5v.01" stroke-width="3.4"/></svg></span></button><span class="info-tip__pop" id="partner-tip" hidden><span class="info-tip__title">what are partner roles?</span><span class="info-tip__body">the 7-day response guarantee applies only to roles from startups that are direct partners of uncooked. external roles listed on the tracker are not covered.</span></span></span>
+          through us.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn--accent btn--inverse" href="https://tally.so/r/7RRlp9" target="_blank" rel="noopener">get seen</a>
         </div>
       </div>
-      <div class="hero-shell">
-        <div class="hero-copy">
-          <h1>never get ghosted</h1>
-          <p>
-            no CVs. no cover letters. no repeating yourself 140 times.
-            apply from your phone. a guaranteed answer in 7 days on every
-            <!-- "partner role" + (i), bold and underlined: one button; the box explains the guarantee (css/components/info-tip.css · js/components/info-tip.js) -->
-            <span class="info-tip"><button class="info-tip__trigger" type="button" aria-expanded="false" aria-controls="partner-tip" aria-label="partner role — about the seven-day response guarantee"><span class="info-tip__label">partner role<svg class="info-tip__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.3"/><path d="M12 11v5.5"/><path d="M12 7.5v.01" stroke-width="3.4"/></svg></span></button><span class="info-tip__pop" id="partner-tip" hidden><span class="info-tip__title">what are partner roles?</span><span class="info-tip__body">the 7-day response guarantee applies only to roles from startups that are direct partners of uncooked. external roles listed on the tracker are not covered.</span></span></span>
-            through us.
-          </p>
-          <div class="hero-cta">
-            <a class="btn btn--accent btn--inverse" href="https://tally.so/r/7RRlp9" target="_blank" rel="noopener">get seen</a>
-          </div>
-        </div>
+      <!-- the photo region: decorative, separate from the text (nothing in it can be read or
+           focused). its layers, back to front:
+             .hero-media__photo     the photograph — for now an empty placeholder tint. later:
+                                    <img class="hero-media__photo" src="…" alt="" …>, cropped
+                                    to fill the region; its focal point: --hero-photo-pos
+                                    (desktop) / --hero-photo-pos-mobile (phones)
+             .hero-media__boundary  the pixel edge against the text side: empty for now.
+                                    data-boundary picks one of the shapes (1, 2, 3) once they
+                                    exist; it may reach into the gap by --hero-boundary-reach -->
+      <div class="hero-media" aria-hidden="true" data-boundary="1">
+        <div class="hero-media__photo"></div>
+        <div class="hero-media__boundary"></div>
       </div>
     </section>
     <!-- ===== proof strip — university logos, moving slowly right to left =====
@@ -930,8 +910,8 @@
   <script src="js/components/qr-card.js"></script>
   <!-- hero: the "partner role" explanation -->
   <script src="js/components/info-tip.js"></script>
-  <script src="js/components/star-field.js"></script>
-  <script src="js/components/photo-planet.js"></script>
+  <!-- not loaded on this branch (the split hero has no stars or planets):
+       js/components/star-field.js, js/components/photo-planet.js -->
 
 </body>
 </html>

@@ -1,128 +1,79 @@
 /* =========================================================================
-   hero — title, body and the "get seen" CTA, centred on the screen, over a
-   dark space backdrop (.hero-sky: soft patches of colour round the edges, the
-   middle kept dark and calm behind the text).
-   the "get seen" CTA is the inverse .btn--accent (css/components/button.css).
+   hero — split layout on a solid midnight slate background.
+
+     desktop / tablet   two columns: the text on the left (left-aligned, the group
+                        centred top to bottom under the navbar), the photo region
+                        on the right, from under the navbar to the hero's right and
+                        bottom edges.
+     phones (≤720px)    stacked: the text, then the photo region across the full
+                        width, landscape, down to the hero's bottom edge.
+
+   the photo region (.hero-media) is decorative and separate from the text. for
+   now it holds an empty placeholder tint; the photograph and its pixel edge come
+   later (see index.html for its layers). the "get seen" CTA is the inverse
+   .btn--accent (css/components/button.css).
+
+   the earlier galaxy + planet hero is on main (tag: planet-hero-checkpoint).
    ========================================================================= */
 
 .hero {
   /* ---- settings ---- */
-  --hero-bg:        #080B16;   /* deep space: the base under the colour patches */
-  --hero-title:     var(--dark-text);
-  --hero-copy:      color-mix(in srgb, var(--dark-text) 72%, transparent);
+  /* colours */
+  --hero-bg:    #1E2537;                                              /* midnight slate blue */
+  --hero-title: var(--dark-text);
+  --hero-copy:  color-mix(in srgb, var(--dark-text) 76%, transparent);   /* the body copy: ~9:1 on the bg */
+
+  /* the split (desktop): the text side's share of the hero's width; the photo takes the rest */
+  --hero-split: 57%;
+  /* the page content's left edge: the text lines up with the other sections and the navbar */
+  --hero-edge: max(var(--gutter), calc((100% - var(--page-max)) / 2 + var(--gutter)));
+  /* kept clear between the text and the photo. the future pixel edge may step into
+     it by --hero-boundary-reach (always less than the gap, so it never meets the text) */
+  --hero-gap: clamp(32px, 4.5vw, 80px);
+  --hero-boundary-reach: clamp(16px, 2.5vw, 48px);
+
+  /* the text */
+  --hero-title-size: clamp(42px, 5.4vw, 84px);
+  --hero-copy-size:  clamp(16px, 1.3vw, 19px);
+  --hero-copy-w:     33em;          /* the body copy's reading width (about 60–70 characters a line) */
+  --hero-space-y:    clamp(40px, 8vh, 96px);   /* least space above and below the text group */
+
+  /* the photo region */
+  --hero-media-top: var(--nav-h);   /* where it starts: just under the navbar's band (0 = the very top) */
+  --hero-media-placeholder: color-mix(in oklab, var(--hero-bg), #fff 7%);   /* stands in for the photo for now */
+  --hero-photo-pos: 50% 50%;        /* the photo's focal point, desktop / tablet (object-position) */
+  --hero-photo-pos-mobile: 50% 50%; /* … and on phones */
+  --hero-media-ratio-mobile: 4 / 3; /* phones: the region's shape (landscape) … */
+  --hero-media-max-mobile: 70svh;   /* … never taller than this */
 
   position: relative;
-  isolation: isolate;          /* the backdrop's layers stay inside the hero */
-  background: var(--hero-bg);
-  padding-top: var(--nav-h);   /* clear the fixed navbar */
-}
-
-/* ---------------------------------------------------------------------------
-   the space backdrop — decorative only (aria-hidden, takes no clicks or taps).
-   it fills the whole hero, under the navbar too. later layers (stars, planets…)
-   go inside .hero-sky, so they never touch the content.
-
-   palette: the five colours below. each patch is one soft radial gradient:
-     --pN-c     its colour and strength (a % of one palette colour; lower = fainter)
-     --pN-at    where its centre sits (x y, % of the hero: 0 0 = top left)
-     --pN-size  how wide and tall it spreads (% of the hero's width and height)
-   --sky-calm is the dark at the centre that keeps the text area quiet; its
-   size is --sky-calm-size. phones get their own positions further down.
-   --------------------------------------------------------------------------- */
-.hero-sky {
-  /* palette */
-  --space-blue:       #182B46;   /* midnight blue */
-  --space-violet:     #30273D;   /* muted violet */
-  --space-terracotta: #59373A;   /* dusty terracotta */
-  --space-amber:      #704332;   /* warm amber */
-
-  /* the patches: colour + strength, position, spread */
-  --p1-c: color-mix(in oklab, var(--space-blue) 95%, transparent);         --p1-at: 6% 10%;    --p1-size: 44% 42%;   /* top left: the biggest, blue */
-  --p2-c: color-mix(in oklab, var(--space-violet) 82%, transparent);       --p2-at: 30% -4%;   --p2-size: 30% 26%;   /* top, left of centre */
-  --p3-c: color-mix(in oklab, var(--space-amber) 74%, transparent);        --p3-at: 82% 4%;    --p3-size: 30% 30%;   /* top right: warm */
-  --p4-c: color-mix(in oklab, var(--space-terracotta) 56%, transparent);   --p4-at: 97% 24%;   --p4-size: 20% 26%;   /* right, under the warm one */
-  --p5-c: color-mix(in oklab, var(--space-violet) 80%, transparent);       --p5-at: 102% 48%;  --p5-size: 22% 30%;   /* right edge, middle */
-  --p6-c: color-mix(in oklab, var(--space-blue) 92%, transparent);         --p6-at: 78% 78%;   --p6-size: 34% 30%;   /* bottom right: blue */
-  --p7-c: color-mix(in oklab, var(--space-terracotta) 74%, transparent);   --p7-at: 18% 96%;   --p7-size: 34% 28%;   /* bottom left: terracotta */
-  --p8-c: color-mix(in oklab, var(--space-amber) 58%, transparent);        --p8-at: -2% 64%;   --p8-size: 18% 24%;   /* left edge, a faint ember */
-  --p9-c: color-mix(in oklab, var(--space-amber) 50%, transparent);        --p9-at: 96% 100%;  --p9-size: 20% 18%;   /* bottom right corner, faint */
-
-  /* the calm centre: the base colour, feathered out to nothing */
-  --sky-calm: color-mix(in oklab, #080B16 70%, transparent);
-  --sky-calm-size: 46% 40%;
-
-  /* the galaxy wisps (assets/hero/dark galaxy cluster *.webp; source svgs: design-source/hero/).
-     each: width as a % of the hero's width (its height follows its own shape), then how
-     far it sits from the edges it's anchored to (negative = runs off that edge; vw keeps
-     the offset in step with the width), then opacity */
-
-  /* amber — top right */
-  --galaxy-w: 67.2%;
-  --galaxy-right: -28.4%;
-  --galaxy-top: -15.9vw;
-  --galaxy-opacity: 1;
-
-  /* pink-blue — top left, partly behind the navbar, its tail down the left edge */
-  --galaxy-pink-w: 71%;
-  --galaxy-pink-left: -9%;
-  --galaxy-pink-top: -20.5vw;
-  --galaxy-pink-opacity: 1;
-
-  /* navy blue — bottom right, rising off the right edge */
-  --galaxy-navy-w: 80%;
-  --galaxy-navy-right: -15%;
-  --galaxy-navy-bottom: -9.4vw;
-  --galaxy-navy-opacity: 1;
-
-  /* purple — bottom left, off the left and bottom edges */
-  --galaxy-purple-w: 52%;
-  --galaxy-purple-left: -8%;
-  --galaxy-purple-bottom: -16.5vw;
-  --galaxy-purple-opacity: 1;
-  --galaxy-purple-rotate: 0deg;  /* turns it about its centre (+ = clockwise) */
-  --galaxy-purple-z: 0;          /* stacking among the galaxies only: higher = in front of them */
-
-  position: absolute;
-  inset: 0;
-  z-index: -1;                 /* behind the content, in front of the hero's base colour */
-  overflow: hidden;            /* what runs off the hero is cut here, so the page never widens */
-  pointer-events: none;
-  /* each patch fades in steps (full → ~half → nothing) so there's no edge to see */
-  background:
-    radial-gradient(ellipse var(--sky-calm-size) at 50% 52%, var(--sky-calm), color-mix(in oklab, var(--sky-calm) 45%, transparent) 55%, transparent 100%),
-    radial-gradient(ellipse var(--p1-size) at var(--p1-at), var(--p1-c), color-mix(in oklab, var(--p1-c) 40%, transparent) 45%, transparent 100%),
-    radial-gradient(ellipse var(--p2-size) at var(--p2-at), var(--p2-c), color-mix(in oklab, var(--p2-c) 40%, transparent) 45%, transparent 100%),
-    radial-gradient(ellipse var(--p3-size) at var(--p3-at), var(--p3-c), color-mix(in oklab, var(--p3-c) 40%, transparent) 45%, transparent 100%),
-    radial-gradient(ellipse var(--p4-size) at var(--p4-at), var(--p4-c), color-mix(in oklab, var(--p4-c) 40%, transparent) 45%, transparent 100%),
-    radial-gradient(ellipse var(--p5-size) at var(--p5-at), var(--p5-c), color-mix(in oklab, var(--p5-c) 40%, transparent) 45%, transparent 100%),
-    radial-gradient(ellipse var(--p6-size) at var(--p6-at), var(--p6-c), color-mix(in oklab, var(--p6-c) 40%, transparent) 45%, transparent 100%),
-    radial-gradient(ellipse var(--p7-size) at var(--p7-at), var(--p7-c), color-mix(in oklab, var(--p7-c) 40%, transparent) 45%, transparent 100%),
-    radial-gradient(ellipse var(--p8-size) at var(--p8-at), var(--p8-c), color-mix(in oklab, var(--p8-c) 40%, transparent) 45%, transparent 100%),
-    radial-gradient(ellipse var(--p9-size) at var(--p9-at), var(--p9-c), color-mix(in oklab, var(--p9-c) 40%, transparent) 45%, transparent 100%);
-}
-
-/* fills the screen under the navbar; the copy sits in the middle */
-.hero-shell {
-  max-width: 1240px;
-  min-height: calc(100svh - var(--nav-h));
-  margin: 0 auto;
-  padding: clamp(24px, 5vh, 56px) var(--gutter) 72px;
+  isolation: isolate;
   display: grid;
-  place-items: center;
+  grid-template-columns:
+    [edge] var(--hero-edge)
+    [text] minmax(0, calc(var(--hero-split) - var(--hero-edge)))
+    [media] minmax(0, 1fr);
+  grid-template-areas: "edge text media";
+  min-height: 100svh;               /* at least the screen; grows with the text (zoom, short screens) */
+  background: var(--hero-bg);
+  color: var(--hero-title);
 }
 
+/* ---- the text: left-aligned, the group centred in the space under the navbar ---- */
 .hero-copy {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
+  grid-area: text;
+  align-self: center;
+  position: relative;
+  z-index: 1;                       /* above the photo region (they never overlap, but text always wins) */
+  min-width: 0;
+  padding: calc(var(--nav-h) + var(--hero-space-y)) var(--hero-gap) var(--hero-space-y) 0;
 }
 
 .hero h1 {
   margin: 0;
   font-family: var(--sans);
-  font-size: clamp(40px, 6vw, 80px);
-  line-height: 1.03;
+  font-size: var(--hero-title-size);
+  line-height: 1.02;
   letter-spacing: -.045em;
   font-weight: 700;
   color: var(--hero-title);
@@ -130,301 +81,95 @@
 }
 
 .hero-copy p {
-  margin: 24px auto 0;
-  max-width: 520px;
-  font-size: clamp(15px, 1.5vw, 18px);
+  margin: clamp(18px, 2vw, 26px) 0 0;
+  max-width: var(--hero-copy-w);
+  font-size: var(--hero-copy-size);
   line-height: 1.55;
   font-weight: 500;
   color: var(--hero-copy);
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 .hero-cta {
-  margin-top: 36px;
+  margin-top: clamp(26px, 3vw, 38px);
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   flex-wrap: wrap;
   gap: 12px;
 }
 
-/* the galaxy wisps: over the gradient and under everything else, partly off the
-   edges. their own colours and soft edges, no filters. settings: .hero-sky above */
-.hero-galaxy {
-  position: absolute;
-  height: auto;                /* each image's own shape */
-  max-width: none;
-  user-select: none;
+/* ---- the photo region: decorative, independent of the text ---- */
+.hero-media {
+  grid-area: media;
+  position: relative;
+  margin-top: var(--hero-media-top);
+  min-height: 0;
+  pointer-events: none;
 }
-.hero-galaxy--amber { top: var(--galaxy-top);       right: var(--galaxy-right);      width: var(--galaxy-w);      opacity: var(--galaxy-opacity); }
-.hero-galaxy--pink  { top: var(--galaxy-pink-top);  left: var(--galaxy-pink-left);   width: var(--galaxy-pink-w); opacity: var(--galaxy-pink-opacity); }
-.hero-galaxy--navy  { bottom: var(--galaxy-navy-bottom); right: var(--galaxy-navy-right); width: var(--galaxy-navy-w); opacity: var(--galaxy-navy-opacity); }
-.hero-galaxy--purple {
-  bottom: var(--galaxy-purple-bottom); left: var(--galaxy-purple-left);
-  width: var(--galaxy-purple-w); opacity: var(--galaxy-purple-opacity);
-  transform: rotate(var(--galaxy-purple-rotate)); z-index: var(--galaxy-purple-z);
-}
-
-/* ---------------------------------------------------------------------------
-   the photo planets — the four event photos round the edges, in front of the
-   stars, behind the content. the component: css/components/photo-planet.css
-   (it lists every setting). photos: assets/hero/event imgs/hero img 1–4.webp
-
-   each planet below:
-     --planet-x / --planet-y   its centre, as a % of the hero (0 0 = top left)
-     --planet-d                diameter: a % of the screen's width (vw), capped
-                               by its height (svh) so short screens get smaller ones
-     --planet-tilt             + = clockwise (figma's angles, sign flipped)
-     --planet-pos / --planet-zoom   the crop: where the circle centres on the photo, and how close
-     --ring-* / --moon-*       the ring and moon (sizes are × the diameter)
-     --glint-*                 the ring's travelling glow (planets 3 and 4; all settings in the component)
-     --float-*                 the gentle float: its timing (how far: .hero-planet just below)
-   smaller screens further down.
-   --------------------------------------------------------------------------- */
-.hero-planets {
-  --hero-qr-clear: 152px;      /* the qr card's corner (css/components/qr-card.css) + a gap: planet 3 keeps above it */
+/* the photograph (an empty placeholder for now): fills the region, cropped to its
+   focal point. the same rules fit the <img> that will replace it */
+.hero-media__photo {
   position: absolute;
   inset: 0;
-  z-index: 2;                  /* over the stars (1) */
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: var(--hero-photo-pos);
+  background: var(--hero-media-placeholder);
+  user-select: none;
+}
+/* the pixel edge (empty for now): a strip down the region's text-facing side,
+   allowed to reach --hero-boundary-reach into the gap. the shapes will go here,
+   picked by data-boundary on .hero-media */
+.hero-media__boundary {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(-1 * var(--hero-boundary-reach));
+  width: calc(var(--hero-boundary-reach) * 2);
 }
 
-/* the gentle float, for all four: how far each drifts round its resting place
-   (the whole travel; every planet keeps at least half of it clear of the text,
-   the navbar and the qr card). phones get less, further down. each planet's own
-   timing is with it below: --float-speed (one rise and fall), --float-sway-speed
-   (one sway left and right), --float-phase (0–1, where it starts), --float-dir (1 / -1) */
-.hero-planet {
-  --float-y: 10px;             /* up and down */
-  --float-x: 4px;              /* side to side */
-}
-
-/* 1 — bottom left: robot demo, small moon at its upper left */
-.hero-planet--1 {
-  --planet-x: 20%;
-  --planet-y: 81%;
-  --planet-d: min(11.5vw, 18.4svh);
-  --planet-tilt: -7.4deg;
-  --planet-pos: 50% 50%;
-  --planet-zoom: 1;
-  --moon-x: -.6;
-  --moon-y: -.5;
-  --float-speed: 16s;
-  --float-sway-speed: 19s;
-  --float-phase: 0;
-  --float-dir: 1;
-}
-
-/* 2 — top right: speaker at the screen, small moon at its lower right */
-.hero-planet--2 {
-  --planet-x: 84%;
-  --planet-y: max(19%, calc(var(--nav-h) + 8px + var(--planet-d) * .62));   /* 19%, or lower if that would crowd the navbar */
-  --planet-d: min(11.5vw, 18.4svh);
-  --planet-tilt: 4deg;
-  --planet-pos: 50% 50%;
-  --planet-zoom: 1;
-  --moon-x: .6;
-  --moon-y: .5;
-  --float-speed: 13s;
-  --float-sway-speed: 17s;
-  --float-phase: .4;
-  --float-dir: -1;
-}
-
-/* 3 — bottom right, the biggest: the three with the robot, ring dipping to the right */
-.hero-planet--3 {
-  --planet-x: 88.5%;
-  --planet-y: min(72%, calc(100% - var(--hero-qr-clear) - var(--planet-d) * .62));   /* 72%, or higher to stay above the qr card */
-  --planet-d: min(15vw, 24svh);
-  --planet-tilt: 8.7deg;
-  --planet-pos: 50% 50%;
-  --planet-zoom: 1;
-  --ring-w: 1.45;
-  --ring-h: .34;
-  --ring-tilt: 4deg;
-  --glint-speed: 18s;           /* its ring's travelling glow: one orbit, where it starts, how slowly it brightens and dims */
-  --glint-start: 8;
-  --glint-breathe-speed: 11s;
-  --float-speed: 19s;           /* the biggest drifts the slowest */
-  --float-sway-speed: 15s;
-  --float-phase: .7;
-  --float-dir: 1;
-}
-
-/* 4 — upper left: at the event wall, ring rising to the right */
-.hero-planet--4 {
-  --planet-x: 13.5%;
-  --planet-y: 39%;
-  --planet-d: min(13vw, 20.8svh);
-  --planet-tilt: -7.8deg;
-  --planet-pos: 50% 50%;
-  --planet-zoom: 1;
-  --ring-w: 1.7;
-  --ring-h: .36;
-  --ring-tilt: -4deg;
-  --glint-speed: 15s;           /* out of step with planet 3's */
-  --glint-start: 58;
-  --glint-breathe-speed: 9s;
-  --float-speed: 14.5s;
-  --float-sway-speed: 20s;
-  --float-phase: .2;
-  --float-dir: -1;
-}
-
-/* smaller desktops: the "partner role" popover reaches further right, so planet 3
-   gets a little smaller and moves right to stay clear of it */
-@media (min-width: 1101px) and (max-width: 1365px) {
-  .hero-planet--3 { --planet-x: 91.5%; --planet-d: min(11.5vw, 19svh); --ring-w: 1.35; }
-}
-
-/* landscape tablets: no room bottom right (the popover and the qr card), so planet 3
-   takes planet 2's place at the top right, and planet 2 sits this one out */
-@media (min-width: 721px) and (max-width: 1100px) and (orientation: landscape) {
-  .hero-planet--2 { display: none; }
-  .hero-planet--3 {
-    --planet-x: 86%;
-    --planet-y: max(30%, calc(var(--nav-h) + 28px + var(--planet-d) * .62));
-    --planet-d: min(13.5vw, 21.6svh);
-  }
-  .hero-planet--4 { --planet-x: 12.5%; --planet-d: min(12vw, 18svh); }
-}
-
-/* portrait tablets: tall, so the planets move into the space above and below the copy */
-@media (min-width: 721px) and (max-width: 1100px) and (orientation: portrait) {
-  .hero-planet--1 { --planet-x: 19%; --planet-y: 84%; --planet-d: 14vw; }
-  .hero-planet--2 { --planet-x: 82%; --planet-y: max(18%, calc(var(--nav-h) + 28px + var(--planet-d) * .62)); --planet-d: 14vw; }
-  .hero-planet--3 { --planet-x: 79%; --planet-y: calc(100% - var(--hero-qr-clear) - var(--planet-d) * .62); --planet-d: min(18vw, 13svh); }
-  .hero-planets { --hero-qr-clear: 140px; }   /* planet 3 a touch closer to the qr card: the popover is just above */
-  .hero-planet--4 { --planet-x: 19%; --planet-y: 28%; --planet-d: 17.5vw; }
-}
-
-/* phones: the text spans the width, so two planets sit above the title and two
-   below the button. the copy is centred, so their heights are measured from the
-   middle of the hero (50%): above the title it's about 50% - 90px, and below the
-   button (with the popover open) about 50% + 215px */
-@media (max-width: 720px) {
-  /* a smaller float: the planets sit closer to the text here */
-  .hero-planet { --float-y: 6.5px; --float-x: 2.5px; }
-  /* 4 — above the title, left, a little lower than 2 */
-  .hero-planet--4 {
-    --planet-x: 24%;
-    --planet-y: max(calc(var(--nav-h) + 14px + var(--planet-d) * .6), calc(50% - 124px - var(--planet-d) * .5));
-    --planet-d: min(25vw, 15svh);
-    --ring-w: 1.55;
-  }
-  /* 2 — above the title, right, higher up (but clear of the navbar) */
-  .hero-planet--2 {
-    --planet-x: 80%;
-    --planet-y: max(calc(var(--nav-h) + 20px + var(--planet-d) * .62), calc(50% - 180px - var(--planet-d) * .5));
-    --planet-d: min(17vw, 10.5svh);
-  }
-  /* 3 — below the button, right */
-  .hero-planet--3 {
-    --planet-x: 73%;
-    --planet-y: calc(50% + 200px + var(--planet-d) * .5);
-    --planet-d: min(35vw, 21svh, calc((50svh - 208px) / 1.1));   /* the last: what fits below the button on short phones */
-    --ring-w: 1.5;
-  }
-  /* 1 — below the button, left, a little lower than 3 (but inside the hero) */
-  .hero-planet--1 {
-    --planet-x: 21%;
-    --planet-y: min(calc(50% + 270px + var(--planet-d) * .5), calc(100% - 20px - var(--planet-d) * .62));
-    --planet-d: min(17vw, 10.5svh);
-  }
-}
-
-/* very short phones (e.g. 320×568): no room below the button, so just the top two */
-@media (max-width: 720px) and (max-height: 620px) {
-  .hero-planet--1,
-  .hero-planet--3 { display: none; }
-  .hero-planet--2 { --planet-d: 14vw; }
-  .hero-planet--4 { --planet-d: 16vw; }
-}
-
-/* tablet: the screen is narrower, so the side patches tuck in a little and the calm centre widens */
+/* ---- tablet: a little more room for the text ---- */
 @media (max-width: 1100px) {
-  .hero-sky {
-    /* the navbar spans the top here, so the galaxy sits a little lower and larger, clear of it */
-    --galaxy-w: 74.4%;
-    --galaxy-right: -32.2%;
-    --galaxy-top: -10vw;
-    --galaxy-pink-left: -12%;     /* the pink-blue stays where it was before the desktop nudge */
-    --galaxy-pink-top: -23.5vw;
-    --p1-size: 52% 36%;
-    --p5-at: 104% 50%;
-    --p8-at: -4% 62%;
-    --sky-calm-size: 58% 38%;
+  .hero {
+    --hero-split: 60%;
+    --hero-gap: clamp(28px, 4vw, 48px);
+    --hero-boundary-reach: clamp(14px, 2vw, 24px);
   }
 }
 
-/* portrait tablet: tall, so the pink-blue and navy galaxies grow to fill the space
-   above and below the content (instead of hiding under the navbar / in a corner) */
-@media (min-width: 721px) and (max-width: 1100px) and (orientation: portrait) {
-  .hero-sky {
-    --galaxy-pink-w: 110%;
-    --galaxy-pink-left: -40%;
-    --galaxy-pink-top: -14vw;
-    --galaxy-navy-w: 130%;
-    --galaxy-navy-right: -45%;
-    --galaxy-navy-bottom: -12vw;
-    --galaxy-purple-w: 80%;
-    --galaxy-purple-left: -22%;
-    --galaxy-purple-bottom: -24vw;
-  }
-}
-
-/* phone: tall and narrow, with the text across most of the width — the colour
-   gathers above the title and below the button instead of at the sides */
+/* ---- phones: stacked — the text, then the photo region, full width and landscape ---- */
 @media (max-width: 720px) {
-  .hero-sky {
-    /* the galaxy: just under the navbar, the screen's width, off the right edge, a touch fainter */
-    --galaxy-w: 144%;
-    --galaxy-right: -66%;
-    --galaxy-top: -20vw;
-    --galaxy-opacity: .85;
-    /* pink-blue: larger, its cluster just under the navbar on the left, tail off the left edge */
-    --galaxy-pink-w: 160%;
-    --galaxy-pink-left: -80%;
-    --galaxy-pink-top: -24vw;
-    --galaxy-pink-opacity: .85;
-    /* navy blue: larger, below the button, off the right and bottom edges */
-    --galaxy-navy-w: 190%;
-    --galaxy-navy-right: -70%;
-    --galaxy-navy-bottom: -20vw;
-    --galaxy-navy-opacity: .85;
-    /* purple: larger, its band along the bottom-left corner, off the left and bottom edges */
-    --galaxy-purple-w: 130%;
-    --galaxy-purple-left: -48%;
-    --galaxy-purple-bottom: -44vw;
-    --galaxy-purple-opacity: .85;
-    --p1-at: -6% 6%;    --p1-size: 120% 30%;
-    --p2-at: 70% -2%;   --p2-size: 90% 18%;
-    --p3-at: 108% 14%;  --p3-size: 90% 24%;
-    --p4-at: 112% 34%;  --p4-size: 46% 14%;   /* faint, just off the right edge */
-    --p5-at: -12% 40%;  --p5-size: 46% 14%;   /* faint, just off the left edge */
-    --p6-at: 100% 88%;  --p6-size: 110% 26%;
-    --p7-at: 0% 100%;   --p7-size: 110% 24%;
-    --p8-at: -10% 72%;  --p8-size: 56% 16%;
-    --p9-at: 60% 106%;  --p9-size: 80% 14%;
-    --sky-calm-size: 80% 28%;
+  .hero {
+    --hero-gap: clamp(36px, 10vw, 56px);         /* the text ↔ the photo region (the pixel edge may reach up into it) */
+    --hero-boundary-reach: clamp(16px, 5vw, 28px);
+    grid-template-columns: [edge] var(--gutter) [text] minmax(0, 1fr) [end] var(--gutter);
+    grid-template-areas:
+      "edge text end"
+      "media media media";
+    grid-template-rows: auto auto;
+    min-height: 0;                                /* just the text and the photo: no empty space */
   }
-}
-
-/* wide phones (and small tablets held upright): the galaxies grow with the width but the
-   text only sits as low as the screen is tall, so the top two rise further to stay clear of the title */
-@media (min-width: 481px) and (max-width: 720px) {
-  .hero-sky {
-    --galaxy-top: -30vw;
-    --galaxy-pink-top: -34vw;
+  .hero-copy {
+    align-self: start;
+    padding: calc(var(--nav-h) + clamp(20px, 5vw, 36px)) 0 var(--hero-gap);
   }
-}
-
-/* short screens (phones on their side, small laptop windows): no room between the
-   navbar and the text, so no galaxies or planets */
-@media (max-width: 720px) and (orientation: landscape), (max-height: 560px) {
-  .hero-galaxy,
-  .hero-planets { display: none; }
-}
-
-@media (max-width: 720px) {
-  .hero-shell { padding: 28px 16px 48px; }
+  .hero-media {
+    margin-top: 0;
+    width: 100%;                                  /* always the full width, even when the height cap below kicks in */
+    aspect-ratio: var(--hero-media-ratio-mobile);
+    max-height: var(--hero-media-max-mobile);
+  }
+  .hero-media__photo { object-position: var(--hero-photo-pos-mobile); }
+  /* the pixel edge runs along the top on phones, reaching up into the gap */
+  .hero-media__boundary {
+    top: calc(-1 * var(--hero-boundary-reach));
+    bottom: auto;
+    left: 0;
+    width: 100%;
+    height: calc(var(--hero-boundary-reach) * 2);
+  }
   .hero-cta .btn { width: auto; max-width: none; }   /* "get seen" hugs its label, like the others */
 }
