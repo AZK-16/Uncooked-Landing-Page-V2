@@ -9,8 +9,8 @@
      src       path to the image (webp, in assets/mission/)
      position  which part of the photo stays in view when the screen crops it
                (css object-position: 'x y', 50% 50% = the middle; lower y = keep
-               more of the top, e.g. faces). the screen is wider (16:9) than the
-               photos (3:2), so a little of the top and bottom is always cropped.
+               more of the top, e.g. faces). the screen is 16:9: photos taller than
+               that (e.g. 3:2) lose a little of their top and bottom.
      width, height  the file's own size, so nothing shifts while it loads
 
    timing:
@@ -26,7 +26,7 @@ window.UNCOOKED_CONTENT.missionSlides = {
   slides: [
     { src: 'assets/mission/team%20pic.webp', position: '50% 50%', width: 1200, height: 729 },
     { src: 'assets/mission/mission%201.webp', position: '50% 30%', width: 1200, height: 800 },
-    { src: 'assets/mission/mission%202.webp', position: '50% 35%', width: 1200, height: 800 },
+    { src: 'assets/mission/mission%202.webp', position: '50% 30%', width: 1200, height: 800 },
     { src: 'assets/mission/mission%203.webp', position: '50% 30%', width: 720, height: 480 },
   ],
 };

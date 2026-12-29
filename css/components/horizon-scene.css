@@ -171,7 +171,7 @@
 /* pause / play: small, in the screen's bottom-right corner, over the photo.
    the same icons and behaviour as the proof strip's control */
 .horizon-scene__device {
-  --scene-play: clamp(30px, calc(var(--scene-laptop-w) * .055), 38px);   /* the round button */
+  --scene-play: clamp(26px, calc(var(--scene-laptop-w) * .055), 38px);   /* the round button */
   --scene-play-inset: calc(var(--scene-laptop-w) * .014);              /* its gap from the screen's corner */
 }
 .horizon-scene .horizon-scene__play {

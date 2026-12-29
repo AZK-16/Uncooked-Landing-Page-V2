@@ -276,9 +276,9 @@
 @media (max-width: 720px) {
   /* 4 — above the title, left, a little lower than 2 */
   .hero-planet--4 {
-    --planet-x: 21%;
-    --planet-y: calc(50% - 124px - var(--planet-d) * .5);
-    --planet-d: min(23vw, 13.5svh);
+    --planet-x: 24%;
+    --planet-y: max(calc(var(--nav-h) + 14px + var(--planet-d) * .6), calc(50% - 124px - var(--planet-d) * .5));
+    --planet-d: min(25vw, 15svh);
     --ring-w: 1.55;
   }
   /* 2 — above the title, right, higher up (but clear of the navbar) */
@@ -289,9 +289,9 @@
   }
   /* 3 — below the button, right */
   .hero-planet--3 {
-    --planet-x: 79%;
-    --planet-y: calc(50% + 228px + var(--planet-d) * .5);
-    --planet-d: min(25vw, 14.5svh);
+    --planet-x: 73%;
+    --planet-y: calc(50% + 200px + var(--planet-d) * .5);
+    --planet-d: min(35vw, 21svh, calc((50svh - 208px) / 1.1));   /* the last: what fits below the button on short phones */
     --ring-w: 1.5;
   }
   /* 1 — below the button, left, a little lower than 3 (but inside the hero) */
