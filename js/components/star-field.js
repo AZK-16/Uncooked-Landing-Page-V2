@@ -48,6 +48,8 @@ const SCREENS = [
    scale   = pixel size, × the screen's pixel (a range: each star picks one)
    opacity = how bright the whole star is (a range)
    halo    = the soft glow round it: radius in css px and its strength (0–1); 0 = none
+   pulse   = optional: always pulses (whatever TWINKLE.share says), with a soft glow (BLOOM)
+             that swells and fades in time with it
    spacing = optional: the least px from another star of the same shape (and, for the clear
              ones, from any other clear one), so the big ones spread out
    clear   = only where the stars are at full density (well away from the content) */
@@ -60,7 +62,7 @@ const SHAPES = {
     '26962',
     '..6..',
     '..2..',
-  ], scale: [1, 1], opacity: [.55, .9], halo: { r: 9, a: .16 }, spacing: 80 },
+  ], scale: [1, 1], opacity: [.55, .9], halo: { r: 9, a: .16 }, spacing: 80, pulse: true },
   big:   { art: [                                                                        // bright core, long fading arms
     '......1......',
     '......2......',
@@ -75,7 +77,7 @@ const SHAPES = {
     '......3......',
     '......2......',
     '......1......',
-  ], scale: [1, 1], opacity: [.9, 1], halo: { r: 19, a: .3 }, clear: true, spacing: 320 },   // was 11 pixels across, opacity .8–1, halo 16px at .24
+  ], scale: [1, 1], opacity: [.9, 1], halo: { r: 19, a: .3 }, clear: true, spacing: 320, pulse: true },   // was 11 pixels across, opacity .8–1, halo 16px at .24
   sparkle: { art: [                                                                      // large four-point star: a small white
     '......d......',                                                                     // core with a faint tinted step at its
     '......f......',                                                                     // corners, long tapering arms
@@ -91,7 +93,7 @@ const SHAPES = {
     '......f......',
     '......d......',
   ], tint: ['lavender', 'silver', 'blueGrey'], core: 'white',
-     scale: [1, 1.25], opacity: [.8, .95], halo: { r: 14, a: .16 }, clear: true, spacing: 220 },   // was a 5-wide diamond core, opacity .85–1, halo 16px at .24
+     scale: [1, 1.25], opacity: [.8, .95], halo: { r: 14, a: .16 }, clear: true, spacing: 220, pulse: true },   // was a 5-wide diamond core, opacity .85–1, halo 16px at .24
 };
 
 const GLOW = 1;              // all halos: × their strength (0 = no halos, 1.5 = half as strong again)
@@ -119,10 +121,15 @@ const CLUSTERS = .12;        // the chance a star gets a few close neighbours (2
 const NEAR_CONTENT = .15;    // at the inner edge of the fade the stars are this sparse (0–1)…
 const NEAR_DIM = .45;        // …and this bright (0–1, × their own brightness)
 
-/* twinkling: share of the stars that twinkle, one cycle's length (s, a range), and how far
-   down they fade at their dimmest (a range: × their brightness). most of a cycle is spent
-   still (star-field.css), so only a few are changing at any moment */
-const TWINKLE = { share: .22, seconds: [4, 9], low: [.3, .6] };
+/* twinkling: share of the stars that pulse, one pulse's length (s, a range), and how far
+   down they fade at their dimmest (a range: × their brightness). each pulses on its own
+   clock, full → dim → full (star-field.css), so they never pulse together */
+const TWINKLE = { share: .6, seconds: [3, 7], low: [.08, .3] };   // was .22 of the stars, 4–9s, .3–.6, then low .25–.55
+
+/* the glow that breathes round the pulse: true stars (SHAPES): how far it reaches (× the
+   shape's halo radius) and how strong it is at its brightest (0–1). it swells and fades
+   with its star (star-field.css: star-bloom) */
+const BLOOM = { reach: 1.9, strength: .5 };
 
 /* the content to keep clear of, inside the section the layer belongs to */
 const CONTENT = '.hero-copy h1, .hero-copy p, .hero-cta .btn';
@@ -261,7 +268,7 @@ function setUp(field) {
         opacity: between(rnd, shape.opacity) * (NEAR_DIM + (1 - NEAR_DIM) * f),
         rgb: shape.core ? COLOURS[shape.core].rgb : colourAt(rnd, x / w, y / h),
         tintRgb: shape.tint ? COLOURS[shape.tint[Math.floor(rnd() * shape.tint.length)]].rgb : null,
-        twinkle: rnd() < TWINKLE.share,
+        twinkle: shape.pulse || rnd() < TWINKLE.share,
       });
       return true;
     };
@@ -297,7 +304,7 @@ function setUp(field) {
     ctx.clearRect(0, 0, still.width, still.height);
 
     /* the twinkling ones: a tiny canvas each */
-    field.querySelectorAll('.star-field__twinkle').forEach(el => el.remove());
+    field.querySelectorAll('.star-field__twinkle, .star-field__bloom').forEach(el => el.remove());
     const frag = document.createDocumentFragment();
 
     for (const s of stars) {
@@ -314,10 +321,34 @@ function setUp(field) {
       c.style.left = (cx - size / 2) / dpr + 'px';
       c.style.top  = (cy - size / 2) / dpr + 'px';
       const dur = between(rnd, TWINKLE.seconds);
-      c.style.setProperty('--twinkle-dur', dur.toFixed(2) + 's');
-      c.style.setProperty('--twinkle-delay', (-rnd() * dur).toFixed(2) + 's');
+      const timing = [['--twinkle-dur', dur.toFixed(2) + 's'], ['--twinkle-delay', (-rnd() * dur).toFixed(2) + 's']];
+      timing.forEach(([k, v]) => c.style.setProperty(k, v));
       c.style.setProperty('--twinkle-low', between(rnd, TWINKLE.low).toFixed(2));
       drawStar(c.getContext('2d'), s, size / 2, size / 2, dpr);
+
+      /* the true stars: a soft glow behind, breathing in time with the star */
+      if (shape.pulse && shape.halo && BLOOM.strength > 0) {
+        const r = shape.halo.r * BLOOM.reach * dpr;
+        let gs = Math.ceil(r * 2) + 4;
+        gs += gs % 2;
+        const g = document.createElement('canvas');
+        g.className = 'star-field__bloom';
+        g.width = g.height = gs;
+        g.style.width = g.style.height = gs / dpr + 'px';
+        g.style.left = (cx - gs / 2) / dpr + 'px';
+        g.style.top  = (cy - gs / 2) / dpr + 'px';
+        timing.forEach(([k, v]) => g.style.setProperty(k, v));
+        const gx = g.getContext('2d');
+        const a = Math.min(1, BLOOM.strength * GLOW) * s.opacity;
+        const grad = gx.createRadialGradient(gs / 2, gs / 2, 0, gs / 2, gs / 2, r);
+        grad.addColorStop(0,   `rgba(${s.rgb},${a})`);
+        grad.addColorStop(.25, `rgba(${s.rgb},${a * .45})`);
+        grad.addColorStop(.6,  `rgba(${s.rgb},${a * .12})`);
+        grad.addColorStop(1,   `rgba(${s.rgb},0)`);
+        gx.fillStyle = grad;
+        gx.fillRect(0, 0, gs, gs);
+        frag.appendChild(g);
+      }
       frag.appendChild(c);
     }
     field.appendChild(frag);

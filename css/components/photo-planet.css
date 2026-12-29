@@ -1,0 +1,190 @@
+/* =========================================================================
+   photo planet — a round photo floating in space, with an optional thin ring
+   (its far half behind the photo, its near half across it) and an optional
+   small moon. pure css, no raster for the ring or moon. decorative only: put
+   it in an aria-hidden layer; it takes no clicks or taps and can't be focused.
+
+   markup (leave out the ring spans or the moon span to go without):
+     <div class="photo-planet">
+       <span class="photo-planet__ring photo-planet__ring--back"></span>
+       <span class="photo-planet__body"><img class="photo-planet__photo" src="…" alt="" width="…" height="…" /></span>
+       <span class="photo-planet__ring photo-planet__ring--front"></span>
+       <span class="photo-planet__moon"></span>
+     </div>
+
+   each instance sets the settings below for itself (e.g. css/sections/hero.css).
+   sizes for the ring and moon are multiples of the planet's diameter, so they
+   grow and shrink with it.
+
+   travelling glow: add .photo-planet--glow to a ringed planet and a slow, soft
+   highlight travels round its ring (js/components/photo-planet.js builds it into
+   both ring halves, so it passes behind the photo and back out in front). the
+   ring itself never moves: only the light along it does. the --glint-* settings
+   below shape it. it rests when the planet is off screen or the tab is hidden,
+   and stands still (lit in places) for reduced motion.
+   ========================================================================= */
+
+.photo-planet {
+  /* ---- settings ---- */
+  /* the planet */
+  --planet-x: 50%;              /* its centre, across the parent (0% = left edge) */
+  --planet-y: 50%;              /* its centre, down the parent (0% = top edge) */
+  --planet-d: 120px;            /* diameter */
+  --planet-tilt: 0deg;          /* turns the whole planet (photo, ring and moon); + = clockwise */
+  --planet-opacity: 1;
+  /* the photo inside the circle */
+  --planet-pos: 50% 50%;        /* which part of the photo the circle centres on (object-position) */
+  --planet-zoom: 1;             /* 1 = the whole frame; higher crops in, towards --planet-pos */
+
+  /* the ring (when its two spans are there) */
+  --ring-w: 1.7;                /* width, × the diameter */
+  --ring-h: .36;                /* height, × the diameter: smaller = seen more edge-on */
+  --ring-tilt: 0deg;            /* turns the ring on top of --planet-tilt; + = right end lower */
+  --ring-thickness: 2.5px;
+  --ring-color: #C3D6E8;        /* the base ring: pale ice blue */
+  --ring-opacity: .5;
+  --ring-glow: 5px;             /* the soft haze along the line; 0 = a clean line */
+
+  /* the travelling glow (.photo-planet--glow only) */
+  --glint-core: #E8EDF5;        /* the crisp bright line: soft off-white */
+  --glint-halo: #B6D4EA;        /* the soft glow hugging it: pale ice blue */
+  --glint-haze: #829DBB;        /* the wider, fainter haze: muted silver-blue */
+  --glint-strength: .9;         /* how bright the highlights get, 0–1 */
+  --glint-thickness: var(--ring-thickness);   /* the bright line's width */
+  --glint-halo-width: 3;        /* the halo's width, × --glint-thickness */
+  --glint-blur: 2px;            /* how soft the halo is */
+  --glint-haze-blur: 5px;       /* how far the haze spreads */
+  --glint-length: 24;           /* the main highlight, end to end, as a % of the way round */
+  --glint-second: .45;          /* a second, fainter highlight opposite it: its brightness (0 = none) */
+  --glint-second-length: 15;    /* … and its length, % of the way round */
+  --glint-speed: 18s;           /* one full orbit */
+  --glint-start: 0;             /* where it starts, % of the way round (to set rings out of step) */
+  --glint-breathe: .6;          /* the highlights drift between full and this much brightness … */
+  --glint-breathe-speed: 11s;   /* … this slowly (keep it out of step with --glint-speed) */
+
+  /* the moon (when its span is there) */
+  --moon-d: .15;                /* diameter, × the planet's diameter */
+  --moon-x: -.6;                /* its centre from the planet's centre, × the diameter: - = left */
+  --moon-y: -.52;               /*                                                       - = up */
+  --moon-color: #CDD4DE;        /* cool off-white; lit from the top left, shading to grey */
+  --moon-opacity: .92;
+
+  position: absolute;
+  left: var(--planet-x);
+  top: var(--planet-y);
+  width: var(--planet-d);
+  height: var(--planet-d);
+  transform: translate(-50%, -50%) rotate(var(--planet-tilt));
+  opacity: var(--planet-opacity);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* the photo, cut to a circle */
+.photo-planet__body {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  isolation: isolate;           /* keeps the round clip smooth while the photo is scaled */
+}
+.photo-planet__photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: var(--planet-pos);
+  transform: scale(var(--planet-zoom));
+  transform-origin: var(--planet-pos);
+  -webkit-user-drag: none;
+}
+
+/* the ring: one thin ellipse, drawn twice — its top (far) half behind the photo,
+   its bottom (near) half in front. the cut follows the ring's own tilt. */
+.photo-planet__ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--planet-d) * var(--ring-w));
+  height: calc(var(--planet-d) * var(--ring-h));
+  transform: translate(-50%, -50%) rotate(var(--ring-tilt));
+}
+/* the base ring: thin and soft */
+.photo-planet__ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--ring-thickness) solid var(--ring-color);
+  border-radius: 50%;
+  box-shadow:
+    0 0 var(--ring-glow) color-mix(in srgb, var(--ring-color) 35%, transparent),
+    inset 0 0 var(--ring-glow) color-mix(in srgb, var(--ring-color) 35%, transparent);
+  opacity: var(--ring-opacity);
+}
+.photo-planet__ring--back  { z-index: 0; clip-path: inset(-20% -10% 50% -10%); }
+.photo-planet__ring--front { z-index: 2; clip-path: inset(50% -10% -20% -10%); }
+
+/* the travelling glow: two svgs laid exactly on the ring's line (built by the js) —
+   a blurred halo, then the crisp core. each holds the same ellipse a few times over,
+   as dashes of falling length and rising strength, so the light tapers off softly.
+   only the dashes' offset moves; both ring halves share it, so it's one orbit. */
+.photo-planet__glint {
+  position: absolute;
+  left: calc(var(--ring-thickness) / 2);
+  top: calc(var(--ring-thickness) / 2);
+  width: calc(100% - var(--ring-thickness));
+  height: calc(100% - var(--ring-thickness));
+  overflow: visible;
+  fill: none;
+  opacity: var(--glint-strength);
+  animation: photo-planet-breathe var(--glint-breathe-speed) ease-in-out infinite;
+}
+.photo-planet__glint--halo {
+  stroke: var(--glint-halo);
+  stroke-width: calc(var(--glint-thickness) * var(--glint-halo-width));
+  filter: blur(var(--glint-blur)) drop-shadow(0 0 var(--glint-haze-blur) var(--glint-haze));
+}
+.photo-planet__glint--core {
+  stroke: var(--glint-core);
+  stroke-width: var(--glint-thickness);
+}
+.photo-planet__glint-run {
+  stroke-dashoffset: calc(var(--glint-start) * -1);   /* where it rests (reduced motion) */
+  animation: photo-planet-orbit var(--glint-speed) linear infinite;
+  animation-delay: calc(var(--glint-speed) * var(--glint-start) / -100);   /* starts --glint-start of the way round */
+}
+@keyframes photo-planet-orbit {
+  from { stroke-dashoffset: 0; }
+  to   { stroke-dashoffset: -100; }
+}
+@keyframes photo-planet-breathe {
+  0%, 100% { opacity: var(--glint-strength); }
+  50%      { opacity: calc(var(--glint-strength) * var(--glint-breathe)); }
+}
+/* off screen or the tab hidden (the js sets .is-paused) */
+.photo-planet.is-paused .photo-planet__glint,
+.photo-planet.is-paused .photo-planet__glint-run { animation-play-state: paused; }
+/* reduced motion: the glow stays where it starts, so the ring is still lit in places */
+@media (prefers-reduced-motion: reduce) {
+  .photo-planet__glint,
+  .photo-planet__glint-run { animation: none; }
+}
+
+/* the moon: a small lit sphere */
+.photo-planet__moon {
+  position: absolute;
+  z-index: 3;
+  left: calc(50% + var(--planet-d) * var(--moon-x));
+  top: calc(50% + var(--planet-d) * var(--moon-y));
+  width: calc(var(--planet-d) * var(--moon-d));
+  height: calc(var(--planet-d) * var(--moon-d));
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%,
+    color-mix(in srgb, var(--moon-color), #fff 55%) 0%,
+    var(--moon-color) 42%,
+    color-mix(in srgb, var(--moon-color), #1B2233 55%) 100%);
+  opacity: var(--moon-opacity);
+}

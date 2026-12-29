@@ -164,6 +164,152 @@
   transform: rotate(var(--galaxy-purple-rotate)); z-index: var(--galaxy-purple-z);
 }
 
+/* ---------------------------------------------------------------------------
+   the photo planets — the four event photos round the edges, in front of the
+   stars, behind the content. the component: css/components/photo-planet.css
+   (it lists every setting). photos: assets/hero/event imgs/hero img 1–4.webp
+
+   each planet below:
+     --planet-x / --planet-y   its centre, as a % of the hero (0 0 = top left)
+     --planet-d                diameter: a % of the screen's width (vw), capped
+                               by its height (svh) so short screens get smaller ones
+     --planet-tilt             + = clockwise (figma's angles, sign flipped)
+     --planet-pos / --planet-zoom   the crop: where the circle centres on the photo, and how close
+     --ring-* / --moon-*       the ring and moon (sizes are × the diameter)
+     --glint-*                 the ring's travelling glow (planets 3 and 4; all settings in the component)
+   smaller screens further down.
+   --------------------------------------------------------------------------- */
+.hero-planets {
+  --hero-qr-clear: 152px;      /* the qr card's corner (css/components/qr-card.css) + a gap: planet 3 keeps above it */
+  position: absolute;
+  inset: 0;
+  z-index: 2;                  /* over the stars (1) */
+}
+
+/* 1 — bottom left: robot demo, small moon at its upper left */
+.hero-planet--1 {
+  --planet-x: 20%;
+  --planet-y: 81%;
+  --planet-d: min(11.5vw, 18.4svh);
+  --planet-tilt: -7.4deg;
+  --planet-pos: 50% 50%;
+  --planet-zoom: 1;
+  --moon-x: -.6;
+  --moon-y: -.5;
+}
+
+/* 2 — top right: speaker at the screen, small moon at its lower right */
+.hero-planet--2 {
+  --planet-x: 84%;
+  --planet-y: max(19%, calc(var(--nav-h) + 8px + var(--planet-d) * .62));   /* 19%, or lower if that would crowd the navbar */
+  --planet-d: min(11.5vw, 18.4svh);
+  --planet-tilt: 4deg;
+  --planet-pos: 50% 50%;
+  --planet-zoom: 1;
+  --moon-x: .6;
+  --moon-y: .5;
+}
+
+/* 3 — bottom right, the biggest: the three with the robot, ring dipping to the right */
+.hero-planet--3 {
+  --planet-x: 88.5%;
+  --planet-y: min(72%, calc(100% - var(--hero-qr-clear) - var(--planet-d) * .62));   /* 72%, or higher to stay above the qr card */
+  --planet-d: min(15vw, 24svh);
+  --planet-tilt: 8.7deg;
+  --planet-pos: 50% 50%;
+  --planet-zoom: 1;
+  --ring-w: 1.45;
+  --ring-h: .34;
+  --ring-tilt: 4deg;
+  --glint-speed: 18s;           /* its ring's travelling glow: one orbit, where it starts, how slowly it brightens and dims */
+  --glint-start: 8;
+  --glint-breathe-speed: 11s;
+}
+
+/* 4 — upper left: at the event wall, ring rising to the right */
+.hero-planet--4 {
+  --planet-x: 13.5%;
+  --planet-y: 39%;
+  --planet-d: min(13vw, 20.8svh);
+  --planet-tilt: -7.8deg;
+  --planet-pos: 50% 50%;
+  --planet-zoom: 1;
+  --ring-w: 1.7;
+  --ring-h: .36;
+  --ring-tilt: -4deg;
+  --glint-speed: 15s;           /* out of step with planet 3's */
+  --glint-start: 58;
+  --glint-breathe-speed: 9s;
+}
+
+/* smaller desktops: the "partner role" popover reaches further right, so planet 3
+   gets a little smaller and moves right to stay clear of it */
+@media (min-width: 1101px) and (max-width: 1365px) {
+  .hero-planet--3 { --planet-x: 91.5%; --planet-d: min(11.5vw, 19svh); --ring-w: 1.35; }
+}
+
+/* landscape tablets: no room bottom right (the popover and the qr card), so planet 3
+   takes planet 2's place at the top right, and planet 2 sits this one out */
+@media (min-width: 721px) and (max-width: 1100px) and (orientation: landscape) {
+  .hero-planet--2 { display: none; }
+  .hero-planet--3 {
+    --planet-x: 86%;
+    --planet-y: max(30%, calc(var(--nav-h) + 28px + var(--planet-d) * .62));
+    --planet-d: min(13.5vw, 21.6svh);
+  }
+  .hero-planet--4 { --planet-x: 12.5%; --planet-d: min(12vw, 18svh); }
+}
+
+/* portrait tablets: tall, so the planets move into the space above and below the copy */
+@media (min-width: 721px) and (max-width: 1100px) and (orientation: portrait) {
+  .hero-planet--1 { --planet-x: 19%; --planet-y: 84%; --planet-d: 14vw; }
+  .hero-planet--2 { --planet-x: 82%; --planet-y: max(18%, calc(var(--nav-h) + 28px + var(--planet-d) * .62)); --planet-d: 14vw; }
+  .hero-planet--3 { --planet-x: 79%; --planet-y: calc(100% - var(--hero-qr-clear) - var(--planet-d) * .62); --planet-d: min(18vw, 13svh); }
+  .hero-planets { --hero-qr-clear: 140px; }   /* planet 3 a touch closer to the qr card: the popover is just above */
+  .hero-planet--4 { --planet-x: 19%; --planet-y: 28%; --planet-d: 17.5vw; }
+}
+
+/* phones: the text spans the width, so two planets sit above the title and two
+   below the button. the copy is centred, so their heights are measured from the
+   middle of the hero (50%): above the title it's about 50% - 90px, and below the
+   button (with the popover open) about 50% + 215px */
+@media (max-width: 720px) {
+  /* 4 — above the title, left, a little lower than 2 */
+  .hero-planet--4 {
+    --planet-x: 21%;
+    --planet-y: calc(50% - 124px - var(--planet-d) * .5);
+    --planet-d: min(23vw, 13.5svh);
+    --ring-w: 1.55;
+  }
+  /* 2 — above the title, right, higher up (but clear of the navbar) */
+  .hero-planet--2 {
+    --planet-x: 80%;
+    --planet-y: max(calc(var(--nav-h) + 20px + var(--planet-d) * .62), calc(50% - 180px - var(--planet-d) * .5));
+    --planet-d: min(17vw, 10.5svh);
+  }
+  /* 3 — below the button, right */
+  .hero-planet--3 {
+    --planet-x: 79%;
+    --planet-y: calc(50% + 228px + var(--planet-d) * .5);
+    --planet-d: min(25vw, 14.5svh);
+    --ring-w: 1.5;
+  }
+  /* 1 — below the button, left, a little lower than 3 (but inside the hero) */
+  .hero-planet--1 {
+    --planet-x: 21%;
+    --planet-y: min(calc(50% + 270px + var(--planet-d) * .5), calc(100% - 20px - var(--planet-d) * .62));
+    --planet-d: min(17vw, 10.5svh);
+  }
+}
+
+/* very short phones (e.g. 320×568): no room below the button, so just the top two */
+@media (max-width: 720px) and (max-height: 620px) {
+  .hero-planet--1,
+  .hero-planet--3 { display: none; }
+  .hero-planet--2 { --planet-d: 14vw; }
+  .hero-planet--4 { --planet-d: 16vw; }
+}
+
 /* tablet: the screen is narrower, so the side patches tuck in a little and the calm centre widens */
 @media (max-width: 1100px) {
   .hero-sky {
@@ -243,9 +389,10 @@
 }
 
 /* short screens (phones on their side, small laptop windows): no room between the
-   navbar and the text, so no galaxies */
+   navbar and the text, so no galaxies or planets */
 @media (max-width: 720px) and (orientation: landscape), (max-height: 560px) {
-  .hero-galaxy { display: none; }
+  .hero-galaxy,
+  .hero-planets { display: none; }
 }
 
 @media (max-width: 720px) {

@@ -28,6 +28,7 @@
 <link rel="stylesheet" href="css/components/logo-card.css" />
 <link rel="stylesheet" href="css/components/info-tip.css" />
 <link rel="stylesheet" href="css/components/star-field.css" />
+<link rel="stylesheet" href="css/components/photo-planet.css" />
 <link rel="stylesheet" href="css/sections/stubs.css" />
 <link rel="stylesheet" href="css/sections/hero.css" />
 <link rel="stylesheet" href="css/sections/proof-strip.css" />
@@ -166,7 +167,7 @@
          styles: css/sections/hero.css -->
     <section class="hero" id="hero" aria-label="hero">
       <!-- decorative space backdrop (css/sections/hero.css): the gradient, then the
-           galaxy wisps, then the pixel stars; planets etc. go in here later, behind the content.
+           galaxy wisps, then the pixel stars, then the photo planets; all behind the content.
            source svgs: design-source/hero/ -->
       <div class="hero-sky" aria-hidden="true">
         <img class="hero-galaxy hero-galaxy--pink" src="assets/hero/dark%20galaxy%20cluster%20pink-blue.webp" alt="" aria-hidden="true" width="2163" height="1653" decoding="async" fetchpriority="low" draggable="false" />
@@ -175,6 +176,29 @@
         <img class="hero-galaxy hero-galaxy--amber" src="assets/hero/dark%20galaxy%20cluster%20amber.webp" alt="" aria-hidden="true" width="1282" height="971" decoding="async" draggable="false" />
         <!-- pixel stars, in front of the galaxies: css/components/star-field.css · js/components/star-field.js (settings at its top) -->
         <div class="star-field" data-star-field aria-hidden="true"></div>
+        <!-- event photos as planets, in front of the stars: css/components/photo-planet.css (the component) ·
+             css/sections/hero.css (each planet's place, size, crop, ring, moon) · js/components/photo-planet.js (the rings' travelling glow).
+             source svgs: design-source/hero/event imgs/ -->
+        <div class="hero-planets" aria-hidden="true">
+          <div class="photo-planet hero-planet hero-planet--1">
+            <span class="photo-planet__body"><img class="photo-planet__photo" src="assets/hero/event%20imgs/hero%20img%201.webp" alt="" width="813" height="832" decoding="async" fetchpriority="low" draggable="false" /></span>
+            <span class="photo-planet__moon"></span>
+          </div>
+          <div class="photo-planet hero-planet hero-planet--2">
+            <span class="photo-planet__body"><img class="photo-planet__photo" src="assets/hero/event%20imgs/hero%20img%202.webp" alt="" width="452" height="452" decoding="async" fetchpriority="low" draggable="false" /></span>
+            <span class="photo-planet__moon"></span>
+          </div>
+          <div class="photo-planet photo-planet--glow hero-planet hero-planet--3">
+            <span class="photo-planet__ring photo-planet__ring--back"></span>
+            <span class="photo-planet__body"><img class="photo-planet__photo" src="assets/hero/event%20imgs/hero%20img%203.webp" alt="" width="560" height="560" decoding="async" fetchpriority="low" draggable="false" /></span>
+            <span class="photo-planet__ring photo-planet__ring--front"></span>
+          </div>
+          <div class="photo-planet photo-planet--glow hero-planet hero-planet--4">
+            <span class="photo-planet__ring photo-planet__ring--back"></span>
+            <span class="photo-planet__body"><img class="photo-planet__photo" src="assets/hero/event%20imgs/hero%20img%204.webp" alt="" width="832" height="832" decoding="async" fetchpriority="low" draggable="false" /></span>
+            <span class="photo-planet__ring photo-planet__ring--front"></span>
+          </div>
+        </div>
       </div>
       <div class="hero-shell">
         <div class="hero-copy">
@@ -887,6 +911,7 @@
   <!-- hero: the "partner role" explanation -->
   <script src="js/components/info-tip.js"></script>
   <script src="js/components/star-field.js"></script>
+  <script src="js/components/photo-planet.js"></script>
 
 </body>
 </html>

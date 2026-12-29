@@ -31,21 +31,33 @@
 }
 .star-field__still { inset: 0 auto auto 0; }
 
-/* a twinkling star: still for most of its cycle, then a slow dim and back.
-   its length (--twinkle-dur, 4–9s), start (--twinkle-delay) and how dim it gets
+/* a twinkling star: a slow, even pulse, full → dim → full.
+   its length (--twinkle-dur, 3–7s), start (--twinkle-delay) and how dim it gets
    (--twinkle-low) are set per star by the js (TWINKLE) */
 .star-field__twinkle {
   animation: star-twinkle var(--twinkle-dur, 6s) var(--twinkle-ease) var(--twinkle-delay, 0s) infinite;
 }
 @keyframes star-twinkle {
-  0%, 55%, 100% { opacity: 1; }
-  78%           { opacity: var(--twinkle-low, .45); }
+  0%, 100% { opacity: 1; }
+  50%      { opacity: var(--twinkle-low, .45); }
+}
+
+/* the glow behind a true star (BLOOM in the js): swells and brightens as its star
+   brightens, shrinks and fades as it dims; same length and start as its star */
+.star-field__bloom {
+  animation: star-bloom var(--twinkle-dur, 6s) var(--twinkle-ease) var(--twinkle-delay, 0s) infinite;
+}
+@keyframes star-bloom {
+  0%, 100% { opacity: 1;   transform: scale(1); }
+  50%      { opacity: 0;   transform: scale(.6); }
 }
 
 /* off screen or the tab hidden (the js sets .is-paused) */
-.star-field.is-paused .star-field__twinkle { animation-play-state: paused; }
+.star-field.is-paused .star-field__twinkle,
+.star-field.is-paused .star-field__bloom { animation-play-state: paused; }
 
-/* reduced motion: every star still */
+/* reduced motion: every star still, glows at rest */
 @media (prefers-reduced-motion: reduce) {
   .star-field__twinkle { animation: none; }
+  .star-field__bloom { animation: none; opacity: .5; }
 }
