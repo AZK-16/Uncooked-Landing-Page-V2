@@ -1,11 +1,28 @@
 /* =========================================================================
-   navbar — the floating rounded bar fixed at the top of every page
+   navbar — the bar fixed at the top of every page
    (from the mid-fi wireframe's <uncooked-nav>, rebuilt as plain html/css).
 
    markup:  index.html, <header class="site-header">  (one list of links:
             inline on desktop, the dropdown panel on phones)
-   script:  js/components/navbar.js — the menu, and the link destinations
+   script:  js/components/navbar.js — the menu, the link destinations, and the
+            two states below (it sets them as attributes on .site-header)
+
+   two things change, independently:
+     data-nav-state   "expanded" at the very top of the page: a plain full-width
+                      bar with no box, its edges lined up with the page content.
+                      "compact" once scrolled: the floating rounded bar. one bar,
+                      its width, spacing, corners and box ease from one to the
+                      other (--nav-morph). the scroll point: navbar.js.
+     data-nav-theme   "dark" or "light", from the section under the bar (each
+                      <section>'s data-nav-theme in index.html; none = light).
+                      colours fade across (--nav-theme-dur).
+   without the script: the compact, light bar, as before.
    ========================================================================= */
+
+/* the "for startups" button's two background shades: registered, so they can
+   fade between the themes like any other colour */
+@property --nav-cta-top    { syntax: '<color>'; inherits: true; initial-value: #1d1e1d; }
+@property --nav-cta-bottom { syntax: '<color>'; inherits: true; initial-value: #0b0e0d; }
 
 /* ---- settings: adjust here ---- */
 :root {
@@ -22,6 +39,7 @@
   /* the bar's inside */
   --nav-pad: 6px;                      /* bar edge → the links / button (top, bottom, right) */
   --nav-pad-l: 8px;                    /* bar edge → the brand link (its own padding adds a little more) */
+  --nav-brand-pad: 8px;                /* the brand link's own side padding */
   --nav-item-h: 44px;                  /* height of every link, the button and the menu toggle */
   --nav-radius: 16px;                  /* the bar's corners */
   --nav-item-radius: 10px;             /* links, button, toggle: the bar's corners minus its inset, so they nest */
@@ -34,12 +52,49 @@
   --nav-link-pad-x: 16px;
   --nav-link-gap: 2px;                 /* between one link's grey box and the next */
 
-  /* colour */
+  /* expanded (the very top of the page) */
+  --nav-bar-h: calc(var(--nav-item-h) + 2 * var(--nav-pad) + 2px);   /* the bar's own height (the same in both states) */
+  --nav-expand-top: calc((var(--nav-h) - var(--nav-bar-h)) / 2);      /* gap above it: centred in the --nav-h band */
+  --nav-expand-inset: min(16px, var(--gutter) - var(--nav-side));
+                                       /* bar edge → the mark on the left and the button (or menu toggle) on the right … */
+  --nav-expand-width: min(calc(min(var(--page-max), 100% + 2 * var(--nav-side)) - 2 * var(--gutter) + 2 * var(--nav-expand-inset)), 100%);
+                                       /* … and the bar's width: the page content's width plus that inset each side, so
+                                          the mark and the button line up with the content's edges (100% = the space
+                                          inside the header's side margins) */
+  --nav-expand-link-gap: 10px;         /* more room between the links than when compact (--nav-link-gap) */
+
+  /* timing */
+  --nav-morph: 360ms;                  /* expanded ↔ compact */
+  --nav-morph-ease: cubic-bezier(.4, 0, .2, 1);
+  --nav-theme-dur: 250ms;              /* dark ↔ light */
+
+  /* light theme colours (the default) */
   --nav-bg: var(--surface);
   --nav-border: var(--line);
   --nav-text: var(--ink);
   --nav-muted: var(--ink-2);           /* inactive links: #4a4a4a, ~9:1 on white */
   --nav-hover: #efefef;                /* the grey box behind a hovered link, and the current page's */
+  --nav-divider: var(--line-soft);
+  --nav-focus: var(--ink);             /* keyboard focus ring */
+  --nav-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.05);
+  --nav-cta-top: var(--cta-dark-top);  /* "for startups": dark button … */
+  --nav-cta-bottom: var(--cta-dark-bottom);
+  --nav-cta-text: var(--surface);      /* … white label */
+}
+
+/* dark theme colours: over the hero, proof strip, belief (dark phase), mission and closer */
+.site-header[data-nav-theme="dark"] {
+  --nav-bg: #12141a;                   /* charcoal with a little blue, close to the hero's deep space */
+  --nav-border: rgba(242, 240, 237, .12);
+  --nav-text: #f2f0ed;
+  --nav-muted: #c4c6cc;                /* inactive links: ~11:1 on the dark bar */
+  --nav-hover: rgba(242, 240, 237, .09);   /* a lighter charcoal box behind a hovered link */
+  --nav-divider: rgba(242, 240, 237, .16);
+  --nav-focus: #f2f0ed;
+  --nav-shadow: 0 1px 2px rgba(0,0,0,.24), 0 8px 24px rgba(0,0,0,.26);
+  --nav-cta-top: #ffffff;              /* "for startups": light button … */
+  --nav-cta-bottom: #e8e7e4;
+  --nav-cta-text: #141414;             /* … dark label, the same red → */
 }
 
 /* anchors and keyboard focus land clear of the fixed bar */
@@ -75,7 +130,14 @@ html { scroll-padding-top: calc(var(--nav-h) + 16px); }
            calc(var(--nav-side) + env(safe-area-inset-right, 0px)) 0
            calc(var(--nav-side) + env(safe-area-inset-left, 0px));
   pointer-events: none;                /* only the bar itself takes clicks; the page stays usable around it */
+  transition:
+    padding-top var(--nav-morph) var(--nav-morph-ease),
+    --nav-cta-top var(--nav-theme-dur) ease,
+    --nav-cta-bottom var(--nav-theme-dur) ease;
 }
+/* until the script has set the right state (page load, refresh part-way down): no animation */
+.site-header:not(.is-ready),
+.site-header:not(.is-ready) * { transition: none !important; }
 
 .navbar {
   pointer-events: auto;
@@ -86,37 +148,70 @@ html { scroll-padding-top: calc(var(--nav-h) + 16px); }
   align-items: center;
   gap: 12px;
   padding: var(--nav-pad) var(--nav-pad) var(--nav-pad) var(--nav-pad-l);
-  background: var(--nav-bg);
+  background-color: var(--nav-bg);
   border: 1px solid var(--nav-border);
   border-radius: var(--nav-radius);    /* rounded rectangle, not a pill */
-  box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.05);
+  box-shadow: var(--nav-shadow);
   font-family: var(--sans);
   color: var(--nav-text);
+  transition:
+    width var(--nav-morph) var(--nav-morph-ease),
+    padding var(--nav-morph) var(--nav-morph-ease),
+    border-radius var(--nav-morph) var(--nav-morph-ease),
+    box-shadow var(--nav-morph) ease,
+    background-color var(--nav-theme-dur) ease,
+    border-color var(--nav-theme-dur) ease,
+    color var(--nav-theme-dur) ease;
 }
 
-/* brand: one image (mark + wordmark + beta badge); the link is as tall as the other targets */
+/* expanded, at the very top: the same bar, wider, with no box — it sits in the
+   section's own background. (an open phone menu keeps its box, to read on.) */
+.site-header[data-nav-state="expanded"] {
+  padding-top: calc(var(--nav-expand-top) + env(safe-area-inset-top, 0px));
+}
+.site-header[data-nav-state="expanded"] .navbar:not(.is-open) {
+  width: var(--nav-expand-width);
+  padding-left: calc(var(--nav-expand-inset) - 1px - var(--nav-brand-pad));   /* less the border and the brand's own padding */
+  padding-right: calc(var(--nav-expand-inset) - 1px);
+  background-color: transparent;
+  border-color: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+.site-header[data-nav-state="expanded"] .navbar__divider { opacity: 0; }
+
+/* brand: one image (mark + wordmark + beta badge); the link is as tall as the other targets.
+   two copies stacked in the same spot: the original (light theme) and, for the dark theme,
+   assets/brand/m-nav-mark-light.png — the same art with only the word "uncooked" light
+   (#f2f0ed); the icon and beta badge stay as they are. they crossfade with the theme */
 .navbar__brand {
   flex: none;
-  display: flex;
+  display: grid;
   align-items: center;
   height: var(--nav-item-h);
-  padding: 0 8px;
+  padding: 0 var(--nav-brand-pad);
   border-radius: var(--nav-item-radius);
   text-decoration: none;
 }
 .navbar__mark {
+  grid-area: 1 / 1;
   display: block;
   height: var(--nav-mark-h);
   width: auto;                         /* keeps the image's own proportions (width/height attributes reserve the space) */
   max-width: none;
+  transition: opacity var(--nav-theme-dur) ease;
 }
+.navbar__mark--light { opacity: 0; }
+.site-header[data-nav-theme="dark"] .navbar__mark { opacity: 0; }
+.site-header[data-nav-theme="dark"] .navbar__mark--light { opacity: 1; }
 
 .navbar__divider {
   flex: none;
   align-self: center;
   width: 1px;
   height: 28px;
-  background: var(--line-soft);
+  background: var(--nav-divider);
+  transition: opacity var(--nav-morph) ease, background-color var(--nav-theme-dur) ease;
 }
 
 .navbar__links {
@@ -126,6 +221,10 @@ html { scroll-padding-top: calc(var(--nav-h) + 16px); }
   margin: 0 auto;                      /* the middle group */
   padding: 0;
   list-style: none;
+}
+@media (min-width: 721px) {
+  .navbar__links { transition: gap var(--nav-morph) var(--nav-morph-ease); }
+  .site-header[data-nav-state="expanded"] .navbar__links { gap: var(--nav-expand-link-gap); }
 }
 
 .navbar__link {
@@ -140,7 +239,7 @@ html { scroll-padding-top: calc(var(--nav-h) + 16px); }
   color: var(--nav-muted);
   text-decoration: none;
   white-space: nowrap;
-  transition: color .15s ease, background-color .15s ease;
+  transition: color var(--nav-theme-dur) ease, background-color .15s ease;
 }
 /* hover: a grey box behind the whole link (placeholders too, so the row behaves as one;
    they keep the plain cursor). mouse / trackpad only, so taps don't leave it stuck on */
@@ -169,19 +268,23 @@ span.navbar__link { cursor: default; }        /* a placeholder: no destination y
   /* layer 1: red fill, grows left → right on hover. layer 2: the dark button */
   background-image:
     linear-gradient(180deg, var(--accent-light), var(--accent)),
-    linear-gradient(180deg, var(--cta-dark-top), var(--cta-dark-bottom));
+    linear-gradient(180deg, var(--nav-cta-top), var(--nav-cta-bottom));
   background-repeat: no-repeat;
   background-position: left center, center;
   background-size: 0% 100%, 100% 100%;
-  color: var(--surface);
+  color: var(--nav-cta-text);
   font-size: var(--nav-link-size);
   font-weight: 700;
   white-space: nowrap;
   text-decoration: none;
-  transition: background-size .55s var(--nav-cta-ease), transform .15s ease;
+  transition: background-size .55s var(--nav-cta-ease), transform .15s ease, color var(--nav-theme-dur) ease;
 }
 .navbar__cta { cursor: pointer; }   /* the hand, even before it has a link (a placeholder span for now) */
-.navbar__cta:hover { background-size: 100% 100%, 100% 100%; }
+.navbar__cta:hover {
+  background-size: 100% 100%, 100% 100%;
+  color: var(--surface);               /* white on the red (already white in the light theme) */
+  transition: background-size .55s var(--nav-cta-ease), transform .15s ease, color .3s ease .15s;
+}
 a.navbar__cta:active { transform: translateY(1px); }
 .navbar__arrow {
   flex: none;
@@ -207,15 +310,15 @@ a.navbar__cta:active { transform: translateY(1px); }
   background: transparent;
   color: var(--nav-text);
   cursor: pointer;
-  transition: background-color .15s ease;
+  transition: background-color .15s ease, color var(--nav-theme-dur) ease;
 }
 @media (hover: hover) { .navbar__toggle:hover { background: var(--nav-hover); } }
 .navbar__toggle .icon-close { display: none; }
 .navbar.is-open .navbar__toggle .icon-open { display: none; }
 .navbar.is-open .navbar__toggle .icon-close { display: block; }
 
-/* keyboard focus: a dark ring just outside the item, still inside the bar's inset */
-.navbar :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* keyboard focus: a ring just outside the item, still inside the bar's inset (dark on light, light on dark) */
+.navbar :focus-visible { outline: 2px solid var(--nav-focus); outline-offset: 2px; }
 
 /* ---- tablet: widen the bar so the links keep their place ---- */
 @media (max-width: 1100px) {
@@ -225,13 +328,12 @@ a.navbar__cta:active { transform: translateY(1px); }
 
 /* ---- phone: brand + cta + hamburger; the same link list drops into a panel ---- */
 @media (max-width: 720px) {
-  :root { --nav-top: 20px; --nav-side: 10px; --nav-width: 100%; --nav-pad-l: 6px; }
+  :root { --nav-top: 20px; --nav-side: 10px; --nav-width: 100%; --nav-pad-l: 6px; --nav-brand-pad: 6px; }
   .navbar {
     flex-wrap: wrap;
     row-gap: 0;
     column-gap: 6px;
   }
-  .navbar__brand { padding: 0 6px; }
   .navbar__divider { display: none; }
   .navbar__cta { --nav-cta-pad-x: 14px; order: 1; margin-left: auto; font-size: 14px; gap: 8px; }
   .navbar__toggle { order: 2; display: inline-grid; }
@@ -259,7 +361,7 @@ a.navbar__cta:active { transform: translateY(1px); }
     padding: 8px 8px 4px;
     opacity: 1;
     visibility: visible;
-    border-top-color: var(--line-soft);
+    border-top-color: var(--nav-divider);
     transition: max-height .26s cubic-bezier(.3,0,.2,1), opacity .2s ease, padding .26s ease, visibility 0s;
   }
   .navbar__link {
@@ -274,13 +376,14 @@ a.navbar__cta:active { transform: translateY(1px); }
 
 /* small phones (down to 320px): the brand and button shrink a little so the bar stays on one line */
 @media (max-width: 400px) {
-  :root { --nav-side: 8px; --nav-pad: 5px; --nav-pad-l: 5px; --nav-mark-h: clamp(22px, 7vw, 28px); }
+  :root { --nav-side: 8px; --nav-pad: 5px; --nav-pad-l: 5px; --nav-brand-pad: 4px; --nav-mark-h: clamp(22px, 7vw, 28px); }
   .navbar { column-gap: 4px; }
-  .navbar__brand { padding: 0 4px; }
   .navbar__cta { --nav-cta-pad-x: 10px; font-size: 12.5px; gap: 6px; }
   .navbar__arrow svg { width: 14px; height: 14px; }
 }
 
+/* reduced motion: no resizing or movement — the bar simply is expanded or compact,
+   dark or light, with no animation between */
 @media (prefers-reduced-motion: reduce) {
-  .navbar *, .navbar__links, .navbar.is-open .navbar__links { transition: none !important; }
+  .site-header, .navbar, .navbar *, .navbar__links, .navbar.is-open .navbar__links { transition: none !important; }
 }

@@ -140,11 +140,16 @@
   <!-- ===== navbar (css/components/navbar.css · js/components/navbar.js) =====
        one list of links: inline on desktop, the hamburger panel on phones.
        tracker / events / labs / for startups have no pages yet, so they're plain
-       placeholders; give them a url in NAV_LINKS (navbar.js) and they become links. -->
+       placeholders; give them a url in NAV_LINKS (navbar.js) and they become links.
+       expanded at the very top, compact once scrolled (data-nav-state); dark or light
+       to match the section under it (data-nav-theme, read from each <section>'s own
+       data-nav-theme: "dark", or nothing for light). -->
   <header class="site-header">
     <nav class="navbar" aria-label="Primary navigation">
       <a class="navbar__brand" href="index.html">
         <img class="navbar__mark" src="assets/brand/m-nav-mark.png" alt="uncooked beta, jobs home" width="466" height="96" />
+        <!-- the dark theme's copy: the same art with the word "uncooked" light (crossfades with the one above) -->
+        <img class="navbar__mark navbar__mark--light" src="assets/brand/m-nav-mark-light.png" alt="" aria-hidden="true" width="466" height="96" />
       </a>
       <span class="navbar__divider" aria-hidden="true"></span>
       <button class="navbar__toggle" type="button" aria-expanded="false" aria-controls="navbar-links">
@@ -161,11 +166,14 @@
       <span class="navbar__cta" data-nav="startups">for startups <span class="navbar__arrow" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="sr-only navbar__soon"> (coming soon)</span></span>
     </nav>
   </header>
+  <!-- at the very top the bar starts expanded over the dark hero, before the page has
+       finished loading (js/components/navbar.js takes over from here) -->
+  <script>(function (h) { if (h && window.scrollY < 24) { h.dataset.navState = 'expanded'; h.dataset.navTheme = 'dark'; } })(document.querySelector('.site-header'));</script>
 
   <main id="main" tabindex="-1">
     <!-- ===== hero — copy left, image placeholder right (stacked below 1100px), dark =====
          styles: css/sections/hero.css -->
-    <section class="hero" id="hero" aria-label="hero">
+    <section class="hero" id="hero" aria-label="hero" data-nav-theme="dark">
       <!-- decorative space backdrop (css/sections/hero.css): the gradient, then the
            galaxy wisps, then the pixel stars, then the photo planets; all behind the content.
            source svgs: design-source/hero/ -->
@@ -219,7 +227,7 @@
     <!-- ===== proof strip — university logos, moving slowly right to left =====
          styles: css/sections/proof-strip.css (+ css/components/logo-card.css)
          behaviour: js/sections/proof-strip.js · the logos: js/content/universities.js -->
-    <section class="proof" id="proof-strip" aria-labelledby="proof-title">
+    <section class="proof" id="proof-strip" aria-labelledby="proof-title" data-nav-theme="dark">
       <div class="proof-head">
         <p class="proof-title" id="proof-title">students &amp; grads from 70+ universities</p>
         <button class="proof-play" type="button" aria-label="Pause university logo carousel" hidden>
@@ -234,7 +242,7 @@
     </section>
 
     <!-- ===== our belief — sticky scroll, left-to-right text reveal ===== -->
-    <section class="belief" id="our-belief" aria-label="our belief">
+    <section class="belief" id="our-belief" aria-label="our belief" data-nav-theme="dark" data-nav-theme-flipped="light">
       <div class="belief-stage">
         <div class="belief-swap">
 
@@ -529,7 +537,7 @@
       <div class="feature-cards diff-cards" data-feature-cards="difference" data-heading-level="3"></div>
     </section>
     <!-- ===== mission — copy threaded on a scroll-drawn wave ===== -->
-    <section class="mission" id="mission" aria-label="why we're doing this">
+    <section class="mission" id="mission" aria-label="why we're doing this" data-nav-theme="dark">
       <!-- decorative clouds over the gradient, behind the content (css/components/sky.css).
            on phones (≤720px, where the layer is hidden) each <source> swaps in an empty
            1px gif, so the cloud files are never downloaded there.
@@ -814,7 +822,7 @@
       </div>
     </section>
     <!-- ===== closer — copy left on a starry night; a campfire on the right (above it when stacked) ===== -->
-    <section class="closer" id="closer" aria-label="get seen">
+    <section class="closer" id="closer" aria-label="get seen" data-nav-theme="dark">
       <div class="closer-card">
 
         <div class="closer-copy">
