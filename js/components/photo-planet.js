@@ -1,6 +1,7 @@
 /* =========================================================================
-   photo planet — the travelling glow on a planet's ring
-   (css/components/photo-planet.css, which holds every setting: --glint-*).
+   photo planet — the travelling glow on a planet's ring, and resting the
+   planets' animations (the glow and the gentle float) while they can't be seen
+   (css/components/photo-planet.css, which holds every setting: --glint-*, --float-*).
 
    for each .photo-planet--glow, this puts two small svgs into both halves of
    its ring (the back half behind the photo, the front half over it): a blurred
@@ -11,12 +12,12 @@
    behind the photo and out again as one orbit); nothing here runs per frame.
 
    the lengths and strengths are read from the css once, when the page loads.
-   it pauses when the planet is off screen or the tab is hidden.
-   without this script the ring is simply drawn plain.
+   both the glow and the float (.photo-planet--float) pause when the planet is off
+   screen or the tab is hidden. without this script the ring is simply drawn plain
+   (and a floating planet floats all the time).
    ========================================================================= */
 (() => {
   const planets = document.querySelectorAll('.photo-planet--glow');
-  if (!planets.length) return;
 
   const NS = 'http://www.w3.org/2000/svg';
   const STEPS = { core: 6, halo: 4 };   // dashes per highlight: more = a smoother fade
@@ -88,7 +89,10 @@
     rings.forEach(ring => {
       ring.append(svgFor('halo', lightsFor(STEPS.halo)), svgFor('core', lightsFor(STEPS.core)));
     });
+  });
 
+  // rest while off screen or the tab is hidden: the glow and the float alike
+  document.querySelectorAll('.photo-planet--glow, .photo-planet--float').forEach(planet => {
     let onScreen = true;
     const update = () => planet.classList.toggle('is-paused', !onScreen || document.hidden);
     new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; update(); }).observe(planet);

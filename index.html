@@ -185,23 +185,24 @@
         <!-- pixel stars, in front of the galaxies: css/components/star-field.css · js/components/star-field.js (settings at its top) -->
         <div class="star-field" data-star-field aria-hidden="true"></div>
         <!-- event photos as planets, in front of the stars: css/components/photo-planet.css (the component) ·
-             css/sections/hero.css (each planet's place, size, crop, ring, moon) · js/components/photo-planet.js (the rings' travelling glow).
+             css/sections/hero.css (each planet's place, size, crop, ring, moon, float) · js/components/photo-planet.js (the rings' travelling glow).
+             each floats gently (photo-planet--float), photo, ring and moon together.
              source svgs: design-source/hero/event imgs/ -->
         <div class="hero-planets" aria-hidden="true">
-          <div class="photo-planet hero-planet hero-planet--1">
+          <div class="photo-planet photo-planet--float hero-planet hero-planet--1">
             <span class="photo-planet__body"><img class="photo-planet__photo" src="assets/hero/event%20imgs/hero%20img%201.webp" alt="" width="813" height="832" decoding="async" fetchpriority="low" draggable="false" /></span>
             <img class="photo-planet__moon" src="assets/hero/pixel%20moon.webp" alt="" aria-hidden="true" width="96" height="96" decoding="async" fetchpriority="low" draggable="false" />
           </div>
-          <div class="photo-planet hero-planet hero-planet--2">
+          <div class="photo-planet photo-planet--float hero-planet hero-planet--2">
             <span class="photo-planet__body"><img class="photo-planet__photo" src="assets/hero/event%20imgs/hero%20img%202.webp" alt="" width="452" height="452" decoding="async" fetchpriority="low" draggable="false" /></span>
             <img class="photo-planet__moon" src="assets/hero/pixel%20moon.webp" alt="" aria-hidden="true" width="96" height="96" decoding="async" fetchpriority="low" draggable="false" />
           </div>
-          <div class="photo-planet photo-planet--glow hero-planet hero-planet--3">
+          <div class="photo-planet photo-planet--glow photo-planet--float hero-planet hero-planet--3">
             <span class="photo-planet__ring photo-planet__ring--back"></span>
             <span class="photo-planet__body"><img class="photo-planet__photo" src="assets/hero/event%20imgs/hero%20img%203.webp" alt="" width="560" height="560" decoding="async" fetchpriority="low" draggable="false" /></span>
             <span class="photo-planet__ring photo-planet__ring--front"></span>
           </div>
-          <div class="photo-planet photo-planet--glow hero-planet hero-planet--4">
+          <div class="photo-planet photo-planet--glow photo-planet--float hero-planet hero-planet--4">
             <span class="photo-planet__ring photo-planet__ring--back"></span>
             <span class="photo-planet__body"><img class="photo-planet__photo" src="assets/hero/event%20imgs/hero%20img%204.webp" alt="" width="832" height="832" decoding="async" fetchpriority="low" draggable="false" /></span>
             <span class="photo-planet__ring photo-planet__ring--front"></span>

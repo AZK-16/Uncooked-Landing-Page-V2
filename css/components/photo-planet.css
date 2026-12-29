@@ -22,7 +22,19 @@
    ring itself never moves: only the light along it does. the --glint-* settings
    below shape it. it rests when the planet is off screen or the tab is hidden,
    and stands still (lit in places) for reduced motion.
+
+   gentle float: add .photo-planet--float and the whole planet (photo, ring and
+   moon together) drifts slowly up and down and a little side to side, round its
+   resting place (--planet-x / --planet-y stay its centre). the --float-* settings
+   below shape it. it never turns, scales or fades the photo; the ring's glow keeps
+   its own pace. it rests when the planet is off screen or the tab is hidden
+   (js/components/photo-planet.js), and stays at its resting place for reduced motion.
    ========================================================================= */
+
+/* where the float is, from -1 to 1 on each axis: registered as numbers so they
+   ease smoothly (the settings turn them into px) */
+@property --float-tx { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --float-ty { syntax: '<number>'; inherits: false; initial-value: 0; }
 
 .photo-planet {
   /* ---- settings ---- */
@@ -68,6 +80,15 @@
   --moon-y: -.52;               /*                                                       - = up */
   --moon-opacity: 1;
 
+  /* the gentle float (.photo-planet--float only) */
+  --float-y: 8px;               /* up and down: the whole travel, top to bottom */
+  --float-x: 3px;               /* side to side: the whole travel, left to right */
+  --float-speed: 16s;           /* one full rise and fall */
+  --float-sway-speed: 20s;      /* one full sway left and right (keep it out of step with --float-speed) */
+  --float-phase: 0;             /* where in its cycle it starts, 0–1 (to set planets out of step) */
+  --float-dir: 1;               /* 1 or -1: which way it heads first */
+  --float-ease: cubic-bezier(.37, 0, .63, 1);   /* sine-like: slows gently at each turn */
+
   position: absolute;
   left: var(--planet-x);
   top: var(--planet-y);
@@ -77,6 +98,28 @@
   opacity: var(--planet-opacity);
   pointer-events: none;
   user-select: none;
+}
+
+/* the gentle float: `translate` is applied on top of the transform above (in
+   screen space, whatever the tilt), so the planet keeps its place and angle.
+   each axis swings from one end to the other and back (alternate), on its own
+   clock; the negative delays start it --float-phase of the way through */
+.photo-planet--float {
+  translate:
+    calc(var(--float-x) / 2 * var(--float-tx))
+    calc(var(--float-y) / 2 * var(--float-ty) * var(--float-dir));
+  animation:
+    photo-planet-bob  calc(var(--float-speed) / 2)      var(--float-ease) calc(var(--float-speed) * var(--float-phase) * -1)      infinite alternate,
+    photo-planet-sway calc(var(--float-sway-speed) / 2) var(--float-ease) calc(var(--float-sway-speed) * var(--float-phase) * -1) infinite alternate;
+  will-change: translate;       /* moved as one layer, not repainted */
+}
+@keyframes photo-planet-bob  { from { --float-ty: -1; } to { --float-ty: 1; } }
+@keyframes photo-planet-sway { from { --float-tx: -1; } to { --float-tx: 1; } }
+/* off screen or the tab hidden (the js sets .is-paused) */
+.photo-planet--float.is-paused { animation-play-state: paused; }
+/* reduced motion: still, at its resting place */
+@media (prefers-reduced-motion: reduce) {
+  .photo-planet--float { animation: none; will-change: auto; }
 }
 
 /* the photo, cut to a circle */

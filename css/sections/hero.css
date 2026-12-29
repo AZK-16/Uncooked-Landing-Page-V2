@@ -177,6 +177,7 @@
      --planet-pos / --planet-zoom   the crop: where the circle centres on the photo, and how close
      --ring-* / --moon-*       the ring and moon (sizes are × the diameter)
      --glint-*                 the ring's travelling glow (planets 3 and 4; all settings in the component)
+     --float-*                 the gentle float: its timing (how far: .hero-planet just below)
    smaller screens further down.
    --------------------------------------------------------------------------- */
 .hero-planets {
@@ -184,6 +185,16 @@
   position: absolute;
   inset: 0;
   z-index: 2;                  /* over the stars (1) */
+}
+
+/* the gentle float, for all four: how far each drifts round its resting place
+   (the whole travel; every planet keeps at least half of it clear of the text,
+   the navbar and the qr card). phones get less, further down. each planet's own
+   timing is with it below: --float-speed (one rise and fall), --float-sway-speed
+   (one sway left and right), --float-phase (0–1, where it starts), --float-dir (1 / -1) */
+.hero-planet {
+  --float-y: 10px;             /* up and down */
+  --float-x: 4px;              /* side to side */
 }
 
 /* 1 — bottom left: robot demo, small moon at its upper left */
@@ -196,6 +207,10 @@
   --planet-zoom: 1;
   --moon-x: -.6;
   --moon-y: -.5;
+  --float-speed: 16s;
+  --float-sway-speed: 19s;
+  --float-phase: 0;
+  --float-dir: 1;
 }
 
 /* 2 — top right: speaker at the screen, small moon at its lower right */
@@ -208,6 +223,10 @@
   --planet-zoom: 1;
   --moon-x: .6;
   --moon-y: .5;
+  --float-speed: 13s;
+  --float-sway-speed: 17s;
+  --float-phase: .4;
+  --float-dir: -1;
 }
 
 /* 3 — bottom right, the biggest: the three with the robot, ring dipping to the right */
@@ -224,6 +243,10 @@
   --glint-speed: 18s;           /* its ring's travelling glow: one orbit, where it starts, how slowly it brightens and dims */
   --glint-start: 8;
   --glint-breathe-speed: 11s;
+  --float-speed: 19s;           /* the biggest drifts the slowest */
+  --float-sway-speed: 15s;
+  --float-phase: .7;
+  --float-dir: 1;
 }
 
 /* 4 — upper left: at the event wall, ring rising to the right */
@@ -240,6 +263,10 @@
   --glint-speed: 15s;           /* out of step with planet 3's */
   --glint-start: 58;
   --glint-breathe-speed: 9s;
+  --float-speed: 14.5s;
+  --float-sway-speed: 20s;
+  --float-phase: .2;
+  --float-dir: -1;
 }
 
 /* smaller desktops: the "partner role" popover reaches further right, so planet 3
@@ -274,6 +301,8 @@
    middle of the hero (50%): above the title it's about 50% - 90px, and below the
    button (with the popover open) about 50% + 215px */
 @media (max-width: 720px) {
+  /* a smaller float: the planets sit closer to the text here */
+  .hero-planet { --float-y: 6.5px; --float-x: 2.5px; }
   /* 4 — above the title, left, a little lower than 2 */
   .hero-planet--4 {
     --planet-x: 24%;

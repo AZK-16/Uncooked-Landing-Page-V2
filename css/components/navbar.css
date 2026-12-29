@@ -182,8 +182,9 @@ html { scroll-padding-top: calc(var(--nav-h) + 16px); }
 
 /* brand: one image (mark + wordmark + beta badge); the link is as tall as the other targets.
    two copies stacked in the same spot: the original (light theme) and, for the dark theme,
-   assets/brand/m-nav-mark-light.png — the same art with only the word "uncooked" light
-   (#f2f0ed); the icon and beta badge stay as they are. they crossfade with the theme */
+   assets/brand/m-nav-mark-light.png — the same art with the word "uncooked" light (#f2f0ed)
+   and the beta badge reversed (fill #12141a, outline and text #f2f0ed); the icon stays as it
+   is. they crossfade with the theme */
 .navbar__brand {
   flex: none;
   display: grid;
