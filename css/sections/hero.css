@@ -8,10 +8,15 @@
      phones (≤720px)    stacked: the text, then the photo region across the full
                         width, landscape, down to the hero's bottom edge.
 
-   the photo region (.hero-media) is decorative and separate from the text. for
-   now it holds an empty placeholder tint; the photograph and its pixel edge come
-   later (see index.html for its layers). the "get seen" CTA is the inverse
-   .btn--accent (css/components/button.css).
+   the photo region (.hero-media) is decorative and separate from the text: an
+   event photo revealed through square pixels (the pixel reveal component:
+   css/components/pixel-reveal.css · js/components/pixel-reveal.js). the region
+   is the photo's frame; its pixels may step out past it into the background,
+   by --hero-pixel-bleed (desktop / tablet: to the left; phones: upwards).
+     which photo + where it's cropped:   js/content/hero-photos.js
+     the pixel pattern's shape:          js/content/pixel-patterns.js ("hero-rise")
+   the pixels never come near the heading, paragraph or button (data-pixel-protect).
+   the "get seen" CTA is the inverse .btn--accent (css/components/button.css).
 
    the earlier galaxy + planet hero is on main (tag: planet-hero-checkpoint).
    ========================================================================= */
@@ -27,10 +32,9 @@
   --hero-split: 57%;
   /* the page content's left edge: the text lines up with the other sections and the navbar */
   --hero-edge: max(var(--gutter), calc((100% - var(--page-max)) / 2 + var(--gutter)));
-  /* kept clear between the text and the photo. the future pixel edge may step into
-     it by --hero-boundary-reach (always less than the gap, so it never meets the text) */
+  /* kept clear between the text and the photo region (its pixels may still step
+     into it, and past it, but never near the text: the pixel pattern's `protect`) */
   --hero-gap: clamp(32px, 4.5vw, 80px);
-  --hero-boundary-reach: clamp(16px, 2.5vw, 48px);
 
   /* the text */
   --hero-title-size: clamp(42px, 5.4vw, 84px);
@@ -38,11 +42,9 @@
   --hero-copy-w:     33em;          /* the body copy's reading width (about 60–70 characters a line) */
   --hero-space-y:    clamp(40px, 8vh, 96px);   /* least space above and below the text group */
 
-  /* the photo region */
+  /* the photo region (the photo's frame) */
   --hero-media-top: var(--nav-h);   /* where it starts: just under the navbar's band (0 = the very top) */
-  --hero-media-placeholder: color-mix(in oklab, var(--hero-bg), #fff 7%);   /* stands in for the photo for now */
-  --hero-photo-pos: 50% 50%;        /* the photo's focal point, desktop / tablet (object-position) */
-  --hero-photo-pos-mobile: 50% 50%; /* … and on phones */
+  --hero-pixel-bleed: 24vw;         /* how far left of the region its pixels may reach (the pattern decides how far they do) */
   --hero-media-ratio-mobile: 4 / 3; /* phones: the region's shape (landscape) … */
   --hero-media-max-mobile: 70svh;   /* … never taller than this */
 
@@ -98,37 +100,16 @@
   gap: 12px;
 }
 
-/* ---- the photo region: decorative, independent of the text ---- */
+/* ---- the photo region: decorative, independent of the text ----
+   the pixel reveal's frame (the photo is cropped to fill it); its canvas reaches
+   --hero-pixel-bleed further left, under the background, for the stepped edge */
 .hero-media {
+  --pixel-bleed-left: var(--hero-pixel-bleed);
   grid-area: media;
   position: relative;
   margin-top: var(--hero-media-top);
   min-height: 0;
   pointer-events: none;
-}
-/* the photograph (an empty placeholder for now): fills the region, cropped to its
-   focal point. the same rules fit the <img> that will replace it */
-.hero-media__photo {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  object-fit: cover;
-  object-position: var(--hero-photo-pos);
-  background: var(--hero-media-placeholder);
-  user-select: none;
-}
-/* the pixel edge (empty for now): a strip down the region's text-facing side,
-   allowed to reach --hero-boundary-reach into the gap. the shapes will go here,
-   picked by data-boundary on .hero-media */
-.hero-media__boundary {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(-1 * var(--hero-boundary-reach));
-  width: calc(var(--hero-boundary-reach) * 2);
 }
 
 /* ---- tablet: a little more room for the text ---- */
@@ -136,15 +117,14 @@
   .hero {
     --hero-split: 60%;
     --hero-gap: clamp(28px, 4vw, 48px);
-    --hero-boundary-reach: clamp(14px, 2vw, 24px);
+    --hero-pixel-bleed: 18vw;
   }
 }
 
 /* ---- phones: stacked — the text, then the photo region, full width and landscape ---- */
 @media (max-width: 720px) {
   .hero {
-    --hero-gap: clamp(36px, 10vw, 56px);         /* the text ↔ the photo region (the pixel edge may reach up into it) */
-    --hero-boundary-reach: clamp(16px, 5vw, 28px);
+    --hero-gap: clamp(36px, 10vw, 56px);         /* the text ↔ the photo region (its pixels may reach up into it) */
     grid-template-columns: [edge] var(--gutter) [text] minmax(0, 1fr) [end] var(--gutter);
     grid-template-areas:
       "edge text end"
@@ -157,19 +137,12 @@
     padding: calc(var(--nav-h) + clamp(20px, 5vw, 36px)) 0 var(--hero-gap);
   }
   .hero-media {
+    --pixel-bleed-left: 0px;
+    --pixel-bleed-top: var(--hero-gap);          /* the pixels step up into the gap above, never near the button */
     margin-top: 0;
     width: 100%;                                  /* always the full width, even when the height cap below kicks in */
     aspect-ratio: var(--hero-media-ratio-mobile);
     max-height: var(--hero-media-max-mobile);
-  }
-  .hero-media__photo { object-position: var(--hero-photo-pos-mobile); }
-  /* the pixel edge runs along the top on phones, reaching up into the gap */
-  .hero-media__boundary {
-    top: calc(-1 * var(--hero-boundary-reach));
-    bottom: auto;
-    left: 0;
-    width: 100%;
-    height: calc(var(--hero-boundary-reach) * 2);
   }
   .hero-cta .btn { width: auto; max-width: none; }   /* "get seen" hugs its label, like the others */
 }

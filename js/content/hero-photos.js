@@ -1,11 +1,12 @@
 /* ============================================================
    hero — the event photos for the split hero's photo region (hero-pixel-reveal).
    the one place to list them, their files and where each one is cropped.
-   (not loaded by index.html yet: the photo region is still a placeholder.)
+   used by the hero's pixel reveal (js/components/pixel-reveal.js): data-photo on
+   the hero's photo region names which one shows (by id).
 
    in order: HERO 1–4 (the order they're listed in below).
 
-   the files: assets/hero/hero imgs NEW/ — full, uncropped landscape photos
+   the files: assets/hero/pixel-reveal/ — full, uncropped landscape photos
    (3:2, and 16:9 for the robot), webp, each in two widths:
      large   for big and high-density screens (the desktop photo region is
              about 600–830 css px wide and the full screen height)
@@ -29,6 +30,10 @@
                   tablet    narrower still (about 40% of the width shows)
                   mobile    the full-width landscape region under the text (4:3:
                             nearly the whole photo shows)
+                  tabletPortrait  optional: tablets held upright, where the
+                            region is tallest and narrowest (only a strip of
+                            the photo shows beside the text). without it,
+                            tablet's is used.
                 y only matters where the region is wider than the photo (e.g. a
                 phone on its side); it's set to keep faces in.
    ============================================================ */
@@ -36,14 +41,14 @@
 window.UNCOOKED_CONTENT = window.UNCOOKED_CONTENT || {};
 
 window.UNCOOKED_CONTENT.heroPhotos = {
-  folder: 'assets/hero/hero%20imgs%20NEW/',
+  folder: 'assets/hero/pixel-reveal/',
   photos: [
     {
       id: 'hijabs',                     // HERO 1 — OCF x Uncooked London mixer: two attendees talking (DSC09935)
       alt: '',
       large: { src: 'hero-1-hijabs-2400.webp', width: 2400, height: 1600 },
       small: { src: 'hero-1-hijabs-1200.webp', width: 1200, height: 800 },
-      focus: { desktop: '52% 40%', tablet: '48% 40%', mobile: '50% 40%' },
+      focus: { desktop: '52% 40%', tablet: '48% 40%', tabletPortrait: '62% 40%', mobile: '50% 40%' },
     },
     {
       id: 'three-attendees',            // HERO 2 — OCF x Uncooked London mixer: three attendees in conversation (DSC09903)

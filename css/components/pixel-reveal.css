@@ -1,0 +1,63 @@
+/* =========================================================================
+   pixel reveal — a photo shown through a mask of square pixels, drawn on a
+   canvas (js/components/pixel-reveal.js). decorative only: aria-hidden, no
+   clicks or taps.
+
+   markup (the element itself is the photo's frame: the photo is cropped to
+   fill it, like object-fit: cover):
+     <div class="pixel-reveal" aria-hidden="true" data-pixel-reveal
+          data-pattern="…" data-photo="…" data-pixel-protect="…">
+       <img class="pixel-reveal__photo" src="…" srcset="…" sizes="…" alt="" … />
+       <canvas class="pixel-reveal__canvas"></canvas>
+     </div>
+   data-pattern  a pattern's name (js/content/pixel-patterns.js)
+   data-photo    a photo's id (js/content/hero-photos.js: its files and focus)
+   data-pixel-protect  css selectors for what the pixels must keep clear of
+
+   the canvas can reach past the frame (--pixel-bleed-left / --pixel-bleed-top),
+   so pixels can step out beyond it; they show the same photo, lined up, as if it
+   carried on under the background.
+
+   the <img> is the fallback: it shows, plainly cropped to the frame, when the
+   canvas can't be used (or before the script has run, without javascript).
+   while the canvas is getting ready (.is-pending) and once it's drawn
+   (.is-rendered) the <img> is hidden but still loads: the canvas draws from it.
+   ========================================================================= */
+
+.pixel-reveal {
+  /* ---- settings (set them where it's used, e.g. css/sections/hero.css) ---- */
+  --pixel-bleed-left: 0px;      /* how far the pixels may reach left of the frame */
+  --pixel-bleed-top: 0px;       /* … and above it */
+  --pixel-focus: 50% 50%;       /* the photo's focal point (the script sets it from the photo's settings) */
+
+  position: relative;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* the fallback photo: fills the frame, cropped to its focal point */
+.pixel-reveal__photo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: var(--pixel-focus);
+  -webkit-user-drag: none;
+}
+.pixel-reveal.is-pending .pixel-reveal__photo,
+.pixel-reveal.is-rendered .pixel-reveal__photo { visibility: hidden; }
+
+/* the drawing surface: the frame plus its bleed */
+.pixel-reveal__canvas {
+  position: absolute;
+  top: calc(-1 * var(--pixel-bleed-top));
+  left: calc(-1 * var(--pixel-bleed-left));
+  display: block;
+  width: calc(100% + var(--pixel-bleed-left));
+  height: calc(100% + var(--pixel-bleed-top));
+  pointer-events: none;
+}
+.pixel-reveal:not(.is-rendered) .pixel-reveal__canvas { visibility: hidden; }
