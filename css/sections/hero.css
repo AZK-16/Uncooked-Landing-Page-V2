@@ -5,8 +5,12 @@
                         centred top to bottom under the navbar), the photo region
                         on the right, from under the navbar to the hero's right and
                         bottom edges.
-     phones (≤720px)    stacked: the text, then the photo region across the full
-                        width, landscape, down to the hero's bottom edge.
+     ≤780px             stacked: the text, then the photo region across the full
+                        width, landscape, down to the hero's bottom edge. (phones and
+                        small portrait tablets: below about 780px the title no
+                        longer fits on one line beside the photo, so the hero stacks
+                        instead of wrapping it. keep in step with the pixel reveal's
+                        layouts: js/components/pixel-reveal.js, LAYOUTS.)
 
    the photo region (.hero-media) is decorative and separate from the text: an
    event photo revealed through square pixels (the pixel reveal component:
@@ -79,7 +83,7 @@
   letter-spacing: -.045em;
   font-weight: 700;
   color: var(--hero-title);
-  text-wrap: balance;
+  white-space: nowrap;              /* beside the photo the title stays on one line (the hero stacks before it can't) */
 }
 
 .hero-copy p {
@@ -112,17 +116,17 @@
   pointer-events: none;
 }
 
-/* ---- tablet: a little more room for the text ---- */
+/* ---- tablet: the text wraps sooner so more of the photo shows ---- */
 @media (max-width: 1100px) {
   .hero {
-    --hero-split: 60%;
+    --hero-split: 52%;                /* a narrower text column: the copy wraps sooner, the photo gets more room */
     --hero-gap: clamp(28px, 4vw, 48px);
     --hero-pixel-bleed: 18vw;
   }
 }
 
-/* ---- phones: stacked — the text, then the photo region, full width and landscape ---- */
-@media (max-width: 720px) {
+/* ---- stacked (phones, small tablets): the text, then the photo region, full width and landscape ---- */
+@media (max-width: 780px) {
   .hero {
     --hero-gap: clamp(36px, 10vw, 56px);         /* the text ↔ the photo region (its pixels may reach up into it) */
     grid-template-columns: [edge] var(--gutter) [text] minmax(0, 1fr) [end] var(--gutter);
@@ -144,5 +148,6 @@
     aspect-ratio: var(--hero-media-ratio-mobile);
     max-height: var(--hero-media-max-mobile);
   }
+  .hero h1 { white-space: normal; text-wrap: balance; }   /* the narrowest phones still need two lines */
   .hero-cta .btn { width: auto; max-width: none; }   /* "get seen" hugs its label, like the others */
 }

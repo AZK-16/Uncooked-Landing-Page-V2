@@ -19,7 +19,8 @@
         on the element: the hero's heading, paragraph and button) is left out.
    the same seed always gives the same pattern for the same grid.
 
-   layouts: desktop (above 1100px), tablet (721–1100px), mobile (720px and below).
+   layouts: desktop (above 1100px), tablet (781–1100px), mobile (780px and below:
+   the stacked hero, phones and small portrait tablets).
    tablet takes desktop's values and changes only what it lists; mobile takes
    tablet's the same way. add / remove are never passed on (the grids differ).
 
@@ -32,15 +33,24 @@
                    'frame'      the photo region (its height, for a horizontal edge;
                                 0 = its top edge, negative = up into the gap above)
 
-     cell          pixel size, like css clamp(): { min px, size (% of the hero's
-                   width), max px }. the grid fits the edge's length exactly, so the
-                   final size can differ from this by a fraction of a pixel.
+     cell          pixel size, like css clamp(): { min px, size, max px }. size is a
+                   % of the area the pixels are drawn on (the photo region plus how
+                   far its pixels may step out: the square root of its width × height),
+                   so the cells grow and shrink with that area, never past min or max.
+                   the grid then fits the edge's length exactly, so the final size
+                   can differ from this by a fraction of a pixel (still min–max).
+                   starting ranges: desktop 24–32, tablet 18–26, mobile 12–20.
 
      position      where the edge sits, as a fraction (see relativeTo), measured at
                    the middle of its length. desktop 0.6 = 60% across the hero.
      diagonal      how much it leans: the difference between its two ends, as a
                    fraction. + = rises from lower left to upper right (the photo
                    reaches further left at the bottom); 0 = straight.
+     maxAngle      the shallowest the edge may lean, in degrees off straight (vertical
+                   edge: off upright; horizontal: off level). diagonal is a fraction
+                   of the width, so on wide, short screens it can lean a long way
+                   and reach under the text; this keeps it steeper there. leave it
+                   out (or null) for no limit.
      depth         how far, in cells, each step may sit off the straight line
      irregularity  0–1: how much of that depth the steps use. 0 = a tidy staircase
                    along the line; 1 = steps anywhere within the depth.
@@ -84,9 +94,10 @@ window.UNCOOKED_CONTENT.pixelPatterns = {
     desktop: {
       edge: 'vertical',
       relativeTo: 'container',
-      cell: { min: 20, size: 1.9, max: 34 },
+      cell: { min: 24, size: 3.2, max: 32 },
       position: 0.6,
       diagonal: 0.22,
+      maxAngle: 26,
       depth: 2,
       irregularity: 0.8,
       cluster: [2, 4],
@@ -99,9 +110,10 @@ window.UNCOOKED_CONTENT.pixelPatterns = {
     },
 
     tablet: {
-      cell: { min: 18, size: 2.2, max: 26 },
-      position: 0.67,
+      cell: { min: 18, size: 3.5, max: 26 },
+      position: 0.6,
       diagonal: 0.16,
+      maxAngle: 15,                 /* steeper on short, wide screens (landscape phones, zoomed-in laptops) */
       detached: { count: 4 },
       cutouts: { count: 2 },
       add: [],
@@ -111,14 +123,15 @@ window.UNCOOKED_CONTENT.pixelPatterns = {
     mobile: {
       edge: 'horizontal',
       relativeTo: 'frame',
-      cell: { min: 14, size: 4.4, max: 22 },
+      cell: { min: 12, size: 4.4, max: 20 },
       position: 0.1,
       diagonal: 0.2,
+      maxAngle: 10,                 /* stays mostly level */
       depth: 1,
       irregularity: 0.9,
-      cluster: [2, 4],
-      detached: { count: 4, distance: [2, 2], pairs: 0.3, along: [0, 1] },
-      cutouts: { count: 2, inset: [1, 2], along: [0.1, 0.9] },
+      cluster: [3, 5],              /* longer, calmer steps than the bigger screens */
+      detached: { count: 3, distance: [2, 2], pairs: 0.3, along: [0, 1] },
+      cutouts: { count: 1, inset: [1, 2], along: [0.1, 0.9] },
       add: [],
       remove: [],
     },

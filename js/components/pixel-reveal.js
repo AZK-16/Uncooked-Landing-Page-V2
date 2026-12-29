@@ -5,8 +5,9 @@
    the photos (files and focal points): js/content/hero-photos.js
 
    for each [data-pixel-reveal] element:
-     1. works out the grid: square cells sized from the pattern's `cell`, fitted
-        exactly to the edge's length, over the canvas (the frame plus its bleed)
+     1. works out the grid: square cells sized from the pattern's `cell` and the
+        area being drawn on (the frame plus its bleed), fitted exactly to the
+        edge's length
      2. builds the pattern as plain data, one value per cell (1 = photo, 0 =
         background): the stepped edge, detached pixels, cutouts, then the
         hand-placed cells. it's seeded, so the same settings and grid always
@@ -34,9 +35,10 @@ const CONTENT  = window.UNCOOKED_CONTENT || {};
 const PATTERNS = CONTENT.pixelPatterns || {};
 const PHOTOS   = CONTENT.heroPhotos || null;
 
-/* the layouts, matching the css breakpoints */
+/* the layouts, matching the hero's css breakpoints (css/sections/hero.css):
+   'mobile' is the stacked layout, which the hero uses up to 780px wide */
 const LAYOUTS = [
-  ['mobile', window.matchMedia('(max-width: 720px)')],
+  ['mobile', window.matchMedia('(max-width: 780px)')],
   ['tablet', window.matchMedia('(max-width: 1100px)')],
   ['desktop', null],
 ];
@@ -47,7 +49,7 @@ const PORTRAIT = window.matchMedia('(orientation: portrait)');
 const DEFAULTS = {
   edge: 'vertical', relativeTo: 'container',
   cell: { min: 16, size: 2, max: 32 },
-  position: 0.6, diagonal: 0.2, depth: 2, irregularity: 0.6, cluster: [2, 4],
+  position: 0.6, diagonal: 0.2, maxAngle: null, depth: 2, irregularity: 0.6, cluster: [2, 4],
   detached: { count: 0, distance: [2, 3], pairs: 0, along: [0, 1] },
   cutouts: { count: 0, inset: [1, 2], along: [0, 1] },
   protect: 1, seed: 1, add: [], remove: [],
@@ -194,17 +196,23 @@ function setUp(host) {
     const ref = s.relativeTo === 'frame' ? frame : container.getBoundingClientRect();
     if (box.width < 1 || box.height < 1 || !img.naturalWidth) return;
 
-    // the grid: cells fitted exactly along the edge
+    // the grid: square cells sized from the area being drawn on (the frame plus its
+    // bleed), then fitted exactly along the edge, staying within cell.min – cell.max
     const vertical = s.edge !== 'horizontal';
-    const target = Math.min(s.cell.max, Math.max(s.cell.min, container.getBoundingClientRect().width * s.cell.size / 100));
     const alongLen = vertical ? box.height : box.width;
     const acrossLen = vertical ? box.width : box.height;
-    const N = Math.max(1, Math.round(alongLen / target));
+    const target = Math.min(s.cell.max, Math.max(s.cell.min, Math.sqrt(box.width * box.height) * s.cell.size / 100));
+    let N = Math.max(1, Math.round(alongLen / target));
+    if (alongLen / N > s.cell.max) N = Math.ceil(alongLen / s.cell.max);
+    else if (alongLen / N < s.cell.min && N > 1) N = Math.max(1, Math.floor(alongLen / s.cell.min));
     const cell = alongLen / N;
     const M = Math.ceil(acrossLen / cell - 1e-6);
     const refStart = vertical ? ref.left - box.left : ref.top - box.top;
     const refLen = vertical ? ref.width : ref.height;
-    const lineAt = t => (refStart + (s.position + s.diagonal * (0.5 - t)) * refLen) / cell;
+    // the lean, end to end, in px; no shallower than maxAngle (degrees off straight)
+    let lean = s.diagonal * refLen;
+    if (Number.isFinite(s.maxAngle)) lean = Math.sign(lean) * Math.min(Math.abs(lean), Math.tan(s.maxAngle * Math.PI / 180) * alongLen);
+    const lineAt = t => (refStart + s.position * refLen + lean * (0.5 - t)) / cell;
 
     const { cells, edge } = buildPattern(s, N, M, lineAt);
     const rows = vertical ? N : M, cols = vertical ? M : N;
