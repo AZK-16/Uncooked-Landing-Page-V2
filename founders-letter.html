@@ -106,7 +106,7 @@
   <div class="wrap">
 
     <header class="fl-head">
-      <a class="fl-back" href="index.html"><span aria-hidden="true">←</span> back to jobs</a>
+      <a class="fl-back" href="index.html#mission"><span aria-hidden="true">←</span> back to jobs</a>
       <span class="fl-date">september 2026</span>
     </header>
 
@@ -224,10 +224,8 @@
   if (back) {
     back.addEventListener('click', function (ev) {
       if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
-      // one-shot: the jobs page scrolls to the mission section only when it sees
-      // this. the link carries no #fragment, so nothing is left in the address
-      // bar afterwards -- this flag is the whole mechanism.
-      try { sessionStorage.setItem('uc-to-mission', '1'); } catch (e) {}
+      // the link's own #mission fragment takes the visitor back to the mission
+      // section; this only adds the fade on the way out.
       if (reduce) return;                       // let the link navigate normally
       ev.preventDefault();
       var href = back.getAttribute('href');
@@ -235,6 +233,13 @@
       root.style.transition = 'opacity .3s ease';
       root.style.opacity = '0';
       setTimeout(function () { window.location.href = href; }, 290);
+    });
+    // coming back with the browser's back button can restore this page from the
+    // back/forward cache still faded out: undo the fade when that happens.
+    window.addEventListener('pageshow', function (ev) {
+      if (!ev.persisted) return;
+      document.documentElement.style.transition = '';
+      document.documentElement.style.opacity = '';
     });
   }
 })();

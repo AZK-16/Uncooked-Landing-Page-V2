@@ -1,5 +1,5 @@
 /* =========================================================================
-   fireflies — warm glowing points drifting round the laptop in a horizon
+   fireflies — white glowing points (a faint amber edge) drifting round the laptop in a horizon
    scene (css/components/horizon-scene.css). purely decorative.
 
    markup (inside .horizon-scene, before the back grass):
@@ -20,9 +20,9 @@
 
 .scene-fireflies {
   /* ---- settings ---- */
-  --ff-core: #FDFCE2;               /* the bright centre: soft white (was #FBFFE6; first warm white #FFF4C8) */
-  --ff-mid: #F8E466;                /* round it: clear yellow (was lemon #F4EC6B; first firefly yellow #FFD45E) */
-  --ff-halo: #E6CB45;               /* the outer bloom: yellow (was cool yellow #D6D24E; first yellow-orange #FFA62B) */
+  --ff-core: #FFFFFF;               /* the bright centre: white (was soft white #FDFCE2) */
+  --ff-mid: #FFFAF0;                /* round it: white, barely warm, so the glow reads white (was clear yellow #F8E466) */
+  --ff-halo: #FFB547;               /* only the outer edge: a faint amber as it fades out (was yellow #E6CB45) */
   --ff-glow: 1;                     /* brightness of every firefly (multiplies each one's own; 1 = as set) */
   --ff-speed: 1;                    /* motion speed (2 = twice as fast, .5 = half) */
   --ff-drift: 1;                    /* how far they drift (multiplies each one's own distance) */
@@ -47,8 +47,8 @@
     var(--ff-core) 0%,
     var(--ff-core) var(--ff-c),
     var(--ff-mid) calc(var(--ff-c) * 2),
-    color-mix(in srgb, var(--ff-halo) 55%, transparent) calc(var(--ff-c) * 3.2),
-    color-mix(in srgb, var(--ff-halo) 16%, transparent) 62%,
+    color-mix(in srgb, var(--ff-mid) 50%, transparent) calc(var(--ff-c) * 3.2),   /* still white here… */
+    color-mix(in srgb, var(--ff-halo) 30%, transparent) 62%,                      /* …amber only towards the edge (was 18%) */
     transparent 100%);
   opacity: calc(var(--ff-a) * var(--ff-glow));
   animation:
@@ -65,9 +65,9 @@
     var(--ff-core) 0%,
     var(--ff-core) 9%,                                       /* solid bright centre (was fading from 0%) */
     color-mix(in srgb, var(--ff-core) 85%, transparent) 14%,
-    color-mix(in srgb, var(--ff-mid) 70%, transparent) 24%,
-    color-mix(in srgb, var(--ff-mid) 36%, transparent) 38%,  /* the outer glow a touch lighter, so with the higher */
-    color-mix(in srgb, var(--ff-halo) 15%, transparent) 64%, /* brightness below it stays about as it was */
+    color-mix(in srgb, var(--ff-mid) 62%, transparent) 24%,
+    color-mix(in srgb, var(--ff-mid) 28%, transparent) 38%,  /* white out to here… */
+    color-mix(in srgb, var(--ff-halo) 28%, transparent) 64%, /* …then amber as it fades (was 16%) */
     transparent 100%);
 }
 

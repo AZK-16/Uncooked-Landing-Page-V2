@@ -55,6 +55,16 @@
   background-image: linear-gradient(in oklab to bottom, var(--mission-gradient));
 }
 
+/* ---- arriving at index.html#mission (the founder's letter's "back to jobs") ----
+   anchor jumps normally stop var(--nav-h) + 16px below the top (navbar.css).
+   here that would leave a strip of the light section above showing, so the
+   section's top edge lands at the top of the screen instead: its own top
+   padding (130px, 80px on phones) already clears the floating navbar, as it
+   does when scrolling down to it. the jump is instant rather than a smooth
+   scroll down the whole page. */
+#mission { scroll-margin-top: calc(-1 * (var(--nav-h) + 16px)); }
+html:has(#mission:target) { scroll-behavior: auto; }
+
 /* ---- clouds in the midnight-blue sky (desktop + tablet journey layout only) ----
    the layer itself is css/components/sky.css; these place each cloud.
    adjust a cloud here: size, position from the right / top, and opacity. */
