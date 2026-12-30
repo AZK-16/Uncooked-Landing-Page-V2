@@ -4,7 +4,8 @@
    styles: css/sections/proof-strip.css · cards: js/components/logo-card.js
    logos:  js/content/universities.js
 
-   - builds one set of cards from the list (or empty placeholders), then copies
+   - builds one set of cards from the list (a logo, or the name where there's no
+     logo to show; empty placeholders if the list is empty), then copies
      it as often as needed to fill the screen, so the loop never shows a gap.
      the whole moving row is hidden from screen readers; the names are listed
      once, in a visually hidden list, so they're read once and never move.
@@ -34,7 +35,8 @@ if (!section || !marquee || !track || !window.LogoCard) return;
 
 /* ---- the cards ---- */
 const data = window.UNCOOKED_CONTENT?.universities || {};
-const list = Array.isArray(data.list) ? data.list.filter(u => u && u.logo) : [];
+const list = (Array.isArray(data.list) ? data.list.filter(u => u && u.name) : [])
+  .map(u => (data.showLogos === false ? { name: u.name } : u));   // names only: every card a name card
 const entries = list.length ? list : Array.from({ length: data.placeholders || 8 }, () => ({}));
 
 const set = document.createDocumentFragment();

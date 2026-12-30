@@ -15,11 +15,14 @@
   --proof-icon: var(--dark-text);                    /* pause / play icon */
   --proof-ring: color-mix(in srgb, var(--dark-text) 28%, transparent);   /* its thin grey ring (full on hover) */
   --logo-card-size: clamp(100px, 11vw, 160px);       /* each card (width = height) */
-  --logo-card-bg: #262626;                           /* the cards: a shade lighter than the bg (was #222222) */
+  --logo-card-bg: #F5F5F5;                           /* the cards: off-white, so each logo shows in its own colours (was #262626) */
   --proof-gap: clamp(10px, 1.25vw, 18px);            /* space between cards */
   --proof-fade: clamp(40px, 9vw, 140px);             /* the soft fade at each side of the row */
   --proof-row-gap: clamp(18px, 2.2vw, 28px);         /* the text row ↔ the cards */
   --proof-play: 44px;                                /* the pause / play button's target (the icon is far smaller) */
+  --proof-note: color-mix(in srgb, var(--dark-text) 58%, transparent);   /* the disclaimer: muted, ~6:1 on the bg */
+  --proof-note-size: clamp(12.5px, 1vw, 14px);
+  --proof-note-gap: clamp(16px, 2vw, 24px);          /* the cards ↔ the disclaimer */
 
   background: var(--proof-bg);
   padding: clamp(28px, 3.5vw, 44px) 0 clamp(40px, 5vw, 64px);
@@ -102,4 +105,18 @@
 @media (prefers-reduced-motion: reduce) {
   .proof-track { will-change: auto; }
   .proof-play { transition: none; }
+}
+
+/* ---- the disclaimer, under the cards ---- */
+.proof-note {
+  max-width: min(var(--page-max), 46em);
+  margin: var(--proof-note-gap) auto 0;
+  padding: 0 var(--gutter);
+  font-family: var(--sans);
+  font-size: var(--proof-note-size);
+  line-height: 1.5;
+  font-weight: 500;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--proof-note);
 }
