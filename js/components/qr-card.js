@@ -2,8 +2,9 @@
    qr card — close / reopen for the "see what's cooking" card.
    styles: css/components/qr-card.css · the code: assets/qr-code.png
 
-   close tucks the card away and shows the launcher; the launcher
-   brings it back. focus follows, and whichever is tucked away is inert
+   it starts closed: just the launcher (without javascript the card
+   shows, as the launcher can't open it). close tucks the card away and
+   shows the launcher; the launcher brings it back. focus follows, and whichever is tucked away is inert
    (out of the tab order and hidden from screen readers).
    ============================================================ */
 
@@ -21,7 +22,7 @@
     reopen.inert = open;
     if (moveFocus) (open ? close : reopen).focus({ preventScroll: true });
   };
-  show(true, false);
+  show(false, false);   // closed to start with
   close.addEventListener('click', () => show(false, true));
   reopen.addEventListener('click', () => show(true, true));
 })();

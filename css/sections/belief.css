@@ -7,6 +7,9 @@
 .belief {
   --reveal-scroll: 80svh;    /* scroll spent on the dark phase before it flips (was 200svh, when the copy faded in) */
   --flip-scroll:    90svh;   /* scroll spent on the light-mode answer */
+  --belief-pull: clamp(48px, 16svh, 180px);   /* starts this far up, under the proof strip (same dark, so no seam):
+                                                 less empty space between the logos and the copy, while the
+                                                 pinned copy stays centred. 0 = straight after the strip */
   --belief-bg:   #171717;    /* dark, but short of stark black (was #1f1f1f) */
   --belief-text: #d9d7d4;   /* soft off-white, easier on the eye (was #f2f0ed) */
   --belief-mute: #9a9a9a;
@@ -19,6 +22,7 @@
   --belief-sky-4: #D4E0EA;  --belief-sky-4-at: 100%;
 
   position: relative;
+  margin-top: calc(-1 * var(--belief-pull));   /* the proof strip sits above it (z-index, proof-strip.css) */
   height: calc(100svh + var(--reveal-scroll) + var(--flip-scroll));
   background: var(--belief-bg);
   transition: background-color .55s ease;

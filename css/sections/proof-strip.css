@@ -24,6 +24,8 @@
   background: var(--proof-bg);
   padding: clamp(28px, 3.5vw, 44px) 0 clamp(40px, 5vw, 64px);
   overflow: hidden;                                  /* the row never widens the page */
+  position: relative;
+  z-index: 1;                                        /* over the top of the belief section, which starts under it (--belief-pull, belief.css) */
 }
 
 /* ---- the text row: line centred on the page, button at the far right ---- */
