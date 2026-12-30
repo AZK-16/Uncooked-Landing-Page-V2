@@ -1,5 +1,5 @@
 /* =========================================================================
-   hero — split layout on a solid midnight slate background.
+   hero — split layout on a black background with a faint dot field.
 
      desktop / tablet   two columns: the text on the left (left-aligned, the group
                         centred top to bottom under the navbar), the photo region
@@ -22,13 +22,20 @@
    the pixels never come near the heading, paragraph or button (data-pixel-protect).
    the "get seen" CTA is the inverse .btn--accent (css/components/button.css).
 
+   the dot field (decorative, behind everything, no animation): a grid of tiny
+   soft dots in two faded clusters, top-left and lower-middle near where the
+   photo region begins, kept out of a quiet zone behind the text. ::before and
+   ::after, one cluster each; every value is under "the dot field" in the
+   settings below (the dots' size, spacing and colour; each cluster's position,
+   size and fade; the quiet zone's).
+
    the earlier galaxy + planet hero is on main (tag: planet-hero-checkpoint).
    ========================================================================= */
 
 .hero {
   /* ---- settings ---- */
   /* colours */
-  --hero-bg:    #1E2537;                                              /* midnight slate blue */
+  --hero-bg:    var(--dark-bg);                                       /* near-black (the footer's) */
   --hero-title: var(--dark-text);
   --hero-copy:  color-mix(in srgb, var(--dark-text) 76%, transparent);   /* the body copy: ~9:1 on the bg */
 
@@ -52,6 +59,22 @@
   --hero-media-ratio-mobile: 4 / 3; /* phones: the region's shape (landscape) … */
   --hero-media-max-mobile: 70svh;   /* … never taller than this */
 
+  /* the dot field (positions and sizes: % of the hero's width / height) */
+  --hero-dot-size:    1.6px;                        /* each dot's diameter */
+  --hero-dot-gap:     14px;                         /* centre to centre: the density */
+  --hero-dot-color:   rgb(255 255 255 / .38);       /* at a cluster's centre (it fades out from there) */
+  --hero-dot-fade:    35%;                          /* how far out a cluster stays full strength (0% = fades from its centre; higher = a firmer cluster) */
+  /*   cluster 1: top left */
+  --hero-dots-1-at:   0% 0%;                        /* its centre */
+  --hero-dots-1-size: 62% 30%;                      /* how far it reaches, across and down (an ellipse) */
+  /*   cluster 2: lower middle, along the inner edge of the photo region */
+  --hero-dots-2-at:   calc(var(--hero-split) - 6%) 90%;
+  --hero-dots-2-size: 40% 30%;
+  /*   the quiet zone: no dots behind the text (the text group's middle, roughly) */
+  --hero-quiet-at:    calc((var(--hero-edge) + var(--hero-split)) / 2) calc(50% + var(--nav-h) / 2);
+  --hero-quiet-size:  calc(var(--hero-split) / 2 + 10%) 40%;   /* (an ellipse's size can't use max() or subtract: browsers drop the whole mask) */
+  --hero-quiet-fade:  60%;                          /* how far out the zone stays fully clear, then the dots fade back in */
+
   position: relative;
   isolation: isolate;
   display: grid;
@@ -63,6 +86,37 @@
   min-height: 100svh;               /* at least the screen; grows with the text (zoom, short screens) */
   background: var(--hero-bg);
   color: var(--hero-title);
+}
+
+/* ---- the dot field: decorative, under the text and the photo region ----
+   each layer is the whole hero, covered in dots (one tiny circle per tile, the
+   tiles lined up with the text's left edge), then masked: its cluster (an
+   ellipse, solid to --hero-dot-fade, then fading out) minus the quiet zone */
+.hero::before,
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;                      /* above the hero's background, below everything in it */
+  pointer-events: none;
+  background-image: radial-gradient(circle,
+    var(--hero-dot-color) calc(var(--hero-dot-size) / 2),
+    transparent calc(var(--hero-dot-size) / 2 + .6px));
+  background-size: var(--hero-dot-gap) var(--hero-dot-gap);
+  background-position: calc(var(--hero-edge) - var(--hero-dot-gap) / 2) 0;
+  --quiet: radial-gradient(var(--hero-quiet-size) at var(--hero-quiet-at), #000 var(--hero-quiet-fade), transparent);
+  -webkit-mask-image: var(--cluster), var(--quiet);
+  -webkit-mask-composite: source-out;   /* older webkit spelling of subtract */
+  mask-image: var(--cluster), var(--quiet);
+  mask-composite: subtract;             /* the cluster, less the quiet zone */
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+}
+.hero::before {
+  --cluster: radial-gradient(var(--hero-dots-1-size) at var(--hero-dots-1-at), #000 var(--hero-dot-fade), rgb(0 0 0 / .35) calc((var(--hero-dot-fade) + 100%) / 2), transparent);
+}
+.hero::after {
+  --cluster: radial-gradient(var(--hero-dots-2-size) at var(--hero-dots-2-at), #000 var(--hero-dot-fade), rgb(0 0 0 / .35) calc((var(--hero-dot-fade) + 100%) / 2), transparent);
 }
 
 /* ---- the text: left-aligned, the group centred in the space under the navbar ---- */
@@ -135,6 +189,16 @@
       "media media media";
     grid-template-rows: auto auto;
     min-height: 0;                                /* just the text and the photo: no empty space */
+
+    /* the dot field: a band along the top (behind the navbar), and one where
+       the photo's pixels step up into the gap, at the right */
+    --hero-dots-1-at:   0% 0%;
+    --hero-dots-1-size: 90% 16%;
+    --hero-dots-2-at:   100% 56%;
+    --hero-dots-2-size: 65% 10%;
+    --hero-quiet-at:    50% 32%;
+    --hero-quiet-size:  85% 24%;
+    --hero-quiet-fade:  70%;
   }
   .hero-copy {
     align-self: start;
