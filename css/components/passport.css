@@ -13,7 +13,8 @@
              line, .passport__photo, two lines, .passport__stamp
            </div>
            <div class="passport__page passport__page--right">
-             line, .passport__video, .passport__links, .passport__verify
+             line, .passport__video, .passport__links,
+             .passport__verify > .passport__verified (the green stamp)
            </div>
            <span class="passport__spine"></span>
          </div>
@@ -35,10 +36,18 @@
    top and bottom.
 
    the photo, video, links card and track stamp are separate elements; the
-   stamp is placed absolutely (--pp-stamp-right / -bottom), and the empty
-   .passport__verify box holds space under the links card for a verified
-   stamp (a later step). .passport is position: relative, so anything can
-   be layered over the whole booklet.
+   stamp is placed absolutely (--pp-stamp-right / -bottom). the .passport__verify
+   box holds space under the links card for the verified stamp, which sits at
+   the right-hand page's bottom-right corner, over the links card's corner
+   (--pp-verified-*). .passport is position: relative, so anything can be
+   layered over the whole booklet.
+
+   verified stamp: hidden at first (and always in step 01's copy). step 02
+   stamps it on as its last moment (.is-verified, js/components/passport.js:
+   --pp-verified-delay after the step starts, on the shared playback clock):
+   it settles from --pp-verified-from times its size and transparent to its
+   place, then stays for the rest of the step. each new visit to step 02
+   starts without it. reduced motion: simply there.
 
    hand-over into step 03 (side by side): js/components/passport.js. the
    contents and spine fade, and the outline reshapes into the step 03 card
@@ -87,6 +96,15 @@
   --pp-stamp-right: -1.8cqi;        /* the image has a little empty space round it, so these line the */
   --pp-stamp-bottom: 3.6cqi;        /*   stamp's circle up with the page's padding */
   --pp-verify-min: 6cqi;            /* the least space kept under the links card for the verified stamp */
+
+  /* the verified stamp (green), on the right-hand page */
+  --pp-verified-w: 17cqi;           /* its width (it's round: the image is square) */
+  --pp-verified-right: 3.2cqi;      /* from the page's right edge (inside its border) */
+  --pp-verified-bottom: 2.9cqi;     /* from the page's bottom edge: overlaps the links card's corner */
+  --pp-verified-delay: 600ms;       /* stamped on this long into step 02, once the passport is open (js reads it: keep it in ms) */
+  --pp-verified-dur: 900ms;         /* the stamping */
+  --pp-verified-from: 1.35;         /* its size at the start, settling to 1 */
+  --pp-verified-ease: cubic-bezier(.22, 1, .36, 1);   /* a smooth ease-out, no bounce */
 
   /* hand-over into step 03 */
   --pp-fade-dur: 240ms;             /* contents + spine fading out */
@@ -248,10 +266,29 @@
 }
 .passport__link .passport__line { flex: 1; }
 
-/* left empty on purpose: room for the verified stamp */
+/* room under the links card; the verified stamp inside it is placed against the page's corner */
 .passport__verify {
-  position: relative;
   flex: 1 0 var(--pp-verify-min);
+}
+
+/* decorative (alt=""; the step's text and the passport's label say it) */
+.passport__verified {
+  position: absolute;               /* against the right-hand page (position: relative) */
+  right: var(--pp-verified-right);
+  bottom: var(--pp-verified-bottom);
+  width: var(--pp-verified-w);
+  height: auto;
+  aspect-ratio: 1;
+  opacity: 0;
+  pointer-events: none;
+}
+.passport.is-verified .passport__verified {
+  opacity: 1;
+  animation: pp-verified var(--pp-verified-dur) var(--pp-verified-ease) both;
+}
+@keyframes pp-verified {
+  from { opacity: 0; scale: var(--pp-verified-from); }
+  to   { opacity: 1; scale: 1; }
 }
 
 /* ---- hand-over into step 03 (js/components/passport.js) ----
@@ -296,4 +333,5 @@
 /* reduced motion: a still border (and no hand-over: the script skips it) */
 @media (prefers-reduced-motion: reduce) {
   .passport__page { animation: none; }
+  .passport.is-verified .passport__verified { animation: none; }   /* the stamp just shows (js adds .is-verified straight away) */
 }

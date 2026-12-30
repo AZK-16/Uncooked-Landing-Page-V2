@@ -388,9 +388,10 @@
             <template class="hiw-step__animation">
               <!-- illustrative passport, not a real profile, video or links (css/components/passport.css).
                    on to step 03 its outline becomes the message card (js/components/passport.js).
-                   .passport__verify is left empty: room for the verified stamp -->
+                   .passport__verify holds the verified stamp: hidden until step 02 has played for a
+                   moment, then stamped on (passport.js; its size, place and timing: passport.css) -->
               <div class="passport-frame">
-                <div class="passport" data-passport role="img" aria-label="example passport: a profile photo and a hardware track stamp on one page, an intro video and links on the other">
+                <div class="passport" data-passport role="img" aria-label="example passport: a profile photo and a hardware track stamp on one page, an intro video and links on the other, stamped verified">
                   <div class="passport__book">
                     <div class="passport__page passport__page--left">
                       <span class="passport__line"></span>
@@ -413,7 +414,9 @@
                           <span class="passport__line"></span>
                         </div>
                       </div>
-                      <div class="passport__verify" data-passport-verify></div>
+                      <div class="passport__verify" data-passport-verify>
+                        <img class="passport__verified" src="assets/how%20it%20works/Verified%20Green%20Check%20Badge.webp" width="360" height="360" alt="" decoding="async" />
+                      </div>
                     </div>
                     <span class="passport__spine"></span>
                   </div>

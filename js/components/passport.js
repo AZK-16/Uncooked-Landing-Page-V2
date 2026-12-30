@@ -19,6 +19,14 @@
    (js/components/hiw-clock.js), so the pause button freezes the hand-over.
    phones (each step has its own frame) and reduced motion: no hand-over.
 
+   the verified stamp: each time step 02 plays, it starts without it and
+   stamps it on (.is-verified) --pp-verified-delay later, its last moment;
+   it then stays until the step comes round again (it fades with the rest
+   of the contents in the hand-over). timed on the same clock, so it waits
+   while the demo is paused, off screen or in a hidden tab; the stamping
+   itself is a css animation, frozen with the section's others.
+   reduced motion: stamped from the start, without the animation.
+
    driven by the how it works controller (js/sections/how-it-works.js):
    it pauses the step being left (hiw:pause) just before it plays the new
    one (hiw:play), and marks the new step's slot .is-active first.
@@ -48,6 +56,14 @@
     passport.style.setProperty('--pp-h',  `${c.height}px`);
     passport.style.setProperty('--pp-dx', `${c.left + c.width / 2 - (p.left + p.width / 2)}px`);
     passport.style.setProperty('--pp-dy', `${c.top + c.height / 2 - (p.top + p.height / 2)}px`);
+  }
+
+  /* ---- the verified stamp ---- */
+  function stamp(passport) {
+    clock.clearTimeout(passport.stampTimer);
+    if (reduce.matches) { passport.classList.add('is-verified'); return; }
+    passport.classList.remove('is-verified');        // every visit starts without it
+    passport.stampTimer = clock.setTimeout(() => passport.classList.add('is-verified'), ms(passport, '--pp-verified-delay'));
   }
 
   /* back to the open passport, instantly (it's hidden by now) */
@@ -134,6 +150,8 @@
 
   document.addEventListener('hiw:pause', e => {
     const slot = e.target;
+    const own = slot.querySelector && slot.querySelector('[data-passport]');
+    if (own) clock.clearTimeout(own.stampTimer);    // left before the stamp: it doesn't land on the way out
     if (h && slot === h.next) { leave(h); return; }
     if (reduce.matches || !slot.querySelector || !slot.querySelector('[data-passport]')) return;
     const panel = slot.parentElement;
@@ -142,9 +160,15 @@
     if (next && next.classList.contains('is-active') && next.querySelector('.msg-card')) begin(slot, next);
   });
 
+  document.addEventListener('hiw:mount', e => {
+    const passport = e.target.querySelector && e.target.querySelector('[data-passport]');
+    if (passport && reduce.matches) passport.classList.add('is-verified');
+  });
+
   document.addEventListener('hiw:play', e => {
     const passport = e.target.querySelector && e.target.querySelector('[data-passport]');
     if (!passport) return;
+    stamp(passport);
     if (h && h.slot === e.target) back(h);
     else if (passport.classList.contains('is-merged')) unmerge(passport);
   });
@@ -152,6 +176,9 @@
   /* switching reduced motion on mid-way: drop everything back to the open passport */
   reduce.addEventListener('change', () => {
     if (h) { const m = h; stop(m); m.slot.classList.remove('is-handing-over'); m.next.classList.remove('is-waiting'); }
-    document.querySelectorAll('[data-passport]').forEach(reset);
+    document.querySelectorAll('[data-passport]').forEach(p => {
+      reset(p);
+      if (reduce.matches) { clock.clearTimeout(p.stampTimer); p.classList.add('is-verified'); }
+    });
   });
 })();
