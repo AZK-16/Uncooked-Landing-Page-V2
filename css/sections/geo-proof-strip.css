@@ -1,0 +1,155 @@
+/* =========================================================================
+   BACKUP — geographical proof strip
+   an alternative to the university logo strip (css/sections/proof-strip.css),
+   shown directly under it for comparison: "students & grads from 55+
+   universities in" + three pills (UK, Europe, North America). dark only,
+   static: no script, no images, no animation.
+
+   markup:  index.html, <section class="geo-proof" id="geo-proof-strip">
+   to switch it off: comment out that section and this stylesheet's <link>
+   in index.html's <head>. nothing else depends on either, and the belief
+   section then slides up under the logo strip again, exactly as before.
+
+   the silhouettes are inline SVG paths in the markup, traced from Natural
+   Earth country outlines (public domain) and simplified for icon sizes.
+   each keeps its own proportions: set the height (--geo-map-h) and the
+   width follows.
+   ========================================================================= */
+
+.geo-proof {
+  /* ---- settings ---- */
+  --geo-bg: #0f0f0f;                                 /* same dark as the logo strip (--proof-bg) */
+  --geo-lead: #8e8e93;                               /* "students & grads from …": muted grey, ~5.9:1 on the bg */
+  --geo-lead-size: clamp(12px, 1vw, 14px);
+  --geo-lead-weight: 700;
+  --geo-lead-track: .1em;                            /* letter spacing of the capitals */
+  --geo-lead-gap: clamp(16px, 1.8vw, 28px);          /* the line ↔ the first pill */
+
+  --geo-pill-bg: #242424;                            /* charcoal */
+  --geo-pill-border: #383838;
+  --geo-pill-shadow: 0 1px 2px rgb(0 0 0 / .3), 0 6px 16px rgb(0 0 0 / .22);
+  --geo-pill-h: clamp(40px, 3.4vw, 50px);            /* pill height */
+  --geo-pill-pad-l: clamp(12px, 1.1vw, 17px);        /* pill edge → silhouette */
+  --geo-pill-pad-r: clamp(15px, 1.45vw, 22px);       /* region name → pill edge */
+  --geo-pill-gap: clamp(10px, 1.1vw, 16px);          /* between pills */
+  --geo-tilt: 1;                                     /* the reference's slight, uneven tilt: 0 = straight, 1 = as drawn */
+
+  --geo-map: #a1a1a6;                                /* silhouette colour */
+  --geo-map-h: clamp(23px, 2.15vw, 31px);            /* silhouette height (width follows its own proportions) */
+  --geo-map-gap: clamp(8px, .85vw, 12px);            /* silhouette ↔ region name */
+
+  --geo-name: #f5f5f5;                               /* region names: ~14:1 on the pill */
+  --geo-name-size: clamp(14px, 1.25vw, 18px);
+  --geo-name-weight: 700;
+
+  --geo-row-gap: 14px;                               /* between lines, when the row has to wrap */
+
+  position: relative;
+  z-index: 1;                                        /* over the top of the belief section, as the logo strip is (--belief-pull, belief.css) */
+  overflow-x: clip;                                  /* the tilted pills never widen the page */
+  background: var(--geo-bg);
+  padding: 0 0 clamp(40px, 5vw, 64px);               /* the space above is the logo strip's own bottom padding */
+  font-family: var(--sans);
+}
+
+/* one line, centred: the lead text, then the pills. if they don't fit side by
+   side the pills drop under the text; on narrow phones the pills wrap too */
+.geo-proof__row {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--geo-row-gap) var(--geo-lead-gap);
+}
+
+.geo-proof__lead {
+  margin: 0;
+  font-size: var(--geo-lead-size);
+  font-weight: var(--geo-lead-weight);
+  line-height: 1.4;
+  letter-spacing: var(--geo-lead-track);
+  text-transform: uppercase;                         /* written lowercase in the markup, like the rest of the page */
+  text-align: center;
+  text-wrap: balance;
+  color: var(--geo-lead);
+}
+
+.geo-proof__pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--geo-row-gap) var(--geo-pill-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* the pills: information only, not links or buttons */
+.geo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--geo-map-gap);
+  box-sizing: border-box;
+  height: var(--geo-pill-h);
+  padding: 0 var(--geo-pill-pad-r) 0 var(--geo-pill-pad-l);
+  border: 1px solid var(--geo-pill-border);
+  border-radius: 999px;
+  background: var(--geo-pill-bg);
+  box-shadow: var(--geo-pill-shadow);
+  transform: rotate(calc(var(--geo-pill-tilt, 0deg) * var(--geo-tilt)));
+}
+.geo-pill--uk       { --geo-pill-tilt: -3deg; }
+.geo-pill--europe   { --geo-pill-tilt: 2deg; }
+.geo-pill--namerica { --geo-pill-tilt: -1.5deg; }
+
+.geo-pill__map {
+  flex: none;
+  display: block;
+  height: var(--geo-map-h);
+  width: auto;                                       /* from the viewBox: each shape keeps its proportions */
+  fill: var(--geo-map);
+}
+
+.geo-pill__name {
+  font-size: var(--geo-name-size);
+  font-weight: var(--geo-name-weight);
+  line-height: 1;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+  color: var(--geo-name);
+}
+
+/* phones: slightly smaller pills, so all three still share a line on most phones */
+@media (max-width: 480px) {
+  .geo-proof {
+    --geo-pill-h: 40px;
+    --geo-pill-pad-l: 11px;
+    --geo-pill-pad-r: 13px;
+    --geo-pill-gap: 8px;
+    --geo-map-h: 21px;
+    --geo-map-gap: 7px;
+    --geo-name-size: 14px;
+  }
+}
+/* small phones: a little tighter again, so the three pills keep one line down to ~350px */
+@media (max-width: 380px) {
+  .geo-proof {
+    --geo-pill-h: 38px;
+    --geo-pill-pad-l: 9px;
+    --geo-pill-pad-r: 11px;
+    --geo-pill-gap: 6px;
+    --geo-map-h: 19px;
+    --geo-map-gap: 6px;
+    --geo-name-size: 13.5px;
+  }
+}
+
+/* forced colours (e.g. Windows high contrast): system colours, a visible edge */
+@media (forced-colors: active) {
+  .geo-pill { border-color: CanvasText; box-shadow: none; }
+  .geo-pill__map { fill: CanvasText; }
+}
