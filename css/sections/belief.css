@@ -10,7 +10,7 @@
   --belief-pull: clamp(48px, 16svh, 180px);   /* starts this far up, under the proof strip (same dark, so no seam):
                                                  less empty space between the logos and the copy, while the
                                                  pinned copy stays centred. 0 = straight after the strip */
-  --belief-bg:   #171717;    /* dark, but short of stark black (was #1f1f1f) */
+  --belief-bg:   #0f0f0f;    /* dark, but short of stark black; matches the proof strip (was #171717) */
   --belief-text: #d9d7d4;   /* soft off-white, easier on the eye (was #f2f0ed) */
   --belief-mute: #9a9a9a;
 
@@ -21,16 +21,25 @@
   --belief-sky-3: #E5ECF1;  --belief-sky-3-at: 65%;
   --belief-sky-4: #D4E0EA;  --belief-sky-4-at: 100%;
 
+  /* the flip: the light sky rises from the bottom of the screen through a soft,
+     feathered edge, instead of the whole section cross-fading at once */
+  --belief-sweep-dur:     1.1s;                         /* how long the sweep takes (both ways) */
+  --belief-sweep-ease:    cubic-bezier(.45, 0, .2, 1);  /* gentle start and finish */
+  --belief-sweep-feather: 70%;                          /* softness of the edge, as a share of the screen height */
+
   position: relative;
   margin-top: calc(-1 * var(--belief-pull));   /* the proof strip sits above it (z-index, proof-strip.css) */
   height: calc(100svh + var(--reveal-scroll) + var(--flip-scroll));
   background: var(--belief-bg);
-  transition: background-color .55s ease;
+  transition: background-color 0s;          /* back to dark at once when un-flipping (the sweep covers it) */
 }
 
 /* phase 2 — same section, flipped to light once the copy is fully revealed.
    the flat colour sits under the gradient; it matches the gradient's bottom. */
 .belief.is-flipped { --belief-bg: var(--belief-sky-4); }
+@media (prefers-reduced-motion: no-preference) {
+  .belief.is-flipped { transition: background-color 0s linear var(--belief-sweep-dur); }   /* only once the sweep has covered the screen */
+}
 
 /* pins the full viewport, so the background and cursor trail run edge to edge
    (the navbar will float over the top). padding-top keeps the copy clear of
@@ -49,8 +58,10 @@
 }
 
 /* light phase gradient: a decorative layer filling the pinned stage, behind
-   everything in it (the dots and halftone included). it fades in with the flip,
-   because a gradient can't colour-transition like the flat background does. */
+   everything in it (the dots and halftone included). on the flip it sweeps up
+   from the bottom: a mask three screens tall (clear at the top, a feathered
+   edge, solid at the bottom) slides up past the stage. mask-position is
+   animatable, so this is a plain css transition. */
 .belief-stage::before {
   content: '';
   position: absolute;
@@ -64,10 +75,23 @@
     var(--belief-sky-3) var(--belief-sky-3-at),
     var(--belief-sky-4) var(--belief-sky-4-at)
   );
-  opacity: 0;
-  transition: opacity .55s ease;
+  --sweep-a: calc(50% - var(--belief-sweep-feather) / 6);   /* the feather, centred in the three-screen mask */
+  --sweep-b: calc(50% + var(--belief-sweep-feather) / 6);
+  -webkit-mask-image: linear-gradient(to bottom, transparent var(--sweep-a), #000 var(--sweep-b));
+          mask-image: linear-gradient(to bottom, transparent var(--sweep-a), #000 var(--sweep-b));
+  -webkit-mask-size: 100% 300%;
+          mask-size: 100% 300%;
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+  -webkit-mask-position: 0 0;          /* top third over the stage: clear, so still dark */
+          mask-position: 0 0;
+  transition: -webkit-mask-position var(--belief-sweep-dur) var(--belief-sweep-ease),
+                      mask-position var(--belief-sweep-dur) var(--belief-sweep-ease);
 }
-.belief.is-flipped .belief-stage::before { opacity: 1; }
+.belief.is-flipped .belief-stage::before {
+  -webkit-mask-position: 0 100%;       /* bottom third over the stage: solid, fully light */
+          mask-position: 0 100%;
+}
 
 /* the two phases stack in the same cell and cross-fade.
    no z-index here on purpose: it would make its own stacking layer, and the
@@ -332,6 +356,13 @@
 .belief-phase.is-light { opacity: 0; pointer-events: none; }
 .belief.is-flipped .belief-phase.is-dark  { opacity: 0; pointer-events: none; }
 .belief.is-flipped .belief-phase.is-light { opacity: 1; pointer-events: auto; }
+/* timed to the sweep: the copy fading in waits for the moving edge to reach the
+   middle of the screen, where the copy sits; the copy fading out goes first */
+@media (prefers-reduced-motion: no-preference) {
+  .belief-phase.is-dark                     { transition-delay: calc(var(--belief-sweep-dur) * .35); }
+  .belief.is-flipped .belief-phase.is-dark  { transition-delay: calc(var(--belief-sweep-dur) * .1); }
+  .belief.is-flipped .belief-phase.is-light { transition-delay: calc(var(--belief-sweep-dur) * .4); }
+}
 
 .belief-inner {
   width: 100%;

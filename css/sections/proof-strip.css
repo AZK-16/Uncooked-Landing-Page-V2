@@ -10,7 +10,7 @@
 
 .proof {
   /* ---- settings ---- */
-  --proof-bg: #171717;                               /* the hero's dark, so the two run together */
+  --proof-bg: #0f0f0f;                               /* same dark as belief's dark phase (css/sections/belief.css), so the two run together (was #171717) */
   --proof-text: color-mix(in srgb, var(--dark-text) 62%, transparent);   /* the muted line: ~7:1 on the bg */
   --proof-icon: var(--dark-text);                    /* pause / play icon */
   --proof-ring: color-mix(in srgb, var(--dark-text) 28%, transparent);   /* its thin grey ring (full on hover) */
