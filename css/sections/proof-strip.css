@@ -1,6 +1,9 @@
 /* =========================================================================
    proof strip — "students & grads from 70+ universities" + a slow, endless
    row of university logo cards (css/components/logo-card.css). dark only.
+   the cards' shared look (size, colour, corners, padding, logo area) is set
+   once, in the settings below; the universities, their order and each logo's
+   own sizing: js/content/universities.js.
 
    markup:     index.html, <section class="proof" id="proof-strip">
    behaviour:  js/sections/proof-strip.js (builds the row, moves it, pause / play)
@@ -14,8 +17,14 @@
   --proof-text: color-mix(in srgb, var(--dark-text) 62%, transparent);   /* the muted line: ~7:1 on the bg */
   --proof-icon: var(--dark-text);                    /* pause / play icon */
   --proof-ring: color-mix(in srgb, var(--dark-text) 28%, transparent);   /* its thin grey ring (full on hover) */
-  --logo-card-size: clamp(100px, 11vw, 160px);       /* each card (width = height) */
-  --logo-card-bg: #292929;                           /* the cards: dark charcoal, for the white logos (assets/proofstrip-white/). the colour set (assets/proofstrip-colour/) sat on off-white, #F5F5F5 */
+  /* the cards: every card's shared look (css/components/logo-card.css reads these) */
+  --logo-card-size: clamp(100px, 11vw, 160px);       /* width = height */
+  --logo-card-bg: #292929;                           /* dark charcoal, for the white logos (assets/proofstrip-white/). the colour set (assets/proofstrip-colour/) sat on off-white, #F5F5F5 */
+  --logo-card-radius: calc(var(--logo-card-size) * .12);                   /* soft corners, in proportion */
+  --logo-card-pad: clamp(12px, calc(var(--logo-card-size) * .16), 28px);   /* card edge ↔ the logo, all round: ~26px at 160px, 16px at 100px */
+  --logo-area: .26;                                  /* how much of the padded box a logo covers (its area, 0–1), before its own scale */
+  --logo-card-ink: #f5f5f5;                          /* a name card's text (no logo, or showLogos: false) */
+  --logo-card-name-size: max(10.5px, calc(var(--logo-card-size) * .085));  /* … and its size: ~13.5px at 160px */
   --proof-gap: clamp(10px, 1.25vw, 18px);            /* space between cards */
   --proof-fade: clamp(40px, 9vw, 140px);             /* the soft fade at each side of the row */
   --proof-row-gap: clamp(18px, 2.2vw, 28px);         /* the text row ↔ the cards */
@@ -96,8 +105,6 @@
   width: max-content;
   will-change: transform;
 }
-/* a name card (no logo, or showLogos: false): light type on the dark card */
-.proof .logo-card { --logo-card-ink: #f5f5f5; }
 
 @media (max-width: 720px) {
   .proof-head { column-gap: 8px; }

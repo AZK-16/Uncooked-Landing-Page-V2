@@ -35,8 +35,10 @@ if (!section || !marquee || !track || !window.LogoCard) return;
 
 /* ---- the cards ---- */
 const data = window.UNCOOKED_CONTENT?.universities || {};
+/* an entry's logo is a file name in the list's logoDir, or a full path (anything with a slash) */
+const logoPath = logo => (logo && !logo.includes('/') ? (data.logoDir || '') + logo : logo);
 const list = (Array.isArray(data.list) ? data.list.filter(u => u && u.name) : [])
-  .map(u => (data.showLogos === false ? { name: u.name } : u));   // names only: every card a name card
+  .map(u => (data.showLogos === false ? { name: u.name } : { ...u, logo: logoPath(u.logo) }));   // names only: every card a name card
 const entries = list.length ? list : Array.from({ length: data.placeholders || 8 }, () => ({}));
 
 const set = document.createDocumentFragment();

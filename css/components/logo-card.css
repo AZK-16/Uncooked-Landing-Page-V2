@@ -1,47 +1,50 @@
 /* =========================================================================
    logo card — a rounded square with a university's logo (or its name)
-   centred inside it (the proof strip). built by js/components/logo-card.js:
+   centred inside it: one reusable component, one instance per university.
+   built by js/components/logo-card.js (window.LogoCard.create):
 
      <div class="logo-card" aria-hidden="true"><img class="logo-card__img" src="…" alt="" /></div>
      <div class="logo-card logo-card--name" aria-hidden="true"><span class="logo-card__name">…</span></div>
      <div class="logo-card logo-card--empty" aria-hidden="true"></div>   (placeholder)
 
-   width = height = --logo-card-size, set by whatever uses it (the proof strip).
+   its look is set by whatever uses it, on a parent (the proof strip's
+   settings, css/sections/proof-strip.css), so every card shares it:
+     --logo-card-size     width = height
+     --logo-card-bg       background
+     --logo-card-radius   corners
+     --logo-card-pad      space between the card's edge and the logo, all round
+     --logo-area          how much of the padded box a logo covers (its area, 0–1)
+     --logo-card-ink      a name card's text colour
+     --logo-card-name-size  … and its size
+   the fallbacks below apply when they aren't set. per logo, from the
+   university list (js/content/universities.js), set on the card itself:
+     --logo-ratio (`ratio`), --logo-scale (`scale`), --logo-max (`max`)
 
    logo size: by area, not just "fit the box". a logo covers about
    --logo-area of the padded box, so a wide wordmark comes out wide and
    thin and a near-square crest smaller and taller, and they look about as
    heavy as each other. a logo never grows past the padded box (so the
    padding is always clear round it), and keeps its own proportions
-   (contain: no cropping or stretching). --logo-scale (the list's `scale`)
-   nudges one logo bigger or smaller. a file that has its clear space built
-   in (a transparent margin) may reach into the padding by that much
-   (--logo-max, the list's `max`), so its artwork still stops at the box. no filters: logos show in their own
-   colours.
+   (contain: no cropping or stretching). --logo-scale nudges one logo bigger
+   or smaller; --logo-max lets one reach into the padding by that much (a
+   very wide wordmark). no filters: logos show in their own colours.
    ========================================================================= */
 
 .logo-card {
-  /* ---- settings ----
-     size and colours: set --logo-card-size / --logo-card-bg on a parent (the proof
-     strip does); the fallbacks here apply otherwise */
-  --logo-card-radius: calc(var(--logo-card-size, 160px) * .12);   /* soft corners, in proportion */
-  --logo-card-pad: clamp(12px, calc(var(--logo-card-size, 160px) * .16), 28px);   /* card edge ↔ the logo, all round: ~26px at 160px, 16px at 100px */
-  --logo-area: .26;                        /* how much of the padded box a logo covers (its area, 0–1), before its own scale */
-  --logo-scale: 1;                         /* per logo: from the university list's `scale` */
-  --logo-max: 1;                           /* per logo: how far past the padded box it may reach (the list's `max`; only for files with their own clear space built in) */
-  --logo-ratio: 2.5;                       /* per logo: its width ÷ height (the list's `ratio`, or measured) */
-  --logo-card-ink: #1a1a1a;                /* a name card's text */
-  --logo-card-name-size: max(10.5px, calc(var(--logo-card-size, 160px) * .085));   /* … and its size: ~13.5px at 160px, about a logo's weight */
+  /* per logo (set inline by logo-card.js from the list); these are the defaults */
+  --logo-scale: 1;
+  --logo-max: 1;
+  --logo-ratio: 2.5;
 
   flex: none;
   box-sizing: border-box;
   display: grid;
-  place-items: center;
+  place-items: center;              /* the logo (or name), centred both ways */
   width: var(--logo-card-size, 160px);
   aspect-ratio: 1;
-  padding: var(--logo-card-pad);
-  border-radius: var(--logo-card-radius);
-  background: var(--logo-card-bg, #F5F5F5);
+  padding: var(--logo-card-pad, clamp(12px, calc(var(--logo-card-size, 160px) * .16), 28px));
+  border-radius: var(--logo-card-radius, calc(var(--logo-card-size, 160px) * .12));
+  background: var(--logo-card-bg, #292929);
   overflow: hidden;
 }
 
@@ -49,7 +52,7 @@
    tall as its proportions make it (never taller than the box), the image contained */
 .logo-card__img {
   display: block;
-  width: min(calc(100% * var(--logo-max)), calc(100% * var(--logo-scale) * sqrt(var(--logo-area) * var(--logo-ratio))));
+  width: min(calc(100% * var(--logo-max)), calc(100% * var(--logo-scale) * sqrt(var(--logo-area, .26) * var(--logo-ratio))));
   height: auto;
   max-width: none;                  /* the cap is the width's own min() above (base.css caps images at 100%) */
   max-height: calc(100% * var(--logo-max));
@@ -62,11 +65,11 @@
 /* a name card: the university's name in type, where its logo isn't shown */
 .logo-card__name {
   font-family: var(--sans);
-  font-size: var(--logo-card-name-size);
+  font-size: var(--logo-card-name-size, max(10.5px, calc(var(--logo-card-size, 160px) * .085)));
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -.01em;
-  color: var(--logo-card-ink);
+  color: var(--logo-card-ink, #f5f5f5);
   text-align: center;
   text-wrap: balance;
   overflow-wrap: anywhere;
