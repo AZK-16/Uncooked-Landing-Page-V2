@@ -92,9 +92,43 @@
 .proof-play.is-paused .proof-play__pause { display: none; }
 .proof-play.is-paused .proof-play__play { display: block; }
 
+/* ---- keyboard: step back / forward. in the heading row's empty left cell (mirroring
+   pause / play on the right), both in the same spot, each shown only while it has
+   keyboard focus: mouse and touch never see them ---- */
+.proof-steps {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+  display: grid;
+  margin-left: calc(var(--gutter) / -2);   /* as far out as pause / play */
+}
+.proof-steps[hidden] { display: none; }
+.proof-step {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  width: var(--proof-play);
+  height: var(--proof-play);
+  padding: 0;
+  border: 1.5px solid var(--proof-ring);
+  border-radius: 50%;
+  background: var(--proof-bg);
+  color: var(--proof-icon);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+}
+.proof-step:focus { outline: none; }
+.proof-step:focus-visible { opacity: 1; pointer-events: auto; outline: 2px solid var(--dark-text); outline-offset: 3px; }
+.proof-step svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+
 /* ---- the moving row ---- */
 .proof-marquee {
   overflow: hidden;
+  touch-action: pan-y;                 /* sideways swipes move the row (js/sections/proof-strip.js); up / down stays the page's */
+  -webkit-user-select: none;
+          user-select: none;           /* a drag never selects or grabs the logos */
+  -webkit-touch-callout: none;
   /* soft fade at both ends, into whatever is behind (the section's bg) */
   -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--proof-fade), #000 calc(100% - var(--proof-fade)), transparent);
           mask-image: linear-gradient(to right, transparent, #000 var(--proof-fade), #000 calc(100% - var(--proof-fade)), transparent);

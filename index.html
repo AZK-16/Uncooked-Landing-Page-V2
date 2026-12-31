@@ -3,7 +3,36 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>uncooked — jobs</title>
+<title>Uncooked Jobs | Never get ghosted</title>
+<meta name="description" content="no CVs. no cover letters. no repeating yourself 140 times. apply from your phone. a guaranteed answer in 7 days on every partner role through us." />
+
+<!-- favicons (assets/metadata/; originals in design-source/metadata/) -->
+<link rel="icon" type="image/png" sizes="32x32" href="assets/metadata/favicon-32.png" />
+<link rel="icon" type="image/png" sizes="16x16" href="assets/metadata/favicon-16.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="assets/metadata/apple-touch-icon.png" />
+
+<!-- link previews (WhatsApp, LinkedIn, Facebook, iMessage, Slack, X …).
+     crawlers need ABSOLUTE https urls. these point at the GitHub Pages preview:
+       https://azk-16.github.io/Uncooked-Landing-Page-V2/
+     when the production domain is confirmed, update the three urls marked PREVIEW URL
+     (og:url, og:image, twitter:image). the share image is only for crawlers: it is
+     never shown or preloaded on the page. -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Uncooked" />
+<meta property="og:locale" content="en_GB" />
+<meta property="og:title" content="Uncooked Jobs | Never get ghosted" />
+<meta property="og:description" content="no CVs. no cover letters. no repeating yourself 140 times. apply from your phone. a guaranteed answer in 7 days on every partner role through us." />
+<meta property="og:url" content="https://azk-16.github.io/Uncooked-Landing-Page-V2/" /><!-- PREVIEW URL -->
+<meta property="og:image" content="https://azk-16.github.io/Uncooked-Landing-Page-V2/assets/metadata/share-image.jpg" /><!-- PREVIEW URL -->
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Uncooked logo and the headline “never get ghosted. your way into startups” in white on black, beside a photo of people talking at startup stands at a busy event, with pixel-art lightning bolt, megaphone and coffee cup stickers." />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Uncooked Jobs | Never get ghosted" />
+<meta name="twitter:description" content="no CVs. no cover letters. no repeating yourself 140 times. apply from your phone. a guaranteed answer in 7 days on every partner role through us." />
+<meta name="twitter:image" content="https://azk-16.github.io/Uncooked-Landing-Page-V2/assets/metadata/share-image.jpg" /><!-- PREVIEW URL -->
+<meta name="twitter:image:alt" content="Uncooked logo and the headline “never get ghosted. your way into startups” in white on black, beside a photo of people talking at startup stands at a busy event, with pixel-art lightning bolt, megaphone and coffee cup stickers." />
 
 <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f%5B%5D=satoshi@400,500,700,900&display=swap" />
@@ -226,6 +255,16 @@
     <section class="proof" id="proof-strip" aria-labelledby="proof-title" data-nav-theme="dark">
       <div class="proof-head">
         <p class="proof-title" id="proof-title">students &amp; grads from 70+ universities</p>
+        <!-- keyboard: step the logos one card back / forward. shown only when focused from the
+             keyboard (mouse and touch move the row by hovering its edges or swiping) -->
+        <div class="proof-steps" hidden>
+          <button class="proof-step proof-step--prev" type="button" aria-label="Show previous university logos">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <button class="proof-step proof-step--next" type="button" aria-label="Show next university logos">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
         <button class="proof-play" type="button" aria-label="Pause university logo carousel" hidden>
           <svg class="proof-play__pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5v14M15 5v14"/></svg>
           <svg class="proof-play__play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.5 4.8v14.4l11.5-7.2z"/></svg>
