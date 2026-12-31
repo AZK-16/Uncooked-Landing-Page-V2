@@ -13,7 +13,9 @@
    ---- which pattern and photo the hero shows ----
    one place: the hero's photo region in index.html (search for data-pattern):
        data-pattern="A"        A, B or C (a name from this file)
-       data-photo="hijabs"     hijabs, three-attendees, elo-robot or gesturing
+       data-photo="lecture-theatre-crowd"
+                               lecture-theatre-crowd, hackers-laptops, elo-robot,
+                               workshop-presenter, seated-audience or pitching-judges
                                (an id from js/content/hero-photos.js)
    any pattern works with any photo; each photo keeps its own focal points.
    change either, save, reload. (the <img> beside them names the photo's files so it

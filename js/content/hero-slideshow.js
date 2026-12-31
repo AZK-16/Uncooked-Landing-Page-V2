@@ -5,11 +5,15 @@
    (index.html: data-slideshow="heroSlideshow").
 
    the photos and the patterns each go round in their own order, independently:
-   slide n shows photos[n % 4] with patterns[n % 3]. with 4 photos and 3 patterns
-   that's all 12 pairings before it repeats:
-      1 A · 2 B · 3 C · 4 A · 1 B · 2 C · 3 A · 4 B · 1 C · 2 A · 3 B · 4 C · (1 A …)
-   (1–4 = HERO 1–4: hijabs, three-attendees, elo-robot, gesturing.) the pattern
-   order carries on when the photos start again; it's never reset.
+   slide n shows photos[n % (number of photos)] with patterns[n % (number of
+   patterns)], and the whole round repeats after their lowest common multiple of
+   slides (worked out from the lists, so any number of either works). with the 6
+   photos and 3 patterns below that's 6 slides:
+      1 A · 2 B · 3 C · 4 A · 5 B · 6 C · (1 A …)
+   (1–6 = HERO 1–6: lecture-theatre-crowd, hackers-laptops, elo-robot,
+   workshop-presenter, seated-audience, pitching-judges.) the pattern order
+   carries on when the photos start again; it's never reset (with 4 photos it
+   would run 1 A · 2 B · 3 C · 4 A · 1 B … through all 12 pairings).
 
      autoplay     true   cycle through them
                   false  stand still on the photo + pattern named in index.html
@@ -64,7 +68,7 @@ window.UNCOOKED_CONTENT = window.UNCOOKED_CONTENT || {};
 
 window.UNCOOKED_CONTENT.heroSlideshow = {
   autoplay: true,
-  photos: ['hijabs', 'three-attendees', 'elo-robot', 'gesturing'],
+  photos: ['lecture-theatre-crowd', 'hackers-laptops', 'elo-robot', 'workshop-presenter', 'seated-audience', 'pitching-judges'],
   patterns: ['A', 'B', 'C'],
   displayMs: 4500,
   transition: {

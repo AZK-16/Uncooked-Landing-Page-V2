@@ -39,7 +39,8 @@ const P = cfg.photos.length, Q = cfg.patterns.length;
 if (!P || !Q) return;
 
 // slide n: the photos and the patterns each in their own order, so it takes
-// lcm(photos, patterns) slides (4 × 3 = 12) to see every pairing and start again
+// lcm(photos, patterns) slides to come round to the start again
+// (6 photos, 3 patterns: 6 slides; 4 and 3 would be 12)
 const gcd = (a, b) => (b ? gcd(b, a % b) : a);
 const cycle = (P * Q) / gcd(P, Q);
 const slide = n => ({ photo: cfg.photos[n % P], pattern: cfg.patterns[n % Q] });

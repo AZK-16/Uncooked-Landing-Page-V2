@@ -4,15 +4,21 @@
    used by the hero's pixel reveal (js/components/pixel-reveal.js): data-photo on
    the hero's photo region names which one shows (by id).
 
-   in order: HERO 1–4 (the order they're listed in below).
+   in order: HERO 1–6 (the order they're listed in below; the slideshow's own
+   order is js/content/hero-slideshow.js).
 
-   the files: assets/hero/pixel-reveal/ — full, uncropped landscape photos
-   (3:2, and 16:9 for the robot), webp, each in two widths:
+   the files: assets/hero/pixel-reveal/ — whole landscape photos, webp, each in
+   two widths (one photo: the browser downloads just the one it needs):
      large   for big and high-density screens (the desktop photo region is
-             about 600–830 css px wide and the full screen height)
-     small   for phones and standard screens
-   their sources (figma svg exports with the original photos inside):
-   design-source/hero/hero imgs NEW/HERO 1–4 *.svg
+             about 600–830 css px wide and the full screen height). 2400px
+             wide, or the photo's own full width where it's smaller than that
+             (never enlarged): HERO 3 1721px, HERO 4 1224px, HERO 6 1213px
+     small   1200px wide, for phones and standard screens
+   shapes: 3:2 (HERO 2, 5), 16:9 (HERO 3), about 1.8–1.9:1 (HERO 1, 4, 6).
+   webp quality 85. their sources (figma svg exports with the original photos
+   inside, or the camera jpg): design-source/hero/hero imgs NEW/HERO 1–6 *
+   (HERO 1 is the frame its figma export shows: the ceiling trimmed off the
+   top). the photos they replaced: design-source/hero/superseded/
 
    nothing is cut, masked or bordered in the files: the hero crops each photo
    live (object-fit: cover), so any photo works with any pixel edge.
@@ -44,18 +50,18 @@ window.UNCOOKED_CONTENT.heroPhotos = {
   folder: 'assets/hero/pixel-reveal/',
   photos: [
     {
-      id: 'hijabs',                     // HERO 1 — OCF x Uncooked London mixer: two attendees talking (DSC09935)
+      id: 'lecture-theatre-crowd',      // HERO 1 — KCL Tomorrow's Intelligence: a crowded lecture theatre (086)
       alt: '',
-      large: { src: 'hero-1-hijabs-2400.webp', width: 2400, height: 1600 },
-      small: { src: 'hero-1-hijabs-1200.webp', width: 1200, height: 800 },
-      focus: { desktop: '52% 40%', tablet: '48% 40%', tabletPortrait: '62% 40%', mobile: '50% 40%' },
+      large: { src: 'hero-1-lecture-theatre-crowd-2400.webp', width: 2400, height: 1328 },
+      small: { src: 'hero-1-lecture-theatre-crowd-1200.webp', width: 1200, height: 664 },
+      focus: { desktop: '62% 60%', tablet: '62% 60%', mobile: '50% 60%' },
     },
     {
-      id: 'three-attendees',            // HERO 2 — OCF x Uncooked London mixer: three attendees in conversation (DSC09903)
+      id: 'hackers-laptops',            // HERO 2 — Claude AI Hack Cambridge: hackers working on laptops (076)
       alt: '',
-      large: { src: 'hero-2-three-attendees-2400.webp', width: 2400, height: 1600 },
-      small: { src: 'hero-2-three-attendees-1200.webp', width: 1200, height: 800 },
-      focus: { desktop: '56% 35%', tablet: '55% 35%', mobile: '50% 35%' },
+      large: { src: 'hero-2-hackers-laptops-2400.webp', width: 2400, height: 1600 },
+      small: { src: 'hero-2-hackers-laptops-1200.webp', width: 1200, height: 800 },
+      focus: { desktop: '15% 50%', tablet: '15% 50%', tabletPortrait: '47% 50%', mobile: '50% 50%' },
     },
     {
       id: 'elo-robot',                  // HERO 3 — the ELO robot demo (16:9; its full size is 1721px wide, so "large" is that)
@@ -65,11 +71,25 @@ window.UNCOOKED_CONTENT.heroPhotos = {
       focus: { desktop: '52% 30%', tablet: '52% 30%', mobile: '55% 30%' },
     },
     {
-      id: 'gesturing',                  // HERO 4 — OCF x Uncooked London mixer: attendee gesturing mid-conversation (DSC09886)
+      id: 'workshop-presenter',         // HERO 4 — STEMM Haqqathon day 1, Shifa workshop: presenter at the front (001). full size 1224px wide
       alt: '',
-      large: { src: 'hero-4-gesturing-2400.webp', width: 2400, height: 1600 },
-      small: { src: 'hero-4-gesturing-1200.webp', width: 1200, height: 800 },
-      focus: { desktop: '52% 35%', tablet: '54% 35%', mobile: '50% 35%' },
+      large: { src: 'hero-4-workshop-presenter-1224.webp', width: 1224, height: 646 },
+      small: { src: 'hero-4-workshop-presenter-1200.webp', width: 1200, height: 633 },
+      focus: { desktop: '55% 50%', tablet: '55% 50%', mobile: '50% 50%' },
+    },
+    {
+      id: 'seated-audience',            // HERO 5 — KCL Tomorrow's Intelligence: seated crowd in the lecture theatre (141)
+      alt: '',
+      large: { src: 'hero-5-seated-audience-2400.webp', width: 2400, height: 1600 },
+      small: { src: 'hero-5-seated-audience-1200.webp', width: 1200, height: 800 },
+      focus: { desktop: '45% 50%', tablet: '45% 50%', mobile: '50% 70%' },
+    },
+    {
+      id: 'pitching-judges',            // HERO 6 — STEMM Haqqathon day 2, final round pitching: judges and audience at tables (025). full size 1213px wide
+      alt: '',
+      large: { src: 'hero-6-pitching-judges-1213.webp', width: 1213, height: 628 },
+      small: { src: 'hero-6-pitching-judges-1200.webp', width: 1200, height: 621 },
+      focus: { desktop: '55% 50%', tablet: '55% 50%', mobile: '50% 50%' },
     },
   ],
 };
