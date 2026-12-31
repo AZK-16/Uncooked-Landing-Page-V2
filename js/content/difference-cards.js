@@ -29,13 +29,15 @@ window.UNCOOKED_CONTENT.difference = [
   {
     title: 'judged on your work.',
     text:  'no keyword filters. startups see what you\'ve made before the first call. shortlisted? a real person at the startup takes it from there.',
-    image: { src: 'assets/our difference/response rule.webp', alt: 'a founder chatting with students at a networking event', position: '55% 50%' },
+    image: { src: 'assets/our difference/judged on your work.webp', alt: 'two exhibitors at a startup booth talking with a visitor',
+             position: '50% 75%', zoom: 1.2,                /* closer in on the people at the booth */
+             split: { position: '30% 60%' } },              /* phone: people shifted right, clear of the dither */
     tone:  'dark',
   },
   {
     title: 'you always know where you stand.',
     text:  'every partner application gets an answer within 7 days. if it\'s a no, you\'ll know why.',
-    image: { src: 'assets/our difference/human reviews.webp', alt: 'a mentor talking with a small group of students',
+    image: { src: 'assets/our difference/know where you stand.webp', alt: 'a founder talking with a group of attendees at a startup booth',
              split: { position: '22% 50%' } },              /* phone: people shifted right, clear of the dither */
     tone:  'dark',
   },

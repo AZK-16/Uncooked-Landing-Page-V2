@@ -42,14 +42,14 @@
   /* ---- settings: adjust here ---- */
 
   /* how long each step stays up (ms) = its animation's own length + time to read
-     it in its finished state. about 31s round (was 41s; 31s and 51s before that). the change between steps:
+     it in its finished state. about 26s round (was 31s; 41s before that). the change between steps:
      --swap-dur (side by side) and --slide-dur (phone) in css/sections/how-it-works.css */
   const STEPS = [
-    { anim: 3000, read: 2000 },   // 01  the cv holds 1.9s, then turns into the passport (~1.1s)
-    { anim: 1000, read: 3000 },   // 02  the passport (its border keeps turning)
-    { anim: 5300, read: 3700 },   // 03  hand-over from the passport (~0.7s), then four messages one by one
-    { anim: 4100, read: 3900 },   // 04  two messages and a voice note, then recording
-    { anim: 2500, read: 2500 },   // 05  the pixels come in, then the two messages
+    { anim: 3000, read: 1000 },   // 01  the cv holds 1.9s, then turns into the passport (~1.1s)
+    { anim: 1000, read: 2000 },   // 02  the passport (its border keeps turning)
+    { anim: 5300, read: 2700 },   // 03  hand-over from the passport (~0.7s), then four messages one by one
+    { anim: 4100, read: 2900 },   // 04  two messages and a voice note, then recording
+    { anim: 2500, read: 1500 },   // 05  the pixels come in, then the two messages
   ];
   const VISIBLE_AT     = .35;            // share of the steps + panel on screen before it plays
   const SIDE_BY_SIDE   = '(min-width: 721px)';   // below this: the carousel. must match css/sections/how-it-works.css
