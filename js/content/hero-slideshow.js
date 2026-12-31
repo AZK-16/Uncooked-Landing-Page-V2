@@ -11,7 +11,7 @@
    photos and 3 patterns below that's 6 slides:
       1 A · 2 B · 3 C · 4 A · 5 B · 6 C · (1 A …)
    (1–6 = HERO 1–6: lecture-theatre-crowd, hackers-laptops, elo-robot,
-   workshop-presenter, seated-audience, pitching-judges.) the pattern order
+   workshop-presenter, seated-audience, hackathon-table.) the pattern order
    carries on when the photos start again; it's never reset (with 4 photos it
    would run 1 A · 2 B · 3 C · 4 A · 1 B … through all 12 pairings).
 
@@ -68,7 +68,7 @@ window.UNCOOKED_CONTENT = window.UNCOOKED_CONTENT || {};
 
 window.UNCOOKED_CONTENT.heroSlideshow = {
   autoplay: true,
-  photos: ['lecture-theatre-crowd', 'hackers-laptops', 'elo-robot', 'workshop-presenter', 'seated-audience', 'pitching-judges'],
+  photos: ['lecture-theatre-crowd', 'hackers-laptops', 'elo-robot', 'workshop-presenter', 'seated-audience', 'hackathon-table'],
   patterns: ['A', 'B', 'C'],
   displayMs: 4500,
   transition: {

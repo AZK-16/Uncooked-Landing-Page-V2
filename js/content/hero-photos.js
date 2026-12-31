@@ -12,13 +12,15 @@
      large   for big and high-density screens (the desktop photo region is
              about 600–830 css px wide and the full screen height). 2400px
              wide, or the photo's own full width where it's smaller than that
-             (never enlarged): HERO 3 1721px, HERO 4 1224px, HERO 6 1213px
+             (never enlarged): HERO 3 1721px, HERO 4 1224px, HERO 6 2360px
      small   1200px wide, for phones and standard screens
-   shapes: 3:2 (HERO 2, 5), 16:9 (HERO 3), about 1.8–1.9:1 (HERO 1, 4, 6).
+   shapes: 3:2 (HERO 2, 5), 16:9 (HERO 3, 6), about 1.8–1.9:1 (HERO 1, 4).
    webp quality 85. their sources (figma svg exports with the original photos
    inside, or the camera jpg): design-source/hero/hero imgs NEW/HERO 1–6 *
-   (HERO 1 is the frame its figma export shows: the ceiling trimmed off the
-   top). the photos they replaced: design-source/hero/superseded/
+   (HERO 1 and 6 are the frame their figma exports show: HERO 1 with the
+   ceiling trimmed off the top, HERO 6 a 16:9 window of a wider photo).
+   HERO 4 (both files) and HERO 6's small file are lightly sharpened (unsharp
+   mask) after resizing. the photos they replaced: design-source/hero/superseded/
 
    nothing is cut, masked or bordered in the files: the hero crops each photo
    live (object-fit: cover), so any photo works with any pixel edge.
@@ -85,11 +87,11 @@ window.UNCOOKED_CONTENT.heroPhotos = {
       focus: { desktop: '45% 50%', tablet: '45% 50%', mobile: '50% 70%' },
     },
     {
-      id: 'pitching-judges',            // HERO 6 — STEMM Haqqathon day 2, final round pitching: judges and audience at tables (025). full size 1213px wide
+      id: 'hackathon-table',            // HERO 6 — Claude AI Hack Cambridge: hackers laughing round a table with laptops (009). 16:9, full size 2360px wide
       alt: '',
-      large: { src: 'hero-6-pitching-judges-1213.webp', width: 1213, height: 628 },
-      small: { src: 'hero-6-pitching-judges-1200.webp', width: 1200, height: 621 },
-      focus: { desktop: '55% 50%', tablet: '55% 50%', mobile: '50% 50%' },
+      large: { src: 'hero-6-hackathon-table-2360.webp', width: 2360, height: 1328 },
+      small: { src: 'hero-6-hackathon-table-1200.webp', width: 1200, height: 675 },
+      focus: { desktop: '80% 50%', tablet: '80% 50%', mobile: '25% 50%' },   // desktop / tablet: the woman on the right; phones: both faces
     },
   ],
 };
