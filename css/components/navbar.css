@@ -16,6 +16,8 @@
      data-nav-theme   "dark" or "light", from the section under the bar (each
                       <section>'s data-nav-theme in index.html; none = light).
                       colours fade across (--nav-theme-dur).
+   the compact bar is frosted glass (--nav-glass-* below): a backdrop blur under
+   a mostly opaque dark or light tint.
    without the script: the compact, light bar, as before.
    ========================================================================= */
 
@@ -68,15 +70,43 @@
   --nav-morph-ease: cubic-bezier(.4, 0, .2, 1);
   --nav-theme-dur: 250ms;              /* dark ↔ light */
 
+  /* frosted glass: the compact bar's surface. the page behind it shows through
+     as soft colour, never as readable detail: a strong blur under a mostly
+     opaque tint. tints are "r g b"; alphas 0–1. the expanded bar has none of
+     this (it stays clear, in the section's own background) */
+  --nav-glass-blur: 32px;              /* backdrop blur, both themes (lower it + raise the alphas if scrolling ever stutters) */
+
+  --nav-glass-light-tint: 250 250 250;         /* off-white */
+  --nav-glass-light-alpha: .85;                /* tint opacity */
+  --nav-glass-light-sat: 120%;                 /* how much the colours behind are lifted */
+  --nav-glass-light-border: 0 0 0;
+  --nav-glass-light-border-alpha: .08;
+  --nav-glass-light-shadow: 1;                 /* shadow intensity: 0 none, 1 as designed, 2 twice as strong */
+
+  --nav-glass-dark-tint: 20 20 23;             /* charcoal */
+  --nav-glass-dark-alpha: .78;
+  --nav-glass-dark-sat: 130%;
+  --nav-glass-dark-border: 255 255 255;
+  --nav-glass-dark-border-alpha: .12;
+  --nav-glass-dark-shadow: 1;
+
+  /* the tint opacities without the blur: browsers without backdrop-filter, and
+     "reduce transparency" (that one is fully opaque, 1) */
+  --nav-glass-light-solid: .97;
+  --nav-glass-dark-solid: .95;
+
   /* light theme colours (the default) */
-  --nav-bg: var(--surface);
-  --nav-border: var(--line);
+  --nav-bg: rgb(var(--nav-glass-light-tint) / var(--nav-glass-light-alpha));
+  --nav-border: rgb(var(--nav-glass-light-border) / var(--nav-glass-light-border-alpha));
+  --nav-sat: var(--nav-glass-light-sat);
   --nav-text: var(--ink);
-  --nav-muted: var(--ink-2);           /* inactive links: #4a4a4a, ~9:1 on white */
+  --nav-muted: var(--ink-2);           /* inactive links: #4a4a4a, ≥ 6:1 even if the bar sat over pure black */
   --nav-hover: #efefef;                /* the grey box behind a hovered link, and the current page's */
   --nav-divider: var(--line-soft);
   --nav-focus: var(--ink);             /* keyboard focus ring */
-  --nav-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.05);
+  --nav-shadow:
+    0 1px 2px rgb(0 0 0 / calc(.04 * var(--nav-glass-light-shadow))),
+    0 8px 24px rgb(0 0 0 / calc(.06 * var(--nav-glass-light-shadow)));
   --nav-cta-top: var(--cta-dark-top);  /* "for startups": dark button … */
   --nav-cta-bottom: var(--cta-dark-bottom);
   --nav-cta-text: var(--surface);      /* … white label */
@@ -84,14 +114,17 @@
 
 /* dark theme colours: over the hero, proof strip, belief (dark phase), mission and closer */
 .site-header[data-nav-theme="dark"] {
-  --nav-bg: #12141a;                   /* charcoal with a little blue, close to the hero's deep space */
-  --nav-border: rgba(242, 240, 237, .12);
+  --nav-bg: rgb(var(--nav-glass-dark-tint) / var(--nav-glass-dark-alpha));
+  --nav-border: rgb(var(--nav-glass-dark-border) / var(--nav-glass-dark-border-alpha));
+  --nav-sat: var(--nav-glass-dark-sat);
   --nav-text: #f2f0ed;
-  --nav-muted: #c4c6cc;                /* inactive links: ~11:1 on the dark bar */
+  --nav-muted: #c4c6cc;                /* inactive links: ≥ 5:1 even if the bar sat over pure white */
   --nav-hover: rgba(242, 240, 237, .09);   /* a lighter charcoal box behind a hovered link */
   --nav-divider: rgba(242, 240, 237, .16);
   --nav-focus: #f2f0ed;
-  --nav-shadow: 0 1px 2px rgba(0,0,0,.24), 0 8px 24px rgba(0,0,0,.26);
+  --nav-shadow:
+    0 1px 2px rgb(0 0 0 / calc(.24 * var(--nav-glass-dark-shadow))),
+    0 8px 24px rgb(0 0 0 / calc(.26 * var(--nav-glass-dark-shadow)));
   --nav-cta-top: #ffffff;              /* "for startups": light button … */
   --nav-cta-bottom: #e8e7e4;
   --nav-cta-text: #141414;             /* … dark label, the same red → */
@@ -152,16 +185,44 @@ html { scroll-padding-top: calc(var(--nav-h) + 16px); }
   border: 1px solid var(--nav-border);
   border-radius: var(--nav-radius);    /* rounded rectangle, not a pill */
   box-shadow: var(--nav-shadow);
+  /* the glass: one backdrop filter, on the bar only (never on the links or the button) */
+  -webkit-backdrop-filter: blur(var(--nav-glass-blur)) saturate(var(--nav-sat));
+  backdrop-filter: blur(var(--nav-glass-blur)) saturate(var(--nav-sat));
   font-family: var(--sans);
   color: var(--nav-text);
+  /* the blur eases in / out once, with the expanded ↔ compact change; it never runs while scrolling */
   transition:
     width var(--nav-morph) var(--nav-morph-ease),
     padding var(--nav-morph) var(--nav-morph-ease),
     border-radius var(--nav-morph) var(--nav-morph-ease),
     box-shadow var(--nav-morph) ease,
+    -webkit-backdrop-filter var(--nav-morph) ease,
+    backdrop-filter var(--nav-morph) ease,
     background-color var(--nav-theme-dur) ease,
     border-color var(--nav-theme-dur) ease,
     color var(--nav-theme-dur) ease;
+}
+
+/* no backdrop-filter in this browser: the same tints, nearly opaque, so the text still reads */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --nav-glass-light-alpha: var(--nav-glass-light-solid);
+    --nav-glass-dark-alpha: var(--nav-glass-dark-solid);
+  }
+}
+/* "reduce transparency" (macOS / iOS / Windows setting, where the browser passes it on): a solid bar */
+@media (prefers-reduced-transparency: reduce) {
+  :root { --nav-glass-light-alpha: 1; --nav-glass-dark-alpha: 1; }
+  .navbar { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+/* forced colours (e.g. Windows high contrast): the system's own background and a visible edge */
+@media (forced-colors: active) {
+  .navbar {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: Canvas;
+    border-color: CanvasText;
+  }
 }
 
 /* expanded, at the very top: the same bar, wider, with no box — it sits in the
@@ -177,6 +238,8 @@ html { scroll-padding-top: calc(var(--nav-h) + 16px); }
   border-color: transparent;
   border-radius: 0;
   box-shadow: none;
+  -webkit-backdrop-filter: blur(0px) saturate(100%);   /* no glass (the same functions as the compact bar, so it eases between them) */
+  backdrop-filter: blur(0px) saturate(100%);
 }
 .site-header[data-nav-state="expanded"] .navbar__divider { opacity: 0; }
 
@@ -205,6 +268,16 @@ html { scroll-padding-top: calc(var(--nav-h) + 16px); }
 .navbar__mark--light { opacity: 0; }
 .site-header[data-nav-theme="dark"] .navbar__mark { opacity: 0; }
 .site-header[data-nav-theme="dark"] .navbar__mark--light { opacity: 1; }
+/* forced colours: the bar takes the system's background, whatever the section, so
+   the logo follows the system theme instead (dark art on a light one, light on a dark one) */
+@media (forced-colors: active) {
+  .site-header .navbar__brand .navbar__mark { opacity: 1; }
+  .site-header .navbar__brand .navbar__mark--light { opacity: 0; }
+}
+@media (forced-colors: active) and (prefers-color-scheme: dark) {
+  .site-header .navbar__brand .navbar__mark { opacity: 0; }
+  .site-header .navbar__brand .navbar__mark--light { opacity: 1; }
+}
 
 .navbar__divider {
   flex: none;
