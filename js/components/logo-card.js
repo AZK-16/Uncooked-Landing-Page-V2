@@ -32,6 +32,7 @@ window.LogoCard = {
       img.className = 'logo-card__img';
       img.src = entry.logo;
       img.alt = '';
+      img.loading = 'lazy';         // fetched as it nears the screen: the strip's far end, and the copies, wait (a copy reuses the same file)
       img.decoding = 'async';
       img.draggable = false;
       if (entry.ratio > 0) card.style.setProperty('--logo-ratio', entry.ratio);

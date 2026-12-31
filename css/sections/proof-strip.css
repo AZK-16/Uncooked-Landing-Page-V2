@@ -15,7 +15,7 @@
   --proof-icon: var(--dark-text);                    /* pause / play icon */
   --proof-ring: color-mix(in srgb, var(--dark-text) 28%, transparent);   /* its thin grey ring (full on hover) */
   --logo-card-size: clamp(100px, 11vw, 160px);       /* each card (width = height) */
-  --logo-card-bg: #F5F5F5;                           /* the cards: off-white, so each logo shows in its own colours (was #262626) */
+  --logo-card-bg: #292929;                           /* the cards: dark charcoal, for the white logos (assets/proofstrip-white/). the colour set (assets/proofstrip-colour/) sat on off-white, #F5F5F5 */
   --proof-gap: clamp(10px, 1.25vw, 18px);            /* space between cards */
   --proof-fade: clamp(40px, 9vw, 140px);             /* the soft fade at each side of the row */
   --proof-row-gap: clamp(18px, 2.2vw, 28px);         /* the text row ↔ the cards */
@@ -96,6 +96,8 @@
   width: max-content;
   will-change: transform;
 }
+/* a name card (no logo, or showLogos: false): light type on the dark card */
+.proof .logo-card { --logo-card-ink: #f5f5f5; }
 
 @media (max-width: 720px) {
   .proof-head { column-gap: 8px; }

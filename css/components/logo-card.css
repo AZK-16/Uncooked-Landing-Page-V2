@@ -25,8 +25,8 @@
      size and colours: set --logo-card-size / --logo-card-bg on a parent (the proof
      strip does); the fallbacks here apply otherwise */
   --logo-card-radius: calc(var(--logo-card-size, 160px) * .12);   /* soft corners, in proportion */
-  --logo-card-pad: clamp(10px, calc(var(--logo-card-size, 160px) * .13), 24px);   /* card edge ↔ the logo, all round: ~21px at 160px, 13px at 100px */
-  --logo-area: .36;                        /* how much of the padded box a logo covers (its area, 0–1), before its own scale */
+  --logo-card-pad: clamp(12px, calc(var(--logo-card-size, 160px) * .16), 28px);   /* card edge ↔ the logo, all round: ~26px at 160px, 16px at 100px */
+  --logo-area: .26;                        /* how much of the padded box a logo covers (its area, 0–1), before its own scale */
   --logo-scale: 1;                         /* per logo: from the university list's `scale` */
   --logo-max: 1;                           /* per logo: how far past the padded box it may reach (the list's `max`; only for files with their own clear space built in) */
   --logo-ratio: 2.5;                       /* per logo: its width ÷ height (the list's `ratio`, or measured) */
